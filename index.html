@@ -263,12 +263,136 @@ dialog .code{height:49px;letter-spacing:.13em;color:var(--accent);font-size:1.15
  .duel .offers .pass{flex:1 0 100%}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+/* Room journey: one purpose per screen, the same visual language as the auction. */
+[hidden]{display:none!important}
+#entry{max-width:1120px;margin:0 auto;min-height:calc(100vh - 80px);padding:52px 0 64px}
+.welcome{min-height:620px;display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center}
+.welcomeCopy{max-width:510px;padding:16px 0}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#a7b9ad;font-size:.77rem;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+.eyebrow>span{height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #c7f36c65}
+.eyebrow>span.offline{background:#deb46d;box-shadow:none}
+.welcome h1,.flowHeading h1,.lobbyHeading h1{font-size:clamp(2.6rem,5.5vw,5.25rem);line-height:.99;letter-spacing:-.073em;font-weight:750;margin:23px 0}
+.welcome h1 em{font-style:normal;color:var(--accent)}
+.intro{color:var(--muted);max-width:415px;font-size:1.08rem;line-height:1.65;margin:0 0 34px}
+.homeActions{display:grid;gap:11px;max-width:480px}
+.entryChoice{padding:17px 18px;height:auto;min-height:78px;width:100%;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;gap:15px;text-align:left;background:#15211c;color:var(--text);transition:background .18s,border .18s,transform .18s}
+.entryChoice:hover:not(:disabled){background:#202e26;border-color:#6d8c66;transform:translateY(-1px)}
+.entryChoice.primary{background:#c7f36c;border-color:#c7f36c;color:#15220a}
+.entryChoice.primary:hover:not(:disabled){background:#d9ff96;border-color:#d9ff96}
+.choiceIcon{display:grid;place-items:center;width:43px;height:43px;flex:none;border:1px solid #829b7e40;border-radius:10px;background:#ffffff07}
+.primary .choiceIcon{background:#1a2e1110;border-color:#1a2e1125}
+.choiceIcon .ico{width:22px;height:22px}
+.entryChoice strong,.entryChoice small{display:block}
+.entryChoice strong{font-size:1.02rem;font-weight:800;letter-spacing:-.025em}
+.entryChoice small{font-size:.78rem;font-weight:500;opacity:.72;margin-top:3px}
+.chevron{margin-left:auto;font-size:1.45rem;line-height:1}
+.quietAction,.backAction{border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:650;padding:10px 0;height:auto;justify-content:flex-start}
+.quietAction{margin-top:18px}
+.quietAction:hover:not(:disabled),.backAction:hover:not(:disabled){background:transparent;color:var(--accent)}
+.welcomeVisual{min-height:566px;position:relative;overflow:hidden;border:1px solid #344a3b;border-radius:21px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#10231dcc 0%,#0f1915dd 50%,#0b1410 100%),var(--stadium) center/cover;box-shadow:0 26px 70px #0004;padding:29px}
+.visualTop,.visualFoot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;z-index:1}
+.visualTop{font-size:.78rem;color:#c4d3c6;font-weight:700;letter-spacing:.1em;align-items:center}
+.visualTop span:first-child{color:var(--accent)}
+.visualFoot{font-size:1.28rem;line-height:1.2;letter-spacing:-.04em;font-weight:700}
+.visualShape{font-size:2.1rem;font-weight:750;letter-spacing:-.06em;color:var(--accent)}
+.visualPitch{margin:24px 24px;transform:perspective(1000px) rotateX(12deg);filter:drop-shadow(0 18px 25px #0004)}
+.shapePitch{position:relative;aspect-ratio:3/3.6;border:1px solid #a5c3ac65;border-radius:7px;background:repeating-linear-gradient(0deg,#97b3a008 0,#97b3a008 12.5%,transparent 12.5%,transparent 25%);overflow:hidden}
+.pitchMark{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 49.8%,#c7e0cf55 49.8%,#c7e0cf55 50.2%,transparent 50.2%)}
+.pitchMark:before,.pitchMark:after{content:"";position:absolute;left:27%;width:46%;height:17%;border:1px solid #c7e0cf55}
+.pitchMark:before{top:-1px}.pitchMark:after{bottom:-1px}
+.shapePitch:before{content:"";width:27%;aspect-ratio:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #c7e0cf55;border-radius:50%}
+.shapeDot{position:absolute;transform:translate(-50%,-50%);height:31px;width:31px;border:1px solid #d9ff96;border-radius:50%;display:grid;place-items:center;background:#c7f36c;color:#183112;font-size:.66rem;line-height:1;font-weight:850;box-shadow:0 3px 9px #0005}
+.flowShell{max-width:565px;margin:15px auto 0}
+.flowHeading{margin:24px 0 27px}
+.flowHeading h1,.lobbyHeading h1{font-size:clamp(2.4rem,5vw,3.6rem);margin:0 0 11px;letter-spacing:-.06em}
+.flowHeading p,.lobbyHeading p{color:var(--muted);margin:0;font-size:.96rem;line-height:1.6}
+.setupPanel,.lobbyPanel{background:#111c17;border:1px solid #2d4033;border-radius:17px;padding:26px;box-shadow:0 12px 32px #0002}
+.fieldTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;color:var(--text);font-size:.92rem;margin:0 0 11px}
+.fieldTitle label{color:var(--text);font-weight:750;font-size:inherit}
+.fieldTitle>span{color:var(--muted);font-size:.76rem;font-weight:500}
+.countOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.countOption{position:relative;cursor:pointer}
+.countOption input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.countOption>span{display:flex;min-height:109px;padding:13px 10px;flex-direction:column;align-items:center;justify-content:center;border:1px solid #324238;background:#16231c;border-radius:10px;text-align:center;gap:2px;font-weight:650;font-size:.82rem;color:var(--text)}
+.countOption strong{font-size:1.75rem;letter-spacing:-.08em;line-height:1;font-weight:800}
+.countOption small{font-size:.68rem;color:var(--muted);font-weight:550}
+.countOption input:checked+span{color:var(--accent);background:#243321;border-color:#c7f36c;box-shadow:inset 0 0 0 1px #c7f36c}
+.countOption input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}
+.budgetTitle{margin-top:26px}
+.setupAmount{height:62px}
+.setupAmount input{font-size:1.35rem!important}
+.budgetPresets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.budgetPresets button{background:#18251d;border:1px solid #304236;height:38px;font-size:.78rem}
+.fieldHint{color:var(--muted);font-size:.75rem;line-height:1.5;margin:12px 0}
+.flowStatus{color:#dfbd8e;font-size:.83rem;margin:12px 0;min-height:0}
+.flowStatus:empty{display:none}
+.flowSubmit{width:100%;height:49px;justify-content:space-between;margin-top:14px;font-size:.92rem}
+.flowSubmit span{font-size:1.25rem}
+.roomInput{font-size:1.45rem!important;font-weight:750;letter-spacing:.16em;text-transform:uppercase;min-height:65px;max-width:100%}
+.roomInput::placeholder{color:#728477}
+.lobbyWrap{max-width:1100px;margin:auto}
+.lobbyHeading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 23px}
+.lobbyHeading h1{margin:12px 0}
+.leaveLobby{flex-shrink:0;color:var(--muted)}
+.lobbyStats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2d4033;background:#111c17;border-radius:14px;margin-bottom:17px}
+.lobbyStats>div{display:flex;flex-direction:column;gap:5px;padding:18px 24px}
+.lobbyStats>div+div{border-left:1px solid #2d4033}
+.lobbyStats small{color:var(--muted);font-size:.77rem}
+.lobbyStats strong{font-size:1.65rem;line-height:1;font-weight:750;letter-spacing:-.06em}
+.lobbyStats strong span{font-size:.95rem;color:var(--muted);letter-spacing:-.035em}
+.lobbyGrid{display:grid;grid-template-columns:minmax(310px,.95fr) minmax(0,1.45fr);gap:17px;align-items:start}
+.lobbyPanel{padding:21px}
+.panelTitle{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}
+.panelTitle h2{font-size:1.15rem;letter-spacing:-.045em;margin:0}
+.statusPill{border:1px solid #394b3d;background:#1c2a21;color:#b6c7b8;padding:5px 9px;border-radius:20px;font-size:.69rem;line-height:1.2;white-space:nowrap}
+.statusPill.ready{color:var(--accent);border-color:#8cab5166;background:#c7f36c12}
+.seatList{display:grid;gap:8px}
+.lobbySeat{border:1px solid #2d4033;background:#142119;padding:11px;min-height:65px;display:flex;align-items:center;gap:11px;border-radius:10px}
+.lobbySeat.empty{border-style:dashed;background:#111c17}
+.seatAvatar{flex:none;width:39px;height:39px;display:grid;place-items:center;background:#1f3026;border-radius:9px}
+.seatAvatar .crest{width:27px;height:30px}.seatAvatar .ico{color:#708574;width:20px;height:20px}
+.seatInfo{min-width:0;flex:1}
+.seatInfo strong{display:block;font-size:.89rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seatInfo strong small{color:var(--muted);font-weight:500}
+.seatInfo>span{font-size:.73rem;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:3px}
+.seatInfo i,.waitingHost i{height:6px;width:6px;border-radius:50%;background:#677d6d;display:inline-block}
+.present .seatInfo i{background:var(--accent)}
+.seatEdit{height:31px;padding:0 7px;font-size:.69rem;flex:none}
+.inviteBlock{border-top:1px solid #2d4033;margin-top:20px;padding-top:17px}
+.inviteBlock label{color:var(--muted);font-size:.78rem;display:block;margin-bottom:7px}
+.lobbyCode{display:flex;align-items:center;justify-content:space-between;background:#0b1510;border:1px solid #33483a;padding:10px 12px;border-radius:9px;gap:8px}
+.lobbyCode strong{color:var(--accent);font-size:1.35rem;font-weight:750;letter-spacing:.105em;font-variant-numeric:tabular-nums}
+.lobbyCode button{height:34px;padding:0 8px}
+.entryChoice.compact{min-height:44px;padding:8px 12px;margin:8px 0;justify-content:space-between;font-size:.8rem}
+.entryChoice.compact span:first-child{display:flex;gap:8px;align-items:center}
+.inviteBlock>small{font-size:.72rem;color:var(--muted)}
+.formationHelp{color:var(--muted);font-size:.83rem;line-height:1.5;margin:0 0 14px}
+.formationGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.shapeCard{height:auto;min-height:149px;display:flex;flex-direction:column;align-items:stretch;padding:10px;gap:9px;position:relative;background:#17251d;border-color:#314438;border-radius:10px;text-align:left;white-space:normal}
+.shapeCard:disabled{opacity:.54;cursor:default}
+.shapeCard.selected{background:#233322;border-color:#c7f36c;opacity:1}
+.shapeCard:hover:not(:disabled){background:#263b2a;border-color:#8aaf72}
+.shapeCard i{position:absolute;right:8px;top:7px;font-style:normal;font-size:.78rem;color:#15220a;background:var(--accent);width:18px;height:18px;display:grid;place-items:center;border-radius:50%}
+.shapeCard .mini{width:100%;height:86px;aspect-ratio:auto;border-radius:4px;background-color:#20362a}
+.shapeCard .mini .shapeDot{height:7px;width:7px;border:0;background:#a1bd9a;box-shadow:none}
+.shapeCard.selected .mini .shapeDot{background:var(--accent)}
+.shapeCard strong{display:block;font-size:.92rem;font-weight:780}
+.shapeCard small{display:block;font-size:.65rem;line-height:1.3;letter-spacing:0;color:var(--muted);margin-top:1px}
+.waitingHost{padding:13px;margin-top:13px;text-align:center;border-radius:9px;background:#1a2a20;color:var(--muted);font-size:.84rem}
+.waitingHost i{background:#d1ba83;margin-right:6px}
+@media(max-width:900px){#entry{padding:36px 0 48px}.welcome{gap:35px;min-height:490px}.welcomeVisual{min-height:490px;padding:20px}.visualPitch{margin:16px 5px}.lobbyGrid{grid-template-columns:1fr 1.15fr}.formationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){#entry{padding:28px 0 42px;min-height:0}.welcome{display:flex;flex-direction:column;align-items:stretch;gap:25px;min-height:0}.welcomeCopy{padding:4px 0}.welcome h1{font-size:clamp(3.05rem,12vw,4.5rem);margin:17px 0}.intro{font-size:.95rem;margin-bottom:24px}.homeActions{max-width:none}.welcomeVisual{min-height:340px;max-height:380px;padding:18px}.visualPitch{width:155px;align-self:center;margin:8px 0}.visualFoot{font-size:1.05rem}.visualShape{font-size:1.7rem}.visualPitch .shapeDot{width:18px;height:18px;font-size:.42rem}.flowShell{margin:0 auto}.flowHeading{margin:16px 0 21px}.setupPanel{padding:17px}.lobbyHeading{align-items:flex-start;gap:6px}.lobbyHeading h1{font-size:2.4rem}.lobbyHeading p{font-size:.84rem}.leaveLobby{height:32px;font-size:.72rem;padding-inline:5px}.leaveLobby .ico{display:none}.lobbyStats>div{padding:13px 9px}.lobbyStats strong{font-size:1.3rem}.lobbyStats small{font-size:.65rem;line-height:1.25}.lobbyGrid{display:block}.lobbyPanel{padding:17px;margin-bottom:15px}.formationGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.shapeCard{padding:7px;min-height:122px}.shapeCard .mini{height:68px}.shapeCard small{font-size:.61rem}.countOption small{font-size:.62rem}}
+@media(max-width:360px){.formationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.budgetPresets{grid-template-columns:repeat(2,1fr)}}
+#entry{border:0;border-radius:0;background:transparent;overflow:visible}
+.entryChoice.primary small{color:#203514;opacity:.85}
+.countOption small{display:block}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
-<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
-<main><div class="top"><div><h1>Auction room</h1><span id="role"></span></div><div class="room"><button id="editBudget" data-act="setBudget" hidden>~edit~ Edit budget</button><button data-act="join" class="plain join">Join room</button><button class="code" data-act="copy" title="Copy room code"><span>Room code</span><b id="code"></b>~copy~</button></div></div>
-<div id="arena"></div><div id="bottom"></div></main>
+<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button hidden class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
+<main><section id="entry" aria-label="Room setup"></section><div id="auction" hidden><div class="top"><div><h1>Auction room</h1><span id="role"></span></div><div class="room"><button id="editBudget" data-act="setBudget" hidden>~edit~ Edit budget</button><button data-act="join" class="plain join">Join room</button><button class="code" data-act="copy" title="Copy room code"><span>Room code</span><b id="code"></b>~copy~</button></div></div>
+<div id="arena"></div><div id="bottom"></div></div></main>
 <dialog id="modal"></dialog><div role="status" id="toast"></div>
 <script>// Position, name, estimated peak, three clues, era, draw category
 const defenders = [
@@ -373,7 +497,20 @@ const forwards = [
 ];
 
 const pool=[...defenders,...midfield,...forwards];
-const layout=['LW','ST','RW','CM','CM','CM','LB','CB','CB','RB','GK']
+const formations={
+ '4-3-3':[['LW','ST','RW'],['CM','CM','CM'],['LB','CB','CB','RB'],['GK']],
+ '4-4-2':[['ST','ST'],['LW','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
+ '4-2-4':[['LW','ST','ST','RW'],['CM','CM'],['LB','CB','CB','RB'],['GK']],
+ '4-5-1':[['ST'],['LW','CM','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
+ '3-5-2':[['ST','ST'],['LW','CM','CM','CM','RW'],['CB','CB','CB'],['GK']],
+ '5-3-2':[['ST','ST'],['CM','CM','CM'],['LB','CB','CB','CB','RB'],['GK']]
+}
+const layout=formations['4-3-3'].flat()
+const formationLayout=(formation='4-3-3')=>(formations[formation]||formations['4-3-3']).flat()
+// Wide midfield slots use the existing winger pool. Three-centre-back systems
+// have enough unique centre backs for 2–3 managers, but not for four.
+function availableFormations(count){return Object.keys(formations).filter(f=>count<4||!['3-5-2','5-3-2'].includes(f))}
+function roomSettings(players=2,budget=100){return Number.isInteger(players)&&players>=2&&players<=4&&Number.isSafeInteger(budget)&&budget>=11&&budget<=9999}
 const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:'Midfielder',RW:'Right winger',LW:'Left winger',ST:'Striker'}
 function shuffled(a){
  a=a.slice()
@@ -402,12 +539,13 @@ function balanced(players){
  const n=players.length/layout.length
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
-function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false}
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false){
+ const shape=formationLayout(formation)
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(byPos[pos])
-  g.order=['GK',...shuffled(layout.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(layout)).flat()]
+  g.order=['GK',...shuffled(shape.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(shape)).flat()]
   const picks=scheduled(g)
   if(!balanced(picks))continue
   if(trial<100&&teams.some((_,i)=>
@@ -415,7 +553,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
   return g
  }
  // The larger draw has ample reserves and can still play with any valid mix.
- if(teams.length>2)return g
+ if(teams.length>2||formation!=='4-3-3')return g
  // A fixed, balanced 1v1 reserve also works when randomness is unavailable.
  const reserve=['Gianluigi Buffon','Jordan Pickford','Cafu','Achraf Hakimi','Theo Hernández','Patrice Evra',
   'William Saliba','Paolo Maldini','Pepe','Harry Maguire','Rodri','Luka Modrić','Jude Bellingham',
@@ -423,6 +561,10 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
   'Theo Walcott','Vinícius Júnior','Ronaldinho']
  for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
  return g
+}
+function createLobby(players,budget){
+ if(!roomSettings(players,budget))return null
+ return fresh(teamNames([],players),true,budget,'4-3-3',true)
 }
 // Keep completed transactions in saved rooms. Replace ineligible unsold lots
 // before exposing any hints, and never transfer bids to a different player.
@@ -495,19 +637,19 @@ function teamNames(current,count){
  return result
 }
 function view(g){
- const count=g.log.length, index=count-Number(g.sold),pos=g.order[index]
+ const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
   const players=g.log.filter(x=>x.seat===i)
   const money=g.budget-players.reduce((t,x)=>t+x.price,0)
-  const open=players.filter(x=>x.pos===pos).length<layout.filter(y=>y===pos).length
+  const open=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
   return {name,players,money,open,max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
  const turn=!g.duel||g.sold?null:nextBidder(teams,passed,lead,bid,start)
- return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+ return {teams,formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'?[]:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function settle(g,pos){
  const [,name,rating]=g.bags[pos][0]
@@ -515,7 +657,7 @@ function settle(g,pos){
  g.sold=true;g.revealed=3
 }
 function action(g,role,m){
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -525,7 +667,18 @@ function action(g,role,m){
   if(m.type==='pass')return 'Passing is available in manager mode.'
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
- if(m.rev!==g.revision)return 'The auction changed. Check the latest bid.'
+ if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(['formation','start'].includes(m.type)){
+  if(role!==-1)return 'Only the host can choose the formation and start.'
+  if(g.phase!=='lobby')return 'The formation is locked during the auction.'
+  if(m.ready!==true)return 'Wait until all managers have joined.'
+  if(m.type==='formation'){
+   if(!availableFormations(g.teams.length).includes(m.name))return 'Choose an available formation.'
+   Object.assign(g,fresh(g.teams,true,g.budget,m.name,true),{linked:g.linked,revision:g.revision})
+  }else g.phase='auction'
+  g.revision++;return
+ }
+ if(g.phase==='lobby'&&!['name','budget','reset'].includes(m.type))return 'The host must start the auction from the lobby.'
  const s=view(g),t=s.teams[m.seat]
  if(['name','bid','pass'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
  if(g.duel&&['bid','pass'].includes(m.type)&&m.seat!==s.turn)return 'Wait for your turn.'
@@ -546,7 +699,7 @@ function action(g,role,m){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget),{revision:g.revision,linked:!change&&!!g.linked})
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -625,14 +778,17 @@ function shirt(i,filled){
  return `<svg class="shirt" aria-hidden="true" viewBox="0 0 52 45"><path fill="url(#kit${i})" stroke="var(--team)" stroke-width=".9" stroke-linejoin="round" d="M18 3 10 6 2 17 11 23 14 19 13 42H39L38 19 41 23 50 17 42 6 34 3Q26 12 18 3Z"/><path d="M18 3Q26 15 34 3M5 14 13 20M39 20 47 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/><path d="M10 7 14 11 14 21 11 23 15 14ZM42 7 38 11 38 21 41 23 37 14Z" fill="#000" opacity=".25"/><path d="M14 38H38M21 10V37M31 10V37" stroke="#fff" stroke-width="3" opacity=".07"/><text x="26" y="31" text-anchor="middle" fill="white" font-family="Arial" font-size="${filled?14:18}" font-weight="900">${filled||'?'}</text></svg>`
 }
 function side(t,i){
- const roster=t.players.slice(),positions=layout.map((pos,k)=>{
+ const roster=t.players.slice(),shape=state.formation||'4-3-3',rows=formations[shape]||formations['4-3-3']
+ const positions=rows.flatMap((row,r)=>row.map((pos,c)=>{
+  const x=(c+1)*100/(row.length+1),y=[14,39,66,89][r]
+  const label=['4-4-2','4-5-1','3-5-2'].includes(shape)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos
   const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
-  return `<button class="slot s${k} ${p?'filled':''}" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):pos}</span></button>`
- }).join('')
+  return `<button class="slot ${p?'filled':''}" style="left:${x}%;top:${y}%;width:${Math.min(24,90/row.length)}%" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):label}</span></button>`
+ })).join('')
  return `<section class="team t${i}${state.duel&&!state.sold&&state.turn===i?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed</small></div></div>
  <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b></div>
  <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
- <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} 4-3-3 <span>View squad</span></button></section>`
+ <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} ${shape} <span>View squad</span></button></section>`
 }
 
 const $=s=>document.querySelector(s),modal=$('#modal')
@@ -714,18 +870,20 @@ function center(){
 }
 function render(s){
  state=s
+ if(s.phase==='lobby'){renderLobby();return}
+ screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started
  $('#code').textContent=code
  $('#invite').hidden=false
- $('#role').innerHTML=role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
+ $('#role').innerHTML=s.lobbyEnabled?(role<0?'Host':esc(s.teams[role].name))+' · '+s.formation+' · '+s.teams.length+' managers':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
- $('.join').hidden=role!==-1
+ $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
  $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
- $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button>':''}`
+ $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button><button data-act="home">'+icon('close')+'Leave room</button>':''}`
 }
 function hostSetup(){
- if(!state.duel||state.started||state.linked){invite();return}
+ if(state.lobbyEnabled||!state.duel||state.started||state.linked){invite();return}
  popup('Host room',`<p>Choose the total number of managers (including you) and the starting budget per manager.</p>
  <form id="hostForm"><label for="playerCount">Players</label>
  <select id="playerCount" name="players">${[2,3,4].map(n=>`<option value="${n}" ${state.teams.length===n?'selected':''}>${n} players · invite ${n-1}</option>`).join('')}</select>
@@ -776,10 +934,10 @@ document.addEventListener('click',e=>{
   confirmAction('Switch to '+target+'?',explanation+' This starts a fresh auction with €'+state.budget+'M per team.','Switch to '+target,()=>send('mode'))
   break
  }
- case 'help':popup('How to play',`<p><b>2–4 managers.</b> Share a screen and take turns, or tap Host / invite to select the room size and budget. The owner manages the first team and guests take the remaining seats. Any manager can reveal hints.</p>
+ case 'help':popup('How to play',`<p><b>2–4 managers.</b> Host a room, select its size and budget, then invite your friends. Once everyone joins, the host chooses a formation and starts the auction. The owner manages the first team and guests take the remaining seats. Any manager can reveal hints.</p>
  <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If just one side needs this position, it signs the player for €1M. If you can’t afford a raise, the other team wins the bid.</p>
  <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls hints and sales.</p>
- <p><b>Build a 4-3-3.</b> Every player is rated 81 or higher. Sign one goalkeeper, four defenders, three midfielders and three forwards.</p>
+ <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool.</p>
  <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. All teams start with €${state?.budget??100}M each.</p>
  <p><b>Three hints per player.</b> Start with the hard clue. Reveal the football clue, then the achievement, even during bidding. The sale uncovers the player and all three hints.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
@@ -789,14 +947,106 @@ document.addEventListener('click',e=>{
  case 'history':list();break
  case 'roster':list(i);break
  case 'close':modal.close();break
- case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. You can edit the budget again before the first bid. Managers keep their seats.','Start new auction',()=>send('reset'));break
+ case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. Managers keep their seats; hosted rooms return to the lobby.','Start new auction',()=>send('reset'));break
  case 'undo':if(state.sold)confirmAction('Reverse this sale?','Refund the fee and return to the last bid. The player’s identity has already been shown.','Reverse sale',()=>send('undo'));else send('undo');break
  case 'invite':if(role<0)hostSetup();else confirmAction('Leave room?','You can rejoin using the same code while the host is online.','Leave room',leave);break
  case 'copy':if($('#code').textContent==='—'){joinBox();break}if(role<0)hostSetup();else copy(code);break
  case 'join':joinBox();break
+ case 'home':confirmAction('Leave this room?','This closes your current view. If you are hosting a peer room, the other managers will disconnect.','Return to home',leave);break
  default:send(a,i)
  }
 })
+
+const entry=$('#entry')
+let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
+const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
+function showEntry(html,name){
+ screen=name;entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
+ entry.innerHTML=html
+}
+function fieldDiagram(formation,mini=false){
+ const rows=formations[formation]
+ return '<div class="shapePitch '+(mini?'mini':'')+'" aria-hidden="true"><div class="pitchMark"></div>'+rows.map((row,r)=>row.map((pos,c)=>'<span class="shapeDot" style="left:'+((c+1)*100/(row.length+1))+'%;top:'+([14,39,66,89][r])+'%">'+(mini?'':(['4-4-2','4-5-1','3-5-2'].includes(formation)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos))+'</span>').join('')).join('')+'</div>'
+}
+function homeScreen(){
+ state=null;lastLobby='';flowBusy=false;flowError=''
+ showEntry(`<div class="welcome">
+ <div class="welcomeCopy"><div class="eyebrow"><span></span> Multiplayer football auction</div><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Bid on mystery footballers, outsmart your friends and assemble the strongest starting eleven.</p>
+ <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
+ <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
+ ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
+ </div><div class="welcomeVisual"><div class="visualTop"><span>BLIND XI</span><span>01 — 11</span></div><div class="visualPitch">${fieldDiagram('4-3-3')}</div><div class="visualFoot"><span>11 players.<br>One winning squad.</span><span class="visualShape">4–3–3</span></div></div>
+ </div>`,'home')
+ $('#hostChoice').onclick=()=>hostScreen()
+ $('#joinChoice').onclick=()=>joinScreen()
+ if(typeof localPlay==='function')$('#sharedChoice').onclick=()=>localPlay()
+}
+function hostScreen(count=2,budget=100,message=''){
+ showEntry(`<div class="flowShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Host a game</h1><p>Choose how many managers will compete and their starting budget.</p></div>
+ <form id="createRoom" class="setupPanel"><div class="fieldTitle"><label>Number of managers</label><span>Including you</span></div><div class="countOptions">
+ ${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${count===n?'checked':''}><span><strong>${n}</strong> managers<small>${n-1} friend${n===2?'':'s'} to invite</small></span></label>`).join('')}</div>
+ <div class="fieldTitle budgetTitle"><label for="setupBudget">Starting budget</label><span>Per manager</span></div>
+ <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="11" max="9999" step="1" value="${esc(budget)}"><span>M</span></div>
+ <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
+ <p class="fieldHint">Enter any whole amount from €11M to €9,999M.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p>
+ <button id="createSubmit" class="yellow flowSubmit" type="submit">Create lobby <span>→</span></button></form></div>`,'setup')
+ $('#backHome').onclick=()=>homeScreen()
+ document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{$('#setupBudget').value=b.dataset.budget})
+ $('#createRoom').onsubmit=async e=>{
+  e.preventDefault();if(flowBusy)return
+  const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
+  if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
+  flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
+  try{await transportHost(n,b)}catch(err){hostScreen(n,b,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
+ }
+}
+function joinScreen(prefill='',message=''){
+ showEntry(`<div class="flowShell joinShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Join a game</h1><p>Use the seven-character room code shared by your host.</p></div>
+ <form id="joinRoom" class="setupPanel"><label class="fieldTitle" for="roomInput">Room code</label><input id="roomInput" required class="roomInput" maxlength="7" autocomplete="off" autocapitalize="characters" value="${esc(prefill)}" placeholder="ABC2345"><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button id="joinSubmit" class="yellow flowSubmit">Join lobby <span>→</span></button></form></div>`,'join')
+ $('#backHome').onclick=()=>{transportCancel();homeScreen()}
+ $('#joinRoom').onsubmit=async e=>{
+  e.preventDefault();if(flowBusy)return
+  const v=$('#roomInput').value.trim().toUpperCase()
+  if(!/^[A-HJ-NP-Z2-9]{7}$/.test(v)){setFlowStatus('Check the seven characters on the invitation.');return}
+  flowBusy=true;$('#joinSubmit').disabled=true;setFlowStatus('Connecting to '+v+'…')
+  try{await transportJoin(v)}catch(err){joinScreen(v,err.message)}finally{flowBusy=false;if(screen==='join')$('#joinSubmit').disabled=false}
+ }
+}
+function setFlowStatus(msg){
+ const el=$('#flowStatus');if(el)el.textContent=msg
+}
+function lobbySnapshot(){return JSON.stringify([state?.rev,role,code,online,connected,taken])}
+function lobbyReady(){return !!state&&online&&state.teams.slice(1).every((_,i)=>connected[i+1])}
+function renderLobby(force=false){
+ if(!state||state.phase!=='lobby')return
+ const stamp=lobbySnapshot()
+ if(!force&&screen==='lobby'&&lastLobby===stamp)return
+ lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
+ const shape=state.formation||'4-3-3',enabled=availableFormations(n)
+ showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.'}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
+ <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div><div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${shape}</strong></div></div>
+ <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
+ <div class="seatList">${state.teams.map((t,i)=>{
+  const mine=role<0?i===0:role===i,on=i===0?online:!!connected[i],held=!!taken[i]
+  const status=i===0?'Host':on?'Connected':held?'Reconnecting':'Waiting for player'
+  return `<div class="lobbySeat t${i} ${on?'present':'empty'}"><div class="seatAvatar">${on?crest(i):icon('users')}</div><div class="seatInfo"><strong>${on||held?esc(t.name):'Open seat'}${mine?' <small> (you)</small>':''}</strong><span><i></i>${status}</span></div>${mine?'<button class="plain seatEdit" data-act="name" data-i="'+i+'" aria-label="Edit team name">'+icon('edit')+'</button>':host&&held?'<button class="plain seatEdit" data-release="'+i+'">Remove</button>':''}</div>`
+ }).join('')}</div><div class="inviteBlock"><label>Room code</label><div class="lobbyCode"><strong>${esc(code)}</strong><button class="plain" id="copyLobbyCode" aria-label="Copy room code">${icon('copy')}</button></div><button id="copyLobbyLink" class="entryChoice compact" ${location.protocol==='file:'?'hidden':''}><span>${icon('invite')} Copy invite link</span><span>→</span></button>${host&&!online&&typeof transportRetry==='function'?'<button id="retryLobby" class="plain">Retry connection</button>':''}<small id="lobbyConnection">${typeof lobbyConnectionHint==='function'?esc(lobbyConnectionHint()):'Share the code or link with your friends.'}</small></div>
+ </section><section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
+ <div class="formationGrid">${Object.keys(formations).map(f=>{
+  let allowed=enabled.includes(f),selected=f===shape
+  return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&ready&&allowed?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough unique centre backs for four managers'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'2–3 managers only'}</small></span>${selected?'<i>✓</i>':''}</button>`
+ }).join('')}</div>
+ <p class="fieldHint">Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.</p>
+ ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':!online?'Connecting…':'Waiting for '+(n-joined)+' manager'+(n-joined===1?'':'s')} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
+ </section></div></div>`,'lobby')
+ $('#leaveLobby').onclick=()=>confirmAction('Leave this room?',host?'If you close this room, your friends may disconnect.':'You can rejoin with the same room code.','Leave room',leave)
+ $('#copyLobbyCode').onclick=()=>copy(code)
+ $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
+ document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))
+ document.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>transportDrop(Number(b.dataset.release)))
+ if(host)$('#startRound').onclick=()=>send('start')
+ if(host&&!online&&typeof transportRetry==='function'&&$('#retryLobby'))$('#retryLobby').onclick=()=>transportRetry()
+}
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function random(n=7){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>alphabet[x%32]).join('')}
@@ -821,12 +1071,19 @@ connected=game.teams.map(()=>false)
 if(game.duel)game.linked=seatKeys.some(Boolean)
 save('serverKey',serverKey);save('home',home)
 const urlCode=new URLSearchParams(location.search).get('room')?.toUpperCase()
-function setRoomStatus(msg){if($('#status'))$('#status').textContent=msg}
+let roomMessage=''
+function setRoomStatus(msg){roomMessage=msg;if($('#status'))$('#status').textContent=msg;if(screen==='join'||screen==='setup')setFlowStatus(msg);if(screen==='lobby'&&$('#lobbyConnection'))$('#lobbyConnection').textContent=msg}
+function lobbyConnectionHint(){return roomMessage||(local?'Share the room code and this HTML file. Keep this tab open.':lan?'Share the link on your local network.':'Share the link. Keep this tab open while hosting.')}
+function inviteURL(c){return local?c:base+'?room='+c}
+function setURL(c){try{if(!local)history.replaceState(null,'',c?inviteURL(c):location.pathname)}catch{}}
+function guestPacket(i){return {state,seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
+function syncPresence(){taken=seatKeys.map(Boolean);connected[0]=online;updateSeats();links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})}
 function notifyGuests(){
- save('threeHints',game);render(view(game));updateSeats()
- links.forEach((w,i)=>{if(w?.open)w.send({state,seat:i,code})})
+ save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game));updateSeats()
+ links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})
 }
 function updateSeats(){
+ if(state?.phase==='lobby')renderLobby()
  if(!$('#seats'))return
  $('#seats').innerHTML=state.teams.map((t,i)=>{
   const mine=state.duel&&i===0,held=lan?taken[i]:!!seatKeys[i]
@@ -851,14 +1108,17 @@ function bindGuest(c){
    if(game.duel&&i===-1)i=seatKeys.findIndex((key,i)=>i>0&&!key)
    if(!game.duel&&i===-1)i=links.findIndex(w=>!w?.open)
    if(i===-1){c.send({error:game.duel?'This room is full.':'Both managers are already in this room.',removed:true});return}
-   if(game.duel&&!seatKeys[i]){game.linked=true;game.revision++;notifyGuests()}
-   seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true;updateSeats()
-   c.send({state,seat,code});return
+   const newSeat=!seatKeys[i]
+   seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true; taken=seatKeys.map(Boolean)
+   // Publish presence and room revisions to every participant after seat assignment.
+   if(game.duel&&newSeat){game.linked=true;game.revision++}
+   notifyGuests();return
   }
   if(links[seat]!==c)return
-  const err=action(game,seat,m);if(err)c.send({error:err,state,seat,code});else notifyGuests()
+  if(m.type==='leave'){transportDrop(seat);return}
+  const err=action(game,seat,{...m,ready:false});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
- const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;updateSeats()}}
+ const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
  c.on('close',closed);c.on('error',closed)
 }
 function loadPeer(){
@@ -869,40 +1129,53 @@ function loadPeer(){
  })
  return peerReady
 }
+let peerEpoch=0,peerFinish
 function stopPeer(){
+ peerEpoch++;peerFinish?.(false);peerFinish=null
  let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=game.teams.map(()=>false);links=game.teams.map(()=>null);old?.destroy()
 }
 async function startPeer(target){
+ if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return true}
+ stopPeer();const epoch=peerEpoch
  try{
- await loadPeer()
- if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return}
- stopPeer()
- const host=!target
- let p=host?new Peer('blindxi6-'+code,{debug:0}):new Peer({debug:0});peer=p
- let timer=setTimeout(()=>{if(p===peer&&!online){setRoomStatus('Connection timed out. Check the code and internet access.');if(role>=0)notice('Connection lost. Leave and rejoin the room.')}},14000)
- p.on('error',e=>{if(p!==peer)return
- let msg=e.type==='peer-unavailable'?'Room not found. Both players need the same game version. Check that invites are open.':'Room connection failed. Please retry.'
- if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
- setRoomStatus(msg);if(!modal.open)notice(msg)})
- p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
- if(host)p.on('connection',bindGuest)
- p.on('open',()=>{
-  if(p!==peer)return
-  if(host){online=true;connectedCode=code;clearTimeout(timer);setRoomStatus('Room open · Keep this tab open.');return}
-  const c=p.connect('blindxi6-'+target,{reliable:true});wire=c
-  c.on('open',()=>c.send({type:'join',key:client}))
-  c.on('data',d=>{
-   if(c!==wire)return
-   clearTimeout(timer)
-   if(d.removed){if(role>=0)leave();setRoomStatus(d.error);notice(d.error);return}
-   if(d.state){if(!online)modal.close();online=true;code=d.code;role=d.seat;render(d.state)}
-   if(d.error)notice(d.error)
+  await loadPeer();if(epoch!==peerEpoch)return false
+  const host=!target
+  let p=host?new Peer('blindxi6-'+code,{debug:0}):new Peer({debug:0});peer=p
+  return await new Promise(resolve=>{
+   let timer
+   const finish=ok=>{clearTimeout(timer);if(peerFinish===finish)peerFinish=null;resolve(ok)}
+   peerFinish=finish
+   timer=setTimeout(()=>{if(p===peer&&!online){setRoomStatus('Connection timed out. Check the code and internet access.');finish(false)}},14000)
+   p.on('error',e=>{
+    if(p!==peer)return
+    let msg=e.type==='peer-unavailable'?'Room not found. Check the code and whether the host is online.':'Room connection failed. Please retry.'
+    if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
+    setRoomStatus(msg);if(!modal.open)notice(msg);finish(false)
+   })
+   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;syncPresence();setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
+   if(host)p.on('connection',bindGuest)
+   p.on('open',()=>{
+    if(p!==peer)return
+    if(host){online=true;connectedCode=code;syncPresence();setRoomStatus('Room open · Keep this tab open.');finish(true);return}
+    const c=p.connect('blindxi6-'+target,{reliable:true});wire=c
+    c.on('open',()=>c.send({type:'join',key:client}))
+    c.on('data',d=>{
+     if(c!==wire)return
+     if(d.removed){finish(false);if(role>=0)leave();setRoomStatus(d.error);notice(d.error);return}
+     if(d.state){
+      if(!online)modal.close();online=true;code=d.code;role=d.seat
+      connected=d.connected||d.state.teams.map((_,i)=>i===0||i===role);taken=d.taken||connected.slice()
+      render(d.state);setURL(code);finish(true)
+     }
+     if(d.error)notice(d.error)
+    })
+    c.on('close',()=>{if(wire===c){online=false;finish(false);if(role>=0)joinScreen(target,'Disconnected. Join again to recover your seat.');else setRoomStatus('The host closed this room.')}})
+    c.on('error',()=>{setRoomStatus('Could not connect. Try another network.');finish(false)})
+   })
   })
-  c.on('close',()=>{if(wire===c){online=false;if(role>=0){render(state);joinBox(target,'Disconnected. Join again to recover your seat.')}else setRoomStatus('The host closed this room.')}})
-  c.on('error',()=>setRoomStatus('Could not connect. Try another network.'))
- })
- }catch(e){setRoomStatus(e.message)}
+ }catch(e){if(epoch===peerEpoch)setRoomStatus(e.message);return false}
 }
+function transportRetry(){if(!lan&&role===-1&&state?.phase==='lobby'){roomMessage='Reconnecting…';startPeer()}}
 let polling,pending=false
 async function api(m){
  const res=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,key:serverKey,...m}),cache:'no-store'})
@@ -910,18 +1183,19 @@ async function api(m){
 }
 function accept(d){
  if(d.code!==code)return
+ connected=d.connected;taken=d.taken||d.connected
  if(!online||d.role!==role||!state||d.state.rev>state.rev){role=d.role;online=true;render(d.state)}
- connected=d.connected;taken=d.taken||d.connected;updateSeats()
+ updateSeats()
 }
-async function connectLan(target){
+async function connectLan(target,settings){
  try{
- let d=await api({type:target?'join':'host',code:target||home})
- clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close()
+ let d=await api({type:target?'join':'host',code:target||home,...settings})
+ clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close();setURL(code)
  polling=setInterval(async()=>{
   if(pending)return
-  try{accept(await api({type:'sync'}))}catch(e){if(online){online=false;notice('Room disconnected. Reload to rejoin.')}}
+  try{accept(await api({type:'sync'}))}catch(e){if(online){online=false;renderLobby(true);notice('Room disconnected. Reload to rejoin.')}}
  },850)
- }catch(e){if(!$('#status'))joinBox(target||'');setRoomStatus(e.message)}
+ }catch(e){throw e}
 }
 function invite(){
  let url=local?code:base+'?room='+code
@@ -938,32 +1212,56 @@ function joinBox(target='',message=''){
  $('#joinform').onsubmit=e=>{e.preventDefault();const v=$('#joinform input').value.trim().toUpperCase()
  if(v.length!==7||[...v].some(x=>!alphabet.includes(x)))return setRoomStatus('Enter the seven characters from the host.')
  if(v===home)return setRoomStatus('That is your own room code.')
- setRoomStatus('Joining '+v+'…');if(lan)connectLan(v);else startPeer(v)}
+ setRoomStatus('Joining '+v+'…');if(lan)connectLan(v).catch(err=>setRoomStatus(err.message));else startPeer(v)}
 }
+function transportCancel(){clearInterval(polling);stopPeer()}
 function leave(){
- clearInterval(polling);stopPeer();role=-1;code=home
- if(!local)history.replaceState(null,'',location.pathname)
- if(lan&&location.hostname!=='127.0.0.1'){state=null;$('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—';joinBox();return}
- if(lan)connectLan();else render(view(game))
+ if(role>=0){if(lan)api({type:'leave'}).catch(()=>{});else if(wire?.open)wire.send({type:'leave'})}
+ transportCancel();role=-1;code=undefined;setURL(null);modal.close();homeScreen()
+}
+function localPlay(){
+ transportCancel();sharedScreen=true;role=-1;code=home
+ if(game.lobbyEnabled)game=fresh(undefined,true)
+ seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
+ render(view(game))
+}
+async function transportHost(n,b){
+ transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
+ save('home',home);game=createLobby(n,b);if(!game)throw Error('Invalid room settings.')
+ seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
+ save('keys',seatKeys);save('threeHints',game)
+ if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true})
+ else{render(view(game));setURL(code);await startPeer()}
+}
+async function transportJoin(v){
+ if(v===home)throw Error('That is your own room code. Share it with a friend or host a new room.')
+ sharedScreen=false;role=-1
+ if(lan)await connectLan(v);else await startPeer(v)
+}
+async function transportDrop(i){
+ if(lan){try{accept(await api({type:'drop',seat:i}))}catch(e){notice(e.message)}return}
+ if(role!==-1||!seatKeys[i])return
+ if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
+ seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()
 }
 async function send(type,seat,name,amount){
+ if(!state)return false
  let m={type,seat,name,amount,rev:state.rev}
  if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
- if(lan){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
+ if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
-  const err=action(game,-1,m);if(err){notice(err);return false}
+  const err=action(game,-1,{...m,ready:lobbyReady()});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }
  else if(wire?.open)wire.send(m);else joinBox(code,'Connection lost. Join again.')
 }
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
-code=home;render(view(game))
-if(lan&&location.hostname!=='127.0.0.1'){
- $('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—'
- if(urlCode)connectLan(urlCode);else joinBox()
-}
-else if(lan)connectLan(urlCode)
-else if(urlCode&&urlCode!==home&&/^[A-Z2-9]{7}$/.test(urlCode)){joinBox(urlCode);$('#joinform').requestSubmit()}
-
+if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
+ if(urlCode===home&&game.lobbyEnabled){
+  code=home;role=-1
+  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game));startPeer()}
+ }else joinScreen(urlCode)
+}else homeScreen()
 </script></body></html>
