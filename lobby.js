@@ -9,6 +9,29 @@ function fieldDiagram(formation,mini=false){
  const rows=formations[formation]
  return '<div class="shapePitch '+(mini?'mini':'')+'" aria-hidden="true"><div class="pitchMark"></div>'+rows.map((row,r)=>row.map((pos,c)=>'<span class="shapeDot" style="left:'+((c+1)*100/(row.length+1))+'%;top:'+([14,39,66,89][r])+'%">'+(mini?'':(['4-4-2','4-5-1','3-5-2'].includes(formation)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos))+'</span>').join('')).join('')+'</div>'
 }
+function penaltyChallenge(){
+ return `<div class="penaltyHeader"><div><span class="eyebrow"><span></span> Warm-up</span><h2>Penalty challenge</h2></div><div class="penaltyScore"><strong id="penaltyScore">0/0</strong><small>Goals / shots</small></div></div>
+ <div class="penaltyScene" id="penaltyScene">
+  <div class="penaltySky"></div><div class="penaltyGrass"></div><div class="penaltyBox"></div>
+  <div class="penaltyGoal"><div class="goalNet"></div><div class="targetRow">${['Left','Centre','Right'].map((zone,i)=>`<button type="button" class="shotTarget" data-shot="${i}" aria-label="Shoot ${zone.toLowerCase()}"><span></span></button>`).join('')}</div><div class="keeper" aria-hidden="true"><i class="keeperHead"></i><i class="keeperBody"></i><i class="keeperArms"></i><i class="keeperLegs"></i></div></div>
+  <div class="penaltyArc"></div><div class="penaltySpot"></div><div class="penaltyBall" aria-hidden="true"><i></i></div>
+  <div class="penaltyResult" id="penaltyResult" role="status">Pick a target in the goal</div>
+ </div><div class="penaltyFoot"><span>Pick your spot. Beat the keeper.</span><button id="penaltyReset" class="plain" type="button">Reset score</button></div>`
+}
+function bindPenalty(){
+ let goals=0,shots=0,busy=false,generation=0
+ const scene=$('#penaltyScene'),result=$('#penaltyResult'),score=$('#penaltyScore'),targets=[...document.querySelectorAll('[data-shot]')]
+ const setTargets=disabled=>targets.forEach(b=>b.disabled=disabled)
+ const resetShot=()=>{scene.classList.remove('shooting','goal','saved');scene.style.removeProperty('--shot-x');scene.style.removeProperty('--keeper-x');busy=false;setTargets(false)}
+ for(const button of targets)button.onclick=()=>{
+  if(busy)return
+  busy=true;setTargets(true);const turn=++generation,zone=Number(button.dataset.shot),dive=Math.floor(Math.random()*3),goal=zone!==dive
+  scene.style.setProperty('--shot-x',[-1,0,1][zone]);scene.style.setProperty('--keeper-x',[-1,0,1][dive]);scene.classList.add('shooting');result.textContent='Shot taken…'
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+  setTimeout(()=>{if(turn!==generation||screen!=='home')return;shots++;if(goal)goals++;score.textContent=goals+'/'+shots;scene.classList.add(goal?'goal':'saved');result.textContent=goal?'GOAL!':'SAVED!';setTimeout(()=>{if(turn!==generation||screen!=='home')return;resetShot();result.textContent='Pick your next target'},reduced?50:850)},reduced?20:600)
+ }
+ $('#penaltyReset').onclick=()=>{generation++;goals=shots=0;score.textContent='0/0';resetShot();result.textContent='Pick a target in the goal'}
+}
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
@@ -16,11 +39,12 @@ function homeScreen(){
  <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
- </div><div class="welcomeVisual"><div class="visualTop"><span>BLIND XI</span><span>01 — 11</span></div><div class="visualPitch">${fieldDiagram('4-3-3')}</div><div class="visualFoot"><span>11 players.<br>One winning squad.</span><span class="visualShape">4–3–3</span></div></div>
+ </div><div class="welcomeVisual penaltyVisual">${penaltyChallenge()}</div>
  </div>`,'home')
  $('#hostChoice').onclick=()=>hostScreen()
  $('#joinChoice').onclick=()=>joinScreen()
  if(typeof localPlay==='function')$('#sharedChoice').onclick=()=>localPlay()
+ bindPenalty()
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
@@ -43,7 +67,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="ruleList">${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
- ${toggle('market','Transfer market','Swap players in the same position after the auction, with optional cash.')}
+ ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
  ${toggle('randomFormation','Random formation','Draw a shared formation when the host starts.')}
  </div><div class="fieldTitle budgetTitle"><label>Player pool</label><span>Optional filters</span></div>
  <div class="ruleList">${select('era','Era mode',{all:'All eras',classic:'Classic era',modern:'Modern era'})}

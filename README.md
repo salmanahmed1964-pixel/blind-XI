@@ -33,8 +33,10 @@ Choose **Classic auction** (turn-based rising bids) or **Reverse auction** (all 
 - **Mystery cards:** about one in five lots hide all clues until the sale.
 - **Wildcard positions:** once per manager, sign a player in a different vacant lineup position. The schedule adjusts to keep every XI fillable; a wildcard is offered only when that position has sufficient spare players.
 - **Bidding timer:** 15, 30, 45 or 60 seconds per classic turn; expiry passes automatically, or signs for €1M if only one team is eligible. In reverse, the timer is the time allowed at the €1M floor before automatic assignment.
-- **Transfer market:** after every XI is filled, managers can propose same-slot swaps with an optional whole-million cash adjustment. The recipient must accept. The host closes the market to calculate final scores.
+- **Transfer market:** after all XIs are filled, managers with unused auction cash take one turn in descending order of their opening leftover cash. Steal a higher-rated player in the same assigned position by exchanging your player and paying the opponent a fee: max(€1M, target auction price minus your player's auction price) + €2M per rating point gained. Both swapped players become locked; fees received do not increase the opening spending allowance. Managers with no affordable move are skipped, and results appear automatically. This is a game rule, not a real-world transfer simulation.
 - **Era mode / Legends mode / League mode:** combine classic or modern tags, the curated legend tier, and career appearances in one of the five supported leagues. League tags are curated for gameplay and not a live exhaustive career database; ratings are game estimates. Invalid combinations are blocked before room creation.
 - **Random formation:** automatically select a shared formation from the compatible formations when the host starts the round.
+
+**Hint unlocks:** one hint appears initially. Reveal hint 2 after the current bid reaches €5M and hint 3 at €10M; in Reverse Auction the respective unlocks are at asking prices of €10M and €5M or below. Mystery lots remain hidden until sold.
 
 The original two-manager Classic auction remains the default. Rules stay fixed during a round and are retained on rematch. A GitHub Pages host must keep their room tab open for peer synchronization.

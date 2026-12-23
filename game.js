@@ -18,6 +18,14 @@ function normalizeOptions(o={}){
  o=o||{}
  return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true}
 }
+// Prices are opening-auction fees; OVR improvement carries a cash premium.
+function stealFee(give,want){
+ if(!give||!want||give.pos!==want.pos||want.rating<=give.rating)return null
+ return Math.max(1,want.price-give.price)+2*(want.rating-give.rating)
+}
+function unlockedHints(bid,mode='classic',price=1){
+ return mode==='reverse'?(price<=5?3:price<=10?2:1):bid>=10?3:bid>=5?2:1
+}
 function shuffled(a){
  a=a.slice()
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -61,7 +69,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  const candidates=poolFor(settings)
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,offers:[],trades:[]}
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[]}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(available[pos])
@@ -90,7 +98,13 @@ function createLobby(players,budget,options={}){
 // Keep completed transactions in saved rooms. Replace ineligible unsold lots
 // before exposing any hints, and never transfer bids to a different player.
 function upgradeAuction(g){
- if(g.budget!==undefined)return false
+ if(g.budget!==undefined){
+  if(g.phase==='market'&&!Array.isArray(g.marketAllowance)){
+   const players=g.marketPlayers||g.log.map(p=>({...p})),cash=g.marketCash||g.teams.map(()=>0),trades=g.trades||[]
+   openMarket(g);g.marketPlayers=players;g.marketCash=cash;g.trades=trades;g.marketLocked=trades.flatMap(t=>[t.give,t.want]);g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0&&!trades.some(t=>t.from===i)).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b);g.phase='market';nextMarketTurn(g);g.revision++;return true
+  }
+  return false
+ }
  g.budget=100
  g.started=!!(g.log.length||g.bids.length||g.passed!=null)
  g.bids=g.bids.map((seat,i)=>({seat,price:i+1}))
@@ -164,7 +178,7 @@ function view(g){
   const players=(g.marketPlayers||g.log).filter(x=>x.seat===i)
   const money=g.budget-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
   const naturalOpen=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
-  const wildcardTargets=!g.sold&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
+  const wildcardTargets=!g.sold&&g.phase!=='lobby'&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
   const open=naturalOpen||wildcardTargets.length>0
   return {name,players,money,open,naturalOpen,wildcardTargets,wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
@@ -173,7 +187,11 @@ function view(g){
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
  const turn=!g.duel||g.sold||g.settings?.mode==='reverse'?null:nextBidder(teams,passed,lead,bid,start)
  const settings=normalizeOptions(g.settings),mystery=!g.sold&&g.mysteryLots?.includes(index)
- return {teams,settings,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+ const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g))
+ const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
+ const marketLocked=g.marketLocked||[]
+ const marketTurn=g.marketTurn??null
+ return {teams,settings,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function reversePrice(g,now=Date.now()){
  const r=g.reverse
@@ -200,34 +218,41 @@ function settle(g,pos){
  g.log.push({pos:slot,name,rating,seat:bid.seat,price:bid.price,...(slot!==pos?{naturalPos:pos,wildcard:true}:{})})
  g.sold=true;g.revealed=3;g.deadline=0
  if(g.log.length===g.order.length&&g.settings?.market){
-  g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
+  openMarket(g)
  }
 }
+function openMarket(g){
+ g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
+ g.marketAllowance=g.teams.map((_,i)=>g.budget-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
+ g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b)
+ g.marketLocked=[];g.marketTurn=null;nextMarketTurn(g)
+}
+function marketMoves(g,seat){
+ const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,g.budget-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
+ if(cash<=0)return []
+ return g.marketPlayers.filter(p=>p.seat===seat&&!locked.has(p.name)).flatMap(give=>g.marketPlayers.filter(p=>p.seat!==seat&&!locked.has(p.name)).map(want=>({give,want,fee:stealFee(give,want)})).filter(x=>x.fee!==null&&x.fee<=cash))
+}
+function nextMarketTurn(g){
+ while(g.marketOrder.length){
+  const seat=g.marketOrder.shift()
+  if(marketMoves(g,seat).length){g.marketTurn=seat;return}
+ }
+ g.marketTurn=null;g.phase='results'
+}
 function marketAction(g,role,m){
- const seat=role<0?0:role,s=view(g)
- if(m.type==='finishMarket'){
-  if(role!==-1)return 'Only the host can finish the market.'
-  g.phase='results';g.offers=[];return
- }
- if(m.type==='offer'){
-  let o;try{o=JSON.parse(m.name)}catch{return 'Invalid offer.'}
-  if(!o||!Number.isInteger(o.to)||o.to<0||o.to>=g.teams.length||o.to===seat||!Number.isSafeInteger(o.cash)||Math.abs(o.cash)>9999)return 'Invalid offer.'
-  const give=g.marketPlayers.find(p=>p.seat===seat&&p.name===o.give),want=g.marketPlayers.find(p=>p.seat===o.to&&p.name===o.want)
-  if(!give||!want||give.pos!==want.pos)return 'Choose two players in the same lineup position.'
-  if(o.cash>s.teams[seat].money||-o.cash>s.teams[o.to].money)return 'Not enough remaining budget.'
-  if(g.offers.length>=32)return 'Too many pending offers. Cancel one first.'
-  g.offers.push({id:g.revision+1,from:seat,to:o.to,give:give.name,want:want.name,cash:o.cash});return
- }
- const o=g.offers.find(x=>x.id===m.amount)
- if(!o)return 'That offer is no longer available.'
- if(m.type==='cancelTrade'&&o.from!==seat||['acceptTrade','rejectTrade'].includes(m.type)&&o.to!==seat)return 'Only the appropriate manager can respond.'
- if(m.type==='acceptTrade'){
-  const a=g.marketPlayers.find(p=>p.name===o.give&&p.seat===o.from),b=g.marketPlayers.find(p=>p.name===o.want&&p.seat===o.to)
-  if(!a||!b||o.cash>s.teams[o.from].money||-o.cash>s.teams[o.to].money)return 'Players or funds have changed. Request a new offer.'
-  a.seat=o.to;b.seat=o.from;g.marketCash[o.from]-=o.cash;g.marketCash[o.to]+=o.cash
-  g.trades.push(o);g.offers=g.offers.filter(x=>![o.give,o.want].includes(x.give)&&![o.give,o.want].includes(x.want));return
- }
- g.offers=g.offers.filter(x=>x.id!==o.id)
+ const seat=role<0?(g.linked?0:m.seat):role
+ if(m.type==='finishMarket')return 'Every eligible manager must take or pass their market turn.'
+ if(!['steal','marketPass'].includes(m.type))return 'The market now uses paid upgrades. Reload the game.'
+ if(seat!==g.marketTurn||!Number.isInteger(seat))return 'Wait for your transfer turn.'
+ if(m.type==='marketPass'){nextMarketTurn(g);return}
+ let o;try{o=JSON.parse(m.name)}catch{return 'Invalid transfer.'}
+ if(!o)return 'Choose a player to upgrade.'
+ const move=marketMoves(g,seat).find(x=>x.give.name===o.give&&x.want.name===o.want)
+ if(!move)return 'Choose an affordable, unlocked player in the same position with a higher rating.'
+ const {give,want,fee}=move,to=want.seat
+ give.seat=to;want.seat=seat;g.marketCash[seat]-=fee;g.marketCash[to]+=fee
+ g.marketLocked.push(give.name,want.name);g.trades.push({from:seat,to,give:give.name,want:want.name,cash:fee,gain:want.rating-give.rating})
+ nextMarketTurn(g)
 }
 function advanceClock(g,now=Date.now()){
  if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
@@ -240,10 +265,10 @@ function advanceClock(g,now=Date.now()){
  const seat=s.turn;if(seat===null)return false
  const t=s.teams[seat]
  const only=!s.bid&&s.teams.filter(x=>x.open).length===1
- return !action(g,seat||-1,{type:only?'bid':'pass',seat,name:t.naturalOpen?undefined:t.wildcardTargets[0],amount:only?1:undefined,rev:g.revision},now)
+ return !action(g,seat||-1,{type:only?'bid':'pass',seat,amount:only?1:undefined,rev:g.revision},now)
 }
 function action(g,role,m,now=Date.now()){
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -254,7 +279,7 @@ function action(g,role,m,now=Date.now()){
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
- if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket'].includes(m.type)){
+ if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type)){
   if(g.phase!=='market')return 'The transfer market is not open.'
   const error=marketAction(g,role,m);if(error)return error
   g.revision++;return
@@ -316,7 +341,9 @@ function action(g,role,m,now=Date.now()){
  else if(m.type==='hint'){
   if(s.mystery)return 'Mystery cards have no hints until sold.'
   if(g.revealed>=3)return 'All three hints are visible.'
-  g.revealed++
+  const limit=unlockedHints(s.bid,g.settings?.mode,reversePrice(g,now))
+  if((g.revealed||1)>=limit)return g.settings?.mode==='reverse'?'Wait for the asking price to drop.':'Hint '+((g.revealed||1)+1)+' unlocks at €'+((g.revealed||1)===1?5:10)+'M.'
+  g.revealed=(g.revealed||1)+1
  }
  else if(m.type==='pass'){
   if(!s.bid&&s.teams.filter(team=>team.open).length===1)return 'Only your team needs this position.'
@@ -343,7 +370,7 @@ function action(g,role,m,now=Date.now()){
   if(!t.open)return 'Position filled.'
   if(t.max<=s.bid)return 'Reserve €1M for each remaining spot.'
   if(m.seat===s.lead)return 'Already leading.'
-  const price=m.amount===undefined?s.bid+1:m.amount
+  const price=m.amount==null?s.bid+1:m.amount
   if(!Number.isSafeInteger(price)||price<=s.bid)return 'Bid at least €'+(s.bid+1)+'M in whole millions.'
   if(price>t.max)return 'Maximum bid €'+t.max+'M. Keep €1M for each remaining spot.'
   // A sole remaining contender signs at the opening price.

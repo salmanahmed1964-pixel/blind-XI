@@ -198,7 +198,7 @@ async function transportDrop(i){
 }
 async function send(type,seat,name,amount){
  if(!state)return false
- let m={type,seat,name,amount,rev:state.rev}
+ let m={type,rev:state.rev,...(seat!==undefined?{seat}:{}),...(name!==undefined?{name}:{}),...(amount!==undefined?{amount}:{})}
  if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
  if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){

@@ -42,9 +42,9 @@ If your router isolates devices, use one screen. The server keeps its
 rooms in memory. Close it when the game ends.
 
 RULES
-There are 90 players rated 81 or higher from older and newer generations.
-Hint 1 is a difficult fact. Tap Reveal for hint 2 about the
-player's football career and again for hint 3 about an achievement.
+There are 179 players rated 81 or higher from older and newer generations.
+Hint 1 is a difficult fact. Tap Reveal for hint 2 when bids reach €5M
+and hint 3 at €10M. Reverse auction unlocks them at €10M and €5M or below.
 You can bid at any stage. A sale reveals the player and any hidden clues.
 All squads start with €100M by default. Set a custom budget in Host a game
 or use Edit budget before the first bid or pass.
@@ -58,4 +58,4 @@ For a static web host, run node pages-build.mjs and deploy dist/pages/.
 The site uses room codes and invite links when served over HTTPS.
 
 OPTIONAL RULES
-Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction transfer market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. Transfer offers are consensual same-slot swaps with optional cash; the host closes the market. Keep the host tab open.
+Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction transfer market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. The transfer market gives managers with unused auction cash one ordered turn to steal a higher-rated player in the same lineup position. Swap your player and pay the opponent max(€1M, target price minus your player's price) plus €2M for each rating point gained. Both players are locked; received fees do not increase your opening allowance. Keep the host tab open.

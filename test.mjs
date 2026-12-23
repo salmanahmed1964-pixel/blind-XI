@@ -32,8 +32,8 @@ let first=g.bags.GK[0][1]
 assert.ok(!JSON.stringify(view(g)).includes(first))
 assert.equal(view(g).hints.length,1)
 assert.ok(play('hint',0,0))
-assert.ok(!play('hint'))
-assert.equal(view(g).hints.length,2)
+assert.ok(play('hint'))
+assert.equal(view(g).hints.length,1)
 assert.ok(!JSON.stringify(view(g)).includes(g.bags.GK[0][5]))
 assert.ok(!play('skip'))
 assert.equal(view(g).hints.length,1)
@@ -58,8 +58,8 @@ for(let k=0;k<200;k++){
   assert.notEqual(before,g.bags[s.pos][0][1])
   s=view(g)
  }
- assert.ok(!play('hint'))
- assert.equal(view(g).hints.length,2)
+ assert.ok(play('hint'))
+ assert.equal(view(g).hints.length,1)
  let starters=s.teams.map((t,i)=>t.open?i:-1).filter(i=>i>=0)
  assert.ok(starters.length)
  let seat=starters[Math.floor(Math.random()*starters.length)]
@@ -68,11 +68,12 @@ for(let k=0;k<200;k++){
  let before=g.revision
  assert.ok(!play('bid',seat,seat))
  if(view(g).bid===1&&n%2===1){
-  assert.ok(!play('hint'))
-  assert.deepEqual(view(g).hints,g.bags[s.pos][0].slice(3,6))
   assert.ok(play('hint'))
+  assert.deepEqual(view(g).hints,g.bags[s.pos][0].slice(3,4))
   assert.equal(view(g).bid,1)
  }
+ if(view(g).bid===5){assert.ok(!play('hint'));assert.equal(view(g).hints.length,2);assert.ok(play('hint'))}
+ if(view(g).bid===10){assert.ok(!play('hint'));assert.equal(view(g).hints.length,3)}
  assert.ok(play('bid',seat,seat));assert.ok(play('bid',1-seat,1-seat,before))
  seat=1-seat;s=view(g)
  if(!s.teams[seat].open||s.teams[seat].max<=s.bid)break
@@ -114,8 +115,15 @@ assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 2 · Football'))
 assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 3 · Achievement'))
 assert.ok(p.nodes['#arena'].innerHTML.includes('data-act="hint"'))
 await p.run("send('hint')")
+assert.equal(p.run('state.hints.length'),1)
+assert.ok(p.nodes['#arena'].innerHTML.includes('€5M bid'))
+await p.run("send('bid',0,undefined,5)")
 await p.run("send('hint')")
-assert.ok(!p.nodes['#arena'].innerHTML.includes('data-act="hint"'))
+assert.equal(p.run('state.hints.length'),2)
+await p.run("send('bid',1,undefined,10)")
+await p.run("send('hint')")
+assert.equal(p.run('state.hints.length'),3)
+await p.run("send('reset')")
 for(let a of ['help','roster','history','name','reset']){
  if(a==='name')continue
  p.handlers.click({target:{closest(){return {dataset:{act:a,i:'0'}}}}})
@@ -140,16 +148,18 @@ for(let [i,client] of clients.entries()){
 clients[0].run("toHost({type:'hint',seat:role,rev:state.rev})")
 assert.equal(clients[1].run('state.hints.length'),1)
 await host.run("send('hint')")
+assert.equal(clients[0].run('state.hints.length'),1)
+clients[0].run("toHost({type:'bid',seat:role,amount:5,rev:state.rev})")
+await host.run("send('hint')")
 assert.equal(clients[0].run('state.hints.length'),2)
-assert.ok(!clients[0].nodes['#arena'].innerHTML.includes('data-act="hint"'))
-for(let i=0;i<2;i++)clients[i].run("toHost({type:'bid',seat:role,rev:state.rev})")
+clients[1].run("toHost({type:'bid',seat:role,amount:10,rev:state.rev})")
 await host.run("send('hint')")
 assert.equal(clients[1].run('state.hints.length'),3)
 clients[0].run("toHost({type:'sell',seat:role,rev:state.rev})")
 assert.ok(!host.run('state.sold'))
 await host.run("send('sell')")
-assert.equal(clients[1].run('state.teams[1].money'),98)
-assert.equal(clients[0].run('state.log[0].price'),2)
+assert.equal(clients[1].run('state.teams[1].money'),90)
+assert.equal(clients[0].run('state.log[0].price'),10)
 console.log('PASS: simulated 3-device messaging, 3rd bidder rejected, only host can sell, clients in sync')
 
 const h=page(),friend=page()
@@ -174,8 +184,9 @@ assert.ok(friend.nodes['#arena'].innerHTML.includes('Raise to €2M'))
 await h.run("send('pass',1)")
 assert.equal(h.run('state.sold'),false)
 friend.run("sendToRoom({type:'hint',rev:state.rev})")
-assert.equal(h.run('state.hints.length'),2)
-friend.run("sendToRoom({type:'bid',seat:1,rev:state.rev})")
+assert.equal(h.run('state.hints.length'),1)
+friend.run("sendToRoom({type:'bid',seat:1,amount:null,rev:state.rev})")
+assert.equal(h.run('state.bid'),2)
 await h.run("send('pass',0)")
 assert.equal(friend.run('state.teams[1].money'),98)
 assert.equal(friend.run('state.hints.length'),3)
@@ -200,7 +211,7 @@ for(let k=0;k<250;k++){
  g.linked=true
  const doIt=(type,seat)=>{let problem=play(type,seat,seat===1?1:-1);assert.equal(problem,undefined)}
  const draw=g.bags.GK[0][1]
- doIt('hint',1);doIt('pass',0);doIt('pass',1)
+ assert.ok(play('hint',1,1));doIt('pass',0);doIt('pass',1)
  assert.equal(view(g).hints.length,1)
  assert.notEqual(draw,g.bags.GK[0][1])
  assert.equal(view(g).turn,1)
