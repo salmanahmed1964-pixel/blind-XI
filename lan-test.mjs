@@ -67,3 +67,23 @@ for(const n of [3,4]){
  assert.equal(req(n,'join').role,n-1)
 }
 console.log('PASS: Wi-Fi 3/4-manager creation, custom budgets, capacity, pass rotation and seat replacement')
+
+const room='LOBBY23',reqLobby=(i,type,rest={})=>run({type,key:'ABCDE'[i].repeat(26),code:room,...rest},i===0)
+let lobby=reqLobby(0,'host',{lobby:true,players:4,budget:180}).state
+assert.equal(lobby.phase,'lobby')
+assert.ok(reqLobby(0,'start',{rev:lobby.rev,ready:true}).error)
+for(let i=1;i<4;i++)assert.equal(reqLobby(i,'join').role,i)
+lobby=reqLobby(0,'sync').state
+assert.ok(reqLobby(1,'formation',{rev:lobby.rev,name:'4-4-2',ready:true}).error)
+lobby=reqLobby(0,'formation',{rev:lobby.rev,name:'4-2-4'}).state
+assert.equal(lobby.formation,'4-2-4')
+assert.equal(reqLobby(2,'leave').taken[2],false)
+lobby=reqLobby(0,'sync').state
+assert.ok(reqLobby(0,'start',{rev:lobby.rev,ready:true}).error)
+assert.equal(reqLobby(4,'join').role,2)
+lobby=reqLobby(0,'sync').state
+lobby=reqLobby(0,'start',{rev:lobby.rev}).state
+assert.equal(lobby.phase,'auction')
+assert.equal(reqLobby(1,'sync').state.formation,'4-2-4')
+assert.equal(lobby.budget,180)
+console.log('PASS: LAN lobby creation, host-only formation selection, explicit leave, seat replacement and start gate')

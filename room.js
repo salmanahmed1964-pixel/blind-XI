@@ -21,12 +21,19 @@ connected=game.teams.map(()=>false)
 if(game.duel)game.linked=seatKeys.some(Boolean)
 save('serverKey',serverKey);save('home',home)
 const urlCode=new URLSearchParams(location.search).get('room')?.toUpperCase()
-function setRoomStatus(msg){if($('#status'))$('#status').textContent=msg}
+let roomMessage=''
+function setRoomStatus(msg){roomMessage=msg;if($('#status'))$('#status').textContent=msg;if(screen==='join'||screen==='setup')setFlowStatus(msg);if(screen==='lobby'&&$('#lobbyConnection'))$('#lobbyConnection').textContent=msg}
+function lobbyConnectionHint(){return roomMessage||(local?'Share the room code and this HTML file. Keep this tab open.':lan?'Share the link on your local network.':'Share the link. Keep this tab open while hosting.')}
+function inviteURL(c){return local?c:base+'?room='+c}
+function setURL(c){try{if(!local)history.replaceState(null,'',c?inviteURL(c):location.pathname)}catch{}}
+function guestPacket(i){return {state,seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
+function syncPresence(){taken=seatKeys.map(Boolean);connected[0]=online;updateSeats();links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})}
 function notifyGuests(){
- save('threeHints',game);render(view(game));updateSeats()
- links.forEach((w,i)=>{if(w?.open)w.send({state,seat:i,code})})
+ save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game));updateSeats()
+ links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})
 }
 function updateSeats(){
+ if(state?.phase==='lobby')renderLobby()
  if(!$('#seats'))return
  $('#seats').innerHTML=state.teams.map((t,i)=>{
   const mine=state.duel&&i===0,held=lan?taken[i]:!!seatKeys[i]
@@ -51,14 +58,17 @@ function bindGuest(c){
    if(game.duel&&i===-1)i=seatKeys.findIndex((key,i)=>i>0&&!key)
    if(!game.duel&&i===-1)i=links.findIndex(w=>!w?.open)
    if(i===-1){c.send({error:game.duel?'This room is full.':'Both managers are already in this room.',removed:true});return}
-   if(game.duel&&!seatKeys[i]){game.linked=true;game.revision++;notifyGuests()}
-   seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true;updateSeats()
-   c.send({state,seat,code});return
+   const newSeat=!seatKeys[i]
+   seat=i;seatKeys[i]=m.key;save('keys',seatKeys);links[i]=c;connected[i]=true; taken=seatKeys.map(Boolean)
+   // Publish presence and room revisions to every participant after seat assignment.
+   if(game.duel&&newSeat){game.linked=true;game.revision++}
+   notifyGuests();return
   }
   if(links[seat]!==c)return
-  const err=action(game,seat,m);if(err)c.send({error:err,state,seat,code});else notifyGuests()
+  if(m.type==='leave'){transportDrop(seat);return}
+  const err=action(game,seat,{...m,ready:false});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
- const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;updateSeats()}}
+ const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
  c.on('close',closed);c.on('error',closed)
 }
 function loadPeer(){
@@ -69,40 +79,53 @@ function loadPeer(){
  })
  return peerReady
 }
+let peerEpoch=0,peerFinish
 function stopPeer(){
+ peerEpoch++;peerFinish?.(false);peerFinish=null
  let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=game.teams.map(()=>false);links=game.teams.map(()=>null);old?.destroy()
 }
 async function startPeer(target){
+ if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return true}
+ stopPeer();const epoch=peerEpoch
  try{
- await loadPeer()
- if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return}
- stopPeer()
- const host=!target
- let p=host?new Peer('blindxi6-'+code,{debug:0}):new Peer({debug:0});peer=p
- let timer=setTimeout(()=>{if(p===peer&&!online){setRoomStatus('Connection timed out. Check the code and internet access.');if(role>=0)notice('Connection lost. Leave and rejoin the room.')}},14000)
- p.on('error',e=>{if(p!==peer)return
- let msg=e.type==='peer-unavailable'?'Room not found. Both players need the same game version. Check that invites are open.':'Room connection failed. Please retry.'
- if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
- setRoomStatus(msg);if(!modal.open)notice(msg)})
- p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
- if(host)p.on('connection',bindGuest)
- p.on('open',()=>{
-  if(p!==peer)return
-  if(host){online=true;connectedCode=code;clearTimeout(timer);setRoomStatus('Room open · Keep this tab open.');return}
-  const c=p.connect('blindxi6-'+target,{reliable:true});wire=c
-  c.on('open',()=>c.send({type:'join',key:client}))
-  c.on('data',d=>{
-   if(c!==wire)return
-   clearTimeout(timer)
-   if(d.removed){if(role>=0)leave();setRoomStatus(d.error);notice(d.error);return}
-   if(d.state){if(!online)modal.close();online=true;code=d.code;role=d.seat;render(d.state)}
-   if(d.error)notice(d.error)
+  await loadPeer();if(epoch!==peerEpoch)return false
+  const host=!target
+  let p=host?new Peer('blindxi6-'+code,{debug:0}):new Peer({debug:0});peer=p
+  return await new Promise(resolve=>{
+   let timer
+   const finish=ok=>{clearTimeout(timer);if(peerFinish===finish)peerFinish=null;resolve(ok)}
+   peerFinish=finish
+   timer=setTimeout(()=>{if(p===peer&&!online){setRoomStatus('Connection timed out. Check the code and internet access.');finish(false)}},14000)
+   p.on('error',e=>{
+    if(p!==peer)return
+    let msg=e.type==='peer-unavailable'?'Room not found. Check the code and whether the host is online.':'Room connection failed. Please retry.'
+    if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
+    setRoomStatus(msg);if(!modal.open)notice(msg);finish(false)
+   })
+   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;syncPresence();setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
+   if(host)p.on('connection',bindGuest)
+   p.on('open',()=>{
+    if(p!==peer)return
+    if(host){online=true;connectedCode=code;syncPresence();setRoomStatus('Room open · Keep this tab open.');finish(true);return}
+    const c=p.connect('blindxi6-'+target,{reliable:true});wire=c
+    c.on('open',()=>c.send({type:'join',key:client}))
+    c.on('data',d=>{
+     if(c!==wire)return
+     if(d.removed){finish(false);if(role>=0)leave();setRoomStatus(d.error);notice(d.error);return}
+     if(d.state){
+      if(!online)modal.close();online=true;code=d.code;role=d.seat
+      connected=d.connected||d.state.teams.map((_,i)=>i===0||i===role);taken=d.taken||connected.slice()
+      render(d.state);setURL(code);finish(true)
+     }
+     if(d.error)notice(d.error)
+    })
+    c.on('close',()=>{if(wire===c){online=false;finish(false);if(role>=0)joinScreen(target,'Disconnected. Join again to recover your seat.');else setRoomStatus('The host closed this room.')}})
+    c.on('error',()=>{setRoomStatus('Could not connect. Try another network.');finish(false)})
+   })
   })
-  c.on('close',()=>{if(wire===c){online=false;if(role>=0){render(state);joinBox(target,'Disconnected. Join again to recover your seat.')}else setRoomStatus('The host closed this room.')}})
-  c.on('error',()=>setRoomStatus('Could not connect. Try another network.'))
- })
- }catch(e){setRoomStatus(e.message)}
+ }catch(e){if(epoch===peerEpoch)setRoomStatus(e.message);return false}
 }
+function transportRetry(){if(!lan&&role===-1&&state?.phase==='lobby'){roomMessage='Reconnecting…';startPeer()}}
 let polling,pending=false
 async function api(m){
  const res=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,key:serverKey,...m}),cache:'no-store'})
@@ -110,18 +133,19 @@ async function api(m){
 }
 function accept(d){
  if(d.code!==code)return
+ connected=d.connected;taken=d.taken||d.connected
  if(!online||d.role!==role||!state||d.state.rev>state.rev){role=d.role;online=true;render(d.state)}
- connected=d.connected;taken=d.taken||d.connected;updateSeats()
+ updateSeats()
 }
-async function connectLan(target){
+async function connectLan(target,settings){
  try{
- let d=await api({type:target?'join':'host',code:target||home})
- clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close()
+ let d=await api({type:target?'join':'host',code:target||home,...settings})
+ clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close();setURL(code)
  polling=setInterval(async()=>{
   if(pending)return
-  try{accept(await api({type:'sync'}))}catch(e){if(online){online=false;notice('Room disconnected. Reload to rejoin.')}}
+  try{accept(await api({type:'sync'}))}catch(e){if(online){online=false;renderLobby(true);notice('Room disconnected. Reload to rejoin.')}}
  },850)
- }catch(e){if(!$('#status'))joinBox(target||'');setRoomStatus(e.message)}
+ }catch(e){throw e}
 }
 function invite(){
  let url=local?code:base+'?room='+code
@@ -138,31 +162,55 @@ function joinBox(target='',message=''){
  $('#joinform').onsubmit=e=>{e.preventDefault();const v=$('#joinform input').value.trim().toUpperCase()
  if(v.length!==7||[...v].some(x=>!alphabet.includes(x)))return setRoomStatus('Enter the seven characters from the host.')
  if(v===home)return setRoomStatus('That is your own room code.')
- setRoomStatus('Joining '+v+'…');if(lan)connectLan(v);else startPeer(v)}
+ setRoomStatus('Joining '+v+'…');if(lan)connectLan(v).catch(err=>setRoomStatus(err.message));else startPeer(v)}
 }
+function transportCancel(){clearInterval(polling);stopPeer()}
 function leave(){
- clearInterval(polling);stopPeer();role=-1;code=home
- if(!local)history.replaceState(null,'',location.pathname)
- if(lan&&location.hostname!=='127.0.0.1'){state=null;$('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—';joinBox();return}
- if(lan)connectLan();else render(view(game))
+ if(role>=0){if(lan)api({type:'leave'}).catch(()=>{});else if(wire?.open)wire.send({type:'leave'})}
+ transportCancel();role=-1;code=undefined;setURL(null);modal.close();homeScreen()
+}
+function localPlay(){
+ transportCancel();sharedScreen=true;role=-1;code=home
+ if(game.lobbyEnabled)game=fresh(undefined,true)
+ seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
+ render(view(game))
+}
+async function transportHost(n,b){
+ transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
+ save('home',home);game=createLobby(n,b);if(!game)throw Error('Invalid room settings.')
+ seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
+ save('keys',seatKeys);save('threeHints',game)
+ if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true})
+ else{render(view(game));setURL(code);await startPeer()}
+}
+async function transportJoin(v){
+ if(v===home)throw Error('That is your own room code. Share it with a friend or host a new room.')
+ sharedScreen=false;role=-1
+ if(lan)await connectLan(v);else await startPeer(v)
+}
+async function transportDrop(i){
+ if(lan){try{accept(await api({type:'drop',seat:i}))}catch(e){notice(e.message)}return}
+ if(role!==-1||!seatKeys[i])return
+ if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
+ seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()
 }
 async function send(type,seat,name,amount){
+ if(!state)return false
  let m={type,seat,name,amount,rev:state.rev}
  if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
- if(lan){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
+ if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
-  const err=action(game,-1,m);if(err){notice(err);return false}
+  const err=action(game,-1,{...m,ready:lobbyReady()});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }
  else if(wire?.open)wire.send(m);else joinBox(code,'Connection lost. Join again.')
 }
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
-code=home;render(view(game))
-if(lan&&location.hostname!=='127.0.0.1'){
- $('#arena').innerHTML='';$('#bottom').innerHTML='';$('#invite').hidden=true;$('.join').hidden=false;$('#role').textContent='Manager';$('#code').textContent='—'
- if(urlCode)connectLan(urlCode);else joinBox()
-}
-else if(lan)connectLan(urlCode)
-else if(urlCode&&urlCode!==home&&/^[A-Z2-9]{7}$/.test(urlCode)){joinBox(urlCode);$('#joinform').requestSubmit()}
-
+if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
+ if(urlCode===home&&game.lobbyEnabled){
+  code=home;role=-1
+  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game));startPeer()}
+ }else joinScreen(urlCode)
+}else homeScreen()

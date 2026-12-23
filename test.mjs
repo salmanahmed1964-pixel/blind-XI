@@ -92,14 +92,16 @@ for(let k=0;k<200;k++){
 console.log('PASS: 200 randomized auctions, 4,400 sales, reserves, reversals, role and stale-bid checks')
 const html=readFileSync('dist/BlindXI.html','utf8')
 const script=html.split('<script>')[1].split('</script>')[0]
-function page(){
+function page(shared=true){
  const nodes={}
  const handlers={}
  let doc={querySelector(s){return nodes[s]??={innerHTML:'',classList:{add(){},remove(){}},querySelector(){},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(k,v){handlers[k]=v}}
- let context={document:doc,window:{},location:{protocol:'file:'},URLSearchParams,crypto,console,localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){}}
+ let context={document:doc,window:{},location:{protocol:'file:'},URLSearchParams,crypto,console,localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){}}
  vm.createContext(context)
  const run=s=>vm.runInContext(s,context)
  run(script)
+ assert.ok(nodes['#entry'].innerHTML.includes('Host a game'))
+ if(shared)run('localPlay()')
  return {run,nodes,handlers,context}
 }
 let p=page()
@@ -282,3 +284,45 @@ for(const n of [3,4]){
  assert.equal(owner.run('state.budget'),175)
 }
 console.log('PASS: standalone host setup, 3/4 pitches, PeerJS seat allocation, full rooms, synchronized bids and reconnect')
+
+// New room journey and PeerJS presence are tested independently of external signalling.
+const lobbyHost=page(false),lobbyGuests=[page(false),page(false),page(false)]
+lobbyHost.run('hostScreen(4,150)')
+assert.ok(lobbyHost.nodes['#entry'].innerHTML.includes('Starting budget'))
+lobbyHost.run("game=createLobby(4,150);code='ROOM234';online=true;seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);notifyGuests()")
+assert.ok(lobbyHost.nodes['#entry'].innerHTML.includes('Waiting lobby'))
+assert.ok(lobbyHost.nodes['#entry'].innerHTML.includes('Waiting for 3 managers'))
+assert.equal(await lobbyHost.run("send('start')"),false)
+assert.equal(await lobbyHost.run("send('formation',undefined,'4-4-2')"),false)
+const sockets=[]
+for(let i=0;i<3;i++){
+ const guest=lobbyGuests[i],events={},inbox=[]
+ lobbyHost.context.conn={open:true,on(k,v){events[k]=v},send(d){
+  inbox.push(d)
+  if(d.state){guest.context.msg=structuredClone(d);guest.run('role=msg.seat;code=msg.code;online=true;connected=msg.connected;taken=msg.taken;render(msg.state)')}
+ }}
+ lobbyHost.run('bindGuest(conn)')
+ events.data({type:'join',key:'XYZ'[i].repeat(26)})
+ sockets.push({events,inbox})
+ assert.equal(guest.run('state.phase'),'lobby')
+}
+assert.ok(lobbyHost.run('lobbyReady()'))
+assert.ok(lobbyHost.nodes['#entry'].innerHTML.includes('All connected'))
+assert.ok(lobbyGuests.every(g=>g.nodes['#entry'].innerHTML.includes('All connected')))
+sockets[0].events.data({type:'start',ready:true,rev:lobbyHost.run('state.rev')})
+assert.equal(lobbyHost.run('state.phase'),'lobby')
+await lobbyHost.run("send('formation',undefined,'4-2-4')")
+assert.ok(lobbyGuests.every(g=>g.run("state.formation==='4-2-4'")))
+sockets[2].events.close()
+assert.equal(lobbyHost.run('lobbyReady()'),false)
+assert.equal(await lobbyHost.run("send('start')"),false)
+lobbyHost.context.conn={open:true,on(k,v){sockets[2].events[k]=v},send(d){lobbyGuests[2].context.msg=structuredClone(d);lobbyGuests[2].run('role=msg.seat;code=msg.code;online=true;connected=msg.connected;taken=msg.taken;render(msg.state)')}}
+lobbyHost.run('bindGuest(conn)')
+sockets[2].events.data({type:'join',key:'Z'.repeat(26)})
+assert.equal(lobbyHost.run('lobbyReady()'),true)
+assert.equal(await lobbyHost.run("send('start')"),true)
+assert.ok(lobbyGuests.every(g=>g.run("state.phase==='auction'&&state.formation==='4-2-4'")))
+assert.equal(lobbyHost.nodes['#arena'].innerHTML.match(/class="shirt"/g).length,44)
+await lobbyHost.run("send('reset')")
+assert.ok(lobbyGuests.every(g=>g.run("state.phase==='lobby'&&state.formation==='4-2-4'")))
+console.log('PASS: host/join screens, PeerJS lobby presence, selection lock, disconnection/reconnect, synchronized start and rematch')

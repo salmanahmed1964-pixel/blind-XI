@@ -77,18 +77,20 @@ function center(){
 }
 function render(s){
  state=s
+ if(s.phase==='lobby'){renderLobby();return}
+ screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started
  $('#code').textContent=code
  $('#invite').hidden=false
- $('#role').innerHTML=role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
+ $('#role').innerHTML=s.lobbyEnabled?(role<0?'Host':esc(s.teams[role].name))+' · '+s.formation+' · '+s.teams.length+' managers':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
- $('.join').hidden=role!==-1
+ $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
  $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
- $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button>':''}`
+ $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button><button data-act="home">'+icon('close')+'Leave room</button>':''}`
 }
 function hostSetup(){
- if(!state.duel||state.started||state.linked){invite();return}
+ if(state.lobbyEnabled||!state.duel||state.started||state.linked){invite();return}
  popup('Host room',`<p>Choose the total number of managers (including you) and the starting budget per manager.</p>
  <form id="hostForm"><label for="playerCount">Players</label>
  <select id="playerCount" name="players">${[2,3,4].map(n=>`<option value="${n}" ${state.teams.length===n?'selected':''}>${n} players · invite ${n-1}</option>`).join('')}</select>
@@ -139,10 +141,10 @@ document.addEventListener('click',e=>{
   confirmAction('Switch to '+target+'?',explanation+' This starts a fresh auction with €'+state.budget+'M per team.','Switch to '+target,()=>send('mode'))
   break
  }
- case 'help':popup('How to play',`<p><b>2–4 managers.</b> Share a screen and take turns, or tap Host / invite to select the room size and budget. The owner manages the first team and guests take the remaining seats. Any manager can reveal hints.</p>
+ case 'help':popup('How to play',`<p><b>2–4 managers.</b> Host a room, select its size and budget, then invite your friends. Once everyone joins, the host chooses a formation and starts the auction. The owner manages the first team and guests take the remaining seats. Any manager can reveal hints.</p>
  <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If just one side needs this position, it signs the player for €1M. If you can’t afford a raise, the other team wins the bid.</p>
  <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls hints and sales.</p>
- <p><b>Build a 4-3-3.</b> Every player is rated 81 or higher. Sign one goalkeeper, four defenders, three midfielders and three forwards.</p>
+ <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool.</p>
  <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. All teams start with €${state?.budget??100}M each.</p>
  <p><b>Three hints per player.</b> Start with the hard clue. Reveal the football clue, then the achievement, even during bidding. The sale uncovers the player and all three hints.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
@@ -152,11 +154,12 @@ document.addEventListener('click',e=>{
  case 'history':list();break
  case 'roster':list(i);break
  case 'close':modal.close();break
- case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. You can edit the budget again before the first bid. Managers keep their seats.','Start new auction',()=>send('reset'));break
+ case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. Managers keep their seats; hosted rooms return to the lobby.','Start new auction',()=>send('reset'));break
  case 'undo':if(state.sold)confirmAction('Reverse this sale?','Refund the fee and return to the last bid. The player’s identity has already been shown.','Reverse sale',()=>send('undo'));else send('undo');break
  case 'invite':if(role<0)hostSetup();else confirmAction('Leave room?','You can rejoin using the same code while the host is online.','Leave room',leave);break
  case 'copy':if($('#code').textContent==='—'){joinBox();break}if(role<0)hostSetup();else copy(code);break
  case 'join':joinBox();break
+ case 'home':confirmAction('Leave this room?','This closes your current view. If you are hosting a peer room, the other managers will disconnect.','Return to home',leave);break
  default:send(a,i)
  }
 })

@@ -24,12 +24,15 @@ function shirt(i,filled){
  return `<svg class="shirt" aria-hidden="true" viewBox="0 0 52 45"><path fill="url(#kit${i})" stroke="var(--team)" stroke-width=".9" stroke-linejoin="round" d="M18 3 10 6 2 17 11 23 14 19 13 42H39L38 19 41 23 50 17 42 6 34 3Q26 12 18 3Z"/><path d="M18 3Q26 15 34 3M5 14 13 20M39 20 47 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/><path d="M10 7 14 11 14 21 11 23 15 14ZM42 7 38 11 38 21 41 23 37 14Z" fill="#000" opacity=".25"/><path d="M14 38H38M21 10V37M31 10V37" stroke="#fff" stroke-width="3" opacity=".07"/><text x="26" y="31" text-anchor="middle" fill="white" font-family="Arial" font-size="${filled?14:18}" font-weight="900">${filled||'?'}</text></svg>`
 }
 function side(t,i){
- const roster=t.players.slice(),positions=layout.map((pos,k)=>{
+ const roster=t.players.slice(),shape=state.formation||'4-3-3',rows=formations[shape]||formations['4-3-3']
+ const positions=rows.flatMap((row,r)=>row.map((pos,c)=>{
+  const x=(c+1)*100/(row.length+1),y=[14,39,66,89][r]
+  const label=['4-4-2','4-5-1','3-5-2'].includes(shape)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos
   const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
-  return `<button class="slot s${k} ${p?'filled':''}" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):pos}</span></button>`
- }).join('')
+  return `<button class="slot ${p?'filled':''}" style="left:${x}%;top:${y}%;width:${Math.min(24,90/row.length)}%" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M':names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1)):label}</span></button>`
+ })).join('')
  return `<section class="team t${i}${state.duel&&!state.sold&&state.turn===i?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed</small></div></div>
  <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b></div>
  <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
- <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} 4-3-3 <span>View squad</span></button></section>`
+ <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} ${shape} <span>View squad</span></button></section>`
 }

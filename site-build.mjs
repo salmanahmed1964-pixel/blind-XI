@@ -1,6 +1,6 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 const src=file=>read(file,'utf8')
-const script=(src('game.js').split('function shuffled')[0]+['draw.js','controls.js','online.js'].map(src).join('\n'))
+const script=(src('game.js').split('function shuffled')[0]+['draw.js','controls.js','lobby.js','online.js'].map(src).join('\n'))
 new Function(script)
 const css=src('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64'))
 const page=src('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>script)

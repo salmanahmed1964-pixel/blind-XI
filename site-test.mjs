@@ -31,13 +31,14 @@ for(let i=0;i<250;i++){
 console.log('PASS: 250 legacy rooms with an existing signing and unsold bids')
 assert.ok(page.includes('Auction room')&&!page.includes('Gianluigi Buffon'))
 const script=page.split('<script>')[1].split('</script>')[0]
-async function open(search){
+async function open(search,legacy=true){
  const nodes={},requests=[]
  const doc={querySelector(s){return nodes[s]??={innerHTML:'',classList:{add(){},remove(){}},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(){}}
  const ctx={document:doc,window:{},location:{origin:base,pathname:'/',search},URLSearchParams,crypto,console,history:{replaceState(){}},localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},AbortController,fetch(path,params){requests.push(JSON.parse(params.body));return request(path,params)}}
  vm.createContext(ctx)
  const run=src=>vm.runInContext(src,ctx)
  run(script)
+ if(legacy){const target=new URLSearchParams(search).get('room');run(target?'enter(target,false)':'enter(home,true)')}
  await new Promise(resolve=>setImmediate(resolve))
  return {run,nodes,requests,context:ctx}
 }
@@ -174,6 +175,51 @@ const created=await create('VVVVVV4',4,222)
 assert.equal(created.state.teams.length,4)
 assert.ok(created.state.teams.every(t=>t.money===222))
 console.log('PASS: hosted 3/4-manager setup, 77 synchronized sales, room capacity, seat release, rematch and creation validation')
+const lobbyOwner=await open('',false)
+assert.ok(lobbyOwner.nodes['#entry'].innerHTML.includes('Host a game'))
+assert.equal(lobbyOwner.requests.length,0)
+lobbyOwner.run('hostScreen()')
+lobbyOwner.run(`$('input[name="players"]:checked').value='4';$('#setupBudget').value='175'`)
+await lobbyOwner.run("$('#createRoom').onsubmit({preventDefault(){}})")
+assert.equal(lobbyOwner.run('state.phase'),'lobby')
+assert.equal(lobbyOwner.run('state.budget'),175)
+assert.ok(lobbyOwner.nodes['#entry'].innerHTML.includes('Waiting for 3 managers'))
+await fails(lobbyOwner,'start')
+const lobbyCode=lobbyOwner.run('code'),lobbyClients=[lobbyOwner]
+for(let i=1;i<4;i++){
+ const guest=await open('?room='+lobbyCode,false)
+ assert.ok(guest.nodes['#entry'].innerHTML.includes('Join a game'))
+ guest.run("$('#roomInput').value='"+lobbyCode+"'")
+ await guest.run("$('#joinRoom').onsubmit({preventDefault(){}})")
+ assert.equal(guest.run('state.phase'),'lobby')
+ assert.equal(guest.run('role'),i)
+ lobbyClients.push(guest)
+}
+await Promise.all(lobbyClients.map(sync))
+assert.ok(lobbyOwner.run('lobbyReady()'))
+assert.ok(lobbyClients.every(c=>c.nodes['#entry'].innerHTML.includes('All connected')))
+await fails(lobbyClients[1],'start')
+const form=async(p,name)=>p.run("send('formation',undefined,'"+name+"')")
+assert.equal(await form(lobbyOwner,'3-5-2'),false)
+assert.equal(await form(lobbyClients[1],'4-4-2'),false)
+assert.equal(await form(lobbyOwner,'4-4-2'),true)
+await Promise.all(lobbyClients.map(sync))
+assert.ok(lobbyClients.every(c=>c.run("state.formation==='4-4-2'")))
+await play(lobbyOwner,'drop',3)
+assert.equal(lobbyOwner.run('lobbyReady()'),false)
+await fails(lobbyOwner,'start')
+const replacement=await open('?room='+lobbyCode,false)
+await replacement.run("transportJoin('"+lobbyCode+"')")
+lobbyClients[3]=replacement
+await Promise.all(lobbyClients.map(sync))
+await play(lobbyOwner,'start')
+await Promise.all(lobbyClients.map(sync))
+assert.ok(lobbyClients.every(c=>c.run("state.phase==='auction'&&state.budget===175&&state.formation==='4-4-2'")))
+assert.ok(lobbyClients.every(c=>c.nodes['#arena'].innerHTML.match(/class="shirt"/g).length===44))
+await play(lobbyOwner,'reset')
+await Promise.all(lobbyClients.map(sync))
+assert.ok(lobbyClients.every(c=>c.run("state.phase==='lobby'")))
+console.log('PASS: hosted landing and setup, join form, ready lobby, guest restrictions, formation synchronization, seat replacement, start and rematch')
 if(process.argv.includes('--serve')){
  createServer(async(req,res)=>{
  let body='';for await(const chunk of req)body+=chunk

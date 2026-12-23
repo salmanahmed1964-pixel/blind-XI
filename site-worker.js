@@ -9,11 +9,12 @@ async function transact(db,m){
   const row=await db.prepare('SELECT payload,version FROM rooms WHERE code=?').bind(code).first()
   if(!row){
    if(type!=='host')return {error:'Room not found. Check the seven-character code.'}
-   const g=fresh(undefined,true)
+   let g=fresh(undefined,true)
    if(m.players!==undefined||m.budget!==undefined){
     const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})
     if(error)return {error}
    }
+   if(m.lobby===true)g=fresh(g.teams,true,g.budget,'4-3-3',true)
    const payload={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)}
    const created=await db.prepare('INSERT OR IGNORE INTO rooms(code,payload,version,updated) VALUES(?,?,0,?)').bind(code,JSON.stringify(payload),now).run()
    if(!created.meta.changes)continue
@@ -30,14 +31,15 @@ async function transact(db,m){
   }
   if(upgradeAuction(g))dirty=true
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
-  if(type==='drop'){
+  if(type==='leave'&&role>=0){r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
+  else if(type==='drop'){
    if(role!==-1||!Number.isInteger(m.seat)||m.seat<0||m.seat>=r.keys.length||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
    r.keys[m.seat]=null;r.seen[m.seat]=0
    if(g.duel)g.linked=r.keys.some(Boolean)
    g.revision++;dirty=true
   }else if(!['host','sync','join'].includes(type)){
    if(['mode','configure'].includes(type)&&r.keys.some(Boolean))return {error:'Release guest seats in the invite panel first.'}
-   const error=action(g,role,m)
+   const error=action(g,role,{...m,ready:r.keys.slice(1).every((k,i)=>k&&now-r.seen[i+1]<32000)})
    if(error)return {error}
    if(['mode','configure'].includes(type)){r.keys=g.teams.map(()=>null);r.seen=g.teams.map(()=>0)}
    dirty=true

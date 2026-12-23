@@ -7,9 +7,7 @@ let home=stored('home',7),taken=[false,false],clock,busy=false,session=0,loading
 const target=new URLSearchParams(location.search).get('room')?.toUpperCase()
 const link=c=>location.origin+location.pathname+'?room='+c
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
-$('#arena').innerHTML='<p class="loading">Opening the auction…</p>'
-$('#invite').disabled=true
-$('.code').disabled=true
+
 async function request(room,params,limit=15000){
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),limit)
  try{
@@ -23,13 +21,13 @@ async function request(room,params,limit=15000){
  }finally{clearTimeout(timeout)}
 }
 // Opening a seat again with the same key is safe. Never replay a bid or sale.
-async function openSeat(room,type){
- try{return await request(room,{type},12000)}
+async function openSeat(room,type,settings={}){
+ try{return await request(room,{type,...settings},12000)}
  catch(e){
   if(e.name!=='AbortError'&&e.name!=='TypeError')throw e
   const msg=$('#status')||$('.loading')
   if(msg)msg.textContent='Reconnecting to the auction…'
-  return request(room,{type},30000)
+  return request(room,{type,...settings},30000)
  }
 }
 function accept(d){
@@ -37,7 +35,7 @@ function accept(d){
  const wasOffline=!online
  online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false)
  if(d.state&&(!state||state.rev!==d.state.rev||wasOffline))render(d.state)
- if($('#seats'))updateSeats()
+ if(state?.phase==='lobby')renderLobby();if($('#seats'))updateSeats()
 }
 function poll(){
  clearTimeout(clock)
@@ -52,29 +50,33 @@ function poll(){
     if(epoch!==session)return
     if(e.released){notice(e.message);leave();return}
     if(online)notice('Connection interrupted. Reconnecting…')
-    online=false
+    online=false;renderLobby(true)
    }
   }
   if(epoch===session)poll()
  },document.hidden?5000:role===-1&&!taken.some(Boolean)?2000:1000)
 }
-async function enter(room,owner=false){
+async function enter(room,owner=false,settings={},interactive=false){
  if(loading)return
  loading=true
+ const epoch=session
  const msg=$('#status')
  if(msg)msg.textContent='Opening room…'
  try{
-  let d=await openSeat(room,owner?'host':'join')
-  if(owner&&d.collision){room=home=keep('home',random(7));d=await openSeat(room,'host')}
+  let d=await openSeat(room,owner?'host':'join',settings)
+  if(owner&&d.collision){room=home=keep('home',random(7));d=await openSeat(room,'host',settings)}
+  if(epoch!==session)return
   if(!d.state)throw Error('Room unavailable. Please try again.')
   session++;online=false;state=null;code=d.code
   modal.close();modal.innerHTML=''
   $('#invite').disabled=false;$('.code').disabled=false
   accept(d)
-  try{history.replaceState(null,'',d.role===-1?location.pathname:link(room))}catch{}
+  try{history.replaceState(null,'',link(room))}catch{}
   poll()
  }catch(e){
+  if(epoch!==session)return
   const reason=e.name==='AbortError'?'Room timed out. Please try again.':e.message
+  if(interactive)throw Error(reason)
   if($('#status')&&modal.open)$('#status').textContent=reason
   else if(!owner)joinBox(room,reason)
   else popup('Room unavailable','<p>'+esc(reason)+'</p><button class="yellow" id="retry">Retry</button>')
@@ -129,6 +131,16 @@ function joinBox(room='',msg=''){
   enter(v,v===home)
  }
 }
-function leave(){enter(home,true)}
+function transportCancel(){session++;clearTimeout(clock);online=false;state=null}
+async function transportHost(n,b){
+ home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true},true)
+}
+async function transportJoin(v){await enter(v,v===home,{},true)}
+function inviteURL(c){return link(c)}
+function transportDrop(i){return send('drop',i)}
+function leave(){
+ if(role>=0&&code)request(code,{type:'leave'}).catch(()=>{})
+ transportCancel();role=-1;code=undefined;modal.close();try{history.replaceState(null,'',location.pathname)}catch{}homeScreen()
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state)poll()})
-enter(target||home,!target||target===home)
+if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^[A-HJ-NP-Z2-9]{7}$/.test(target))joinScreen(target);else homeScreen()

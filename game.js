@@ -1,4 +1,17 @@
-const layout=['LW','ST','RW','CM','CM','CM','LB','CB','CB','RB','GK']
+const formations={
+ '4-3-3':[['LW','ST','RW'],['CM','CM','CM'],['LB','CB','CB','RB'],['GK']],
+ '4-4-2':[['ST','ST'],['LW','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
+ '4-2-4':[['LW','ST','ST','RW'],['CM','CM'],['LB','CB','CB','RB'],['GK']],
+ '4-5-1':[['ST'],['LW','CM','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
+ '3-5-2':[['ST','ST'],['LW','CM','CM','CM','RW'],['CB','CB','CB'],['GK']],
+ '5-3-2':[['ST','ST'],['CM','CM','CM'],['LB','CB','CB','CB','RB'],['GK']]
+}
+const layout=formations['4-3-3'].flat()
+const formationLayout=(formation='4-3-3')=>(formations[formation]||formations['4-3-3']).flat()
+// Wide midfield slots use the existing winger pool. Three-centre-back systems
+// have enough unique centre backs for 2–3 managers, but not for four.
+function availableFormations(count){return Object.keys(formations).filter(f=>count<4||!['3-5-2','5-3-2'].includes(f))}
+function roomSettings(players=2,budget=100){return Number.isInteger(players)&&players>=2&&players<=4&&Number.isSafeInteger(budget)&&budget>=11&&budget<=9999}
 const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:'Midfielder',RW:'Right winger',LW:'Left winger',ST:'Striker'}
 function shuffled(a){
  a=a.slice()
@@ -27,12 +40,13 @@ function balanced(players){
  const n=players.length/layout.length
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
-function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false}
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false){
+ const shape=formationLayout(formation)
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(byPos[pos])
-  g.order=['GK',...shuffled(layout.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(layout)).flat()]
+  g.order=['GK',...shuffled(shape.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(shape)).flat()]
   const picks=scheduled(g)
   if(!balanced(picks))continue
   if(trial<100&&teams.some((_,i)=>
@@ -40,7 +54,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
   return g
  }
  // The larger draw has ample reserves and can still play with any valid mix.
- if(teams.length>2)return g
+ if(teams.length>2||formation!=='4-3-3')return g
  // A fixed, balanced 1v1 reserve also works when randomness is unavailable.
  const reserve=['Gianluigi Buffon','Jordan Pickford','Cafu','Achraf Hakimi','Theo Hernández','Patrice Evra',
   'William Saliba','Paolo Maldini','Pepe','Harry Maguire','Rodri','Luka Modrić','Jude Bellingham',
@@ -48,6 +62,10 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100){
   'Theo Walcott','Vinícius Júnior','Ronaldinho']
  for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
  return g
+}
+function createLobby(players,budget){
+ if(!roomSettings(players,budget))return null
+ return fresh(teamNames([],players),true,budget,'4-3-3',true)
 }
 // Keep completed transactions in saved rooms. Replace ineligible unsold lots
 // before exposing any hints, and never transfer bids to a different player.
@@ -120,19 +138,19 @@ function teamNames(current,count){
  return result
 }
 function view(g){
- const count=g.log.length, index=count-Number(g.sold),pos=g.order[index]
+ const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
   const players=g.log.filter(x=>x.seat===i)
   const money=g.budget-players.reduce((t,x)=>t+x.price,0)
-  const open=players.filter(x=>x.pos===pos).length<layout.filter(y=>y===pos).length
+  const open=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
   return {name,players,money,open,max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
  const turn=!g.duel||g.sold?null:nextBidder(teams,passed,lead,bid,start)
- return {teams,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+ return {teams,formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'?[]:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function settle(g,pos){
  const [,name,rating]=g.bags[pos][0]
@@ -140,7 +158,7 @@ function settle(g,pos){
  g.sold=true;g.revealed=3
 }
 function action(g,role,m){
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -150,7 +168,18 @@ function action(g,role,m){
   if(m.type==='pass')return 'Passing is available in manager mode.'
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
- if(m.rev!==g.revision)return 'The auction changed. Check the latest bid.'
+ if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(['formation','start'].includes(m.type)){
+  if(role!==-1)return 'Only the host can choose the formation and start.'
+  if(g.phase!=='lobby')return 'The formation is locked during the auction.'
+  if(m.ready!==true)return 'Wait until all managers have joined.'
+  if(m.type==='formation'){
+   if(!availableFormations(g.teams.length).includes(m.name))return 'Choose an available formation.'
+   Object.assign(g,fresh(g.teams,true,g.budget,m.name,true),{linked:g.linked,revision:g.revision})
+  }else g.phase='auction'
+  g.revision++;return
+ }
+ if(g.phase==='lobby'&&!['name','budget','reset'].includes(m.type))return 'The host must start the auction from the lobby.'
  const s=view(g),t=s.teams[m.seat]
  if(['name','bid','pass'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
  if(g.duel&&['bid','pass'].includes(m.type)&&m.seat!==s.turn)return 'Wait for your turn.'
@@ -171,7 +200,7 @@ function action(g,role,m){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget),{revision:g.revision,linked:!change&&!!g.linked})
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
