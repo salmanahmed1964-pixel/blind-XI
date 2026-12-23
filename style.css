@@ -286,7 +286,7 @@ dialog .code{height:49px;letter-spacing:.13em;color:var(--accent);font-size:1.15
 .quietAction,.backAction{border:0;background:none;color:var(--muted);font-size:.82rem;font-weight:650;padding:10px 0;height:auto;justify-content:flex-start}
 .quietAction{margin-top:18px}
 .quietAction:hover:not(:disabled),.backAction:hover:not(:disabled){background:transparent;color:var(--accent)}
-.welcomeVisual{min-height:566px;position:relative;overflow:hidden;border:1px solid #344a3b;border-radius:21px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#10231dcc 0%,#0f1915dd 50%,#0b1410 100%),var(--stadium) center/cover;box-shadow:0 26px 70px #0004;padding:29px}
+.welcomeVisual{min-height:566px;position:relative;overflow:hidden;border:1px solid #344a3b;border-radius:21px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#10231d 0%,#0f1915 50%,#0b1410 100%);box-shadow:0 26px 70px #0004;padding:29px}
 .visualTop,.visualFoot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;z-index:1}
 .visualTop{font-size:.78rem;color:#c4d3c6;font-weight:700;letter-spacing:.1em;align-items:center}
 .visualTop span:first-child{color:var(--accent)}
@@ -421,20 +421,57 @@ dialog .code{height:49px;letter-spacing:.13em;color:var(--accent);font-size:1.15
 .tradeDone{padding:8px 0;border-bottom:1px solid #29392c}
 @media(max-width:680px){.ruleToggle,.ruleSelect{padding:12px 10px;gap:9px}.modeOption span{padding:9px}.modeOption strong{font-size:.9rem!important}}
 
-/* Stadium atmosphere — image-backed and CSS animated, with no pointer interception. */
+/* Animated tactical board. Pure CSS — no photograph behind the page.
+   Keep the movement behind all controls and avoid it for reduced-motion users. */
 body{isolation:isolate;background:#07110e;min-height:100dvh}
-body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
-body::before{background:linear-gradient(180deg,#08120fe6 0%,#08130ef4 74%,#07110e 100%),var(--stadium) center 36%/cover;opacity:.92}
-body::after{inset:-25%;background:radial-gradient(ellipse at 16% 24%,#8cb74d26,transparent 37%),radial-gradient(ellipse at 86% 20%,#4bbd9e1c,transparent 38%),repeating-linear-gradient(116deg,transparent 0 128px,#a7d7a806 129px 130px,transparent 131px 260px);animation:stadiumDrift 18s ease-in-out infinite alternate;will-change:transform,opacity}
-@keyframes stadiumDrift{from{transform:translate3d(-3%,0,0) rotate(-2deg);opacity:.65}to{transform:translate3d(4%,3%,0) rotate(3deg);opacity:1}}
+body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:-1}
+body::before{
+ inset:-15%;
+ background:radial-gradient(ellipse at 22% 20%,#537b3942,transparent 42%),
+ radial-gradient(ellipse at 80% 68%,#237c6340,transparent 40%),
+ radial-gradient(ellipse at 83% 8%,#92b64b22,transparent 33%),
+ linear-gradient(145deg,#081710,#07110e 55%,#0b1e16);
+ animation:stadiumAtmosphere 17s ease-in-out infinite alternate;
+ will-change:transform
+}
+body::after{
+ left:50%;top:53%;width:min(1240px,128vw);height:min(72vh,790px);
+ border:1px solid #7fc49a55;border-radius:12px;
+ box-shadow:inset 0 0 90px #477e4a20,0 0 70px #78bb5c0c;
+ background-image:
+ radial-gradient(circle,#dcff9ee6 0 3px,#c7f36c50 4px 7px,transparent 8px),
+ radial-gradient(circle,#70d9b3dd 0 3px,#70d9b335 4px 8px,transparent 9px),
+ radial-gradient(circle,#afd979ce 0 3px,#afd97933 4px 8px,transparent 9px),
+ radial-gradient(circle,#70d9b3be 0 3px,#70d9b329 4px 8px,transparent 9px),
+ radial-gradient(circle,#daf8ac99 0 2px,#daf8ac29 3px 6px,transparent 7px),
+ radial-gradient(ellipse at center,transparent 0 97%,#8ac49b66 98% 99%,transparent 100%),
+ linear-gradient(90deg,transparent calc(50% - .5px),#8ac49b55 calc(50% - .5px),#8ac49b55 calc(50% + .5px),transparent calc(50% + .5px)),
+ repeating-linear-gradient(90deg,#a2d3980c 0 10%,transparent 10% 20%);
+ background-repeat:no-repeat;
+ background-size:18px 18px,18px 18px,18px 18px,18px 18px,14px 14px,21% 36%,100% 100%,100% 100%;
+ background-position:18% 26%,74% 70%,36% 67%,80% 28%,51% 48%,center,center,center;
+ transform:translate(-50%,-50%) rotate(-13deg);
+ opacity:.65;
+ animation:tacticalMotion 16s ease-in-out infinite alternate;
+ will-change:transform,background-position
+}
+@keyframes stadiumAtmosphere{
+ 0%{transform:translate3d(-3%,1%,0) scale(1)}
+ 100%{transform:translate3d(4%,-3%,0) scale(1.12)}
+}
+@keyframes tacticalMotion{
+ 0%{transform:translate(-50%,-50%) rotate(-13deg) scale(1);background-position:18% 26%,74% 70%,36% 67%,80% 28%,51% 48%,center,center,center;opacity:.55}
+ 50%{transform:translate(-48%,-51%) rotate(-10deg) scale(1.03);background-position:38% 33%,59% 56%,47% 82%,65% 19%,36% 36%,center,center,center;opacity:.8}
+ 100%{transform:translate(-52%,-49%) rotate(-6deg) scale(1.06);background-position:47% 53%,47% 73%,64% 63%,53% 29%,69% 62%,center,center,center;opacity:.72}
+}
 header{background:#0b1714ed;backdrop-filter:blur(14px)}
 .welcome{gap:60px;grid-template-columns:1fr 1.05fr}
 .welcomeCopy{position:relative}
-.welcomeVisual.penaltyVisual{min-height:0;height:auto;padding:24px;gap:19px;background:linear-gradient(135deg,#141f19f0,#0a1710ef),var(--stadium) center/cover;border:1px solid #52685380;border-radius:21px;box-shadow:0 26px 80px #0005}
+.welcomeVisual.penaltyVisual{min-height:0;height:auto;padding:24px;gap:19px;background:linear-gradient(135deg,#141f19f5,#0a1710f5);border:1px solid #52685380;border-radius:21px;box-shadow:0 26px 80px #0005}
 .penaltyHeader{display:flex;justify-content:space-between;align-items:center;gap:15px}
 .penaltyHeader h2{margin-top:8px;font-size:clamp(1.4rem,2.6vw,1.9rem)}
 .penaltyScore{text-align:right;flex:none}.penaltyScore strong{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}.penaltyScore small{font-size:.69rem}
-.penaltyScene{--shot-x:0;--keeper-x:0;position:relative;width:100%;aspect-ratio:1.13;isolation:isolate;overflow:hidden;min-height:280px;border-radius:14px;border:1px solid #607f5240;background:linear-gradient(180deg,#061510a0 0%,#0f2718d0 38%,#132d1b 40%,#0e2013 100%),var(--stadium) center/cover;box-shadow:inset 0 0 45px #0004}
+.penaltyScene{--shot-x:0;--keeper-x:0;position:relative;width:100%;aspect-ratio:1.13;isolation:isolate;overflow:hidden;min-height:280px;border-radius:14px;border:1px solid #607f5240;background:linear-gradient(180deg,#071713 0%,#102b1e 38%,#132d1b 40%,#0e2013 100%);box-shadow:inset 0 0 45px #0004}
 .penaltySky{position:absolute;inset:0 0 55%;background:radial-gradient(ellipse at 7% 12%,#e5ffb6a0 0,transparent 26%),radial-gradient(ellipse at 93% 12%,#e5ffb680 0,transparent 26%);animation:floodlight 6s ease-in-out infinite alternate}
 @keyframes floodlight{0%{opacity:.35}100%{opacity:.9}}
 .penaltyGrass{position:absolute;inset:32% -35% -12%;transform:perspective(330px) rotateX(30deg);transform-origin:50% 0;background:repeating-linear-gradient(90deg,#37613c55 0 11%,#234b2c55 11% 22%),linear-gradient(#426b4140,#123b1e);border-top:1px solid #c3e9b973}
@@ -465,6 +502,6 @@ header{background:#0b1714ed;backdrop-filter:blur(14px)}
 .duel .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.duel .offers button{width:100%;min-width:0;white-space:normal}.duel .offers .yellow:only-child{grid-column:1/-1}.duel .offers .pass{width:100%;min-width:0}.duel .offers .wildcardBtn{min-height:45px;padding:7px}
 @media(max-width:900px){.welcome{gap:32px}.welcomeVisual.penaltyVisual{padding:18px}}
 @media(max-width:680px){.welcomeVisual.penaltyVisual{max-height:none;min-height:0;padding:15px}.penaltyScene{min-height:260px}.penaltyHeader h2{font-size:1.45rem}.penaltyFoot{font-size:.71rem}.penaltyScore strong{font-size:1.4rem}}
-@media(prefers-reduced-motion:reduce){body::after,.penaltySky{animation:none!important}.penaltyBall,.keeper{transition:none!important}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.penaltySky{animation:none!important}.penaltyBall,.keeper{transition:none!important}}
 
 .finalMarket .result{margin:15px 0}
