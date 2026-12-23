@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {view,fresh,action,pool,layout} from './dist/engine.mjs'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
-assert.equal(new Set(pool.map(p=>p[1])).size,90)
+assert.equal(new Set(pool.map(p=>p[1])).size,pool.length)
 assert.ok(pool.every(p=>p[2]>80))
 for(let pos of new Set(layout))assert.ok(pool.filter(p=>p[0]===pos).length>=10)
 const roster=new Map(pool.map(p=>[p[1],p]))

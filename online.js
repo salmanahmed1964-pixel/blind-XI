@@ -132,8 +132,8 @@ function joinBox(room='',msg=''){
  }
 }
 function transportCancel(){session++;clearTimeout(clock);online=false;state=null}
-async function transportHost(n,b){
- home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true},true)
+async function transportHost(n,b,options={}){
+ home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }
 async function transportJoin(v){await enter(v,v===home,{},true)}
 function inviteURL(c){return link(c)}

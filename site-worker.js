@@ -14,7 +14,7 @@ async function transact(db,m){
     const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})
     if(error)return {error}
    }
-   if(m.lobby===true)g=fresh(g.teams,true,g.budget,'4-3-3',true)
+   if(m.lobby===true){g=createLobby(g.teams.length,g.budget,m.options);if(!g)return {error:'Not enough eligible players for this room.'}}
    const payload={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)}
    const created=await db.prepare('INSERT OR IGNORE INTO rooms(code,payload,version,updated) VALUES(?,?,0,?)').bind(code,JSON.stringify(payload),now).run()
    if(!created.meta.changes)continue
@@ -30,6 +30,12 @@ async function transact(db,m){
    r.keys[role]=key;g.linked=!!g.duel;g.revision++;dirty=true
   }
   if(upgradeAuction(g))dirty=true
+  if(advanceClock(g,now)){
+   const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
+   if(!saved.meta.changes)continue
+   if(!['host','sync','join'].includes(type))return {error:'The timer expired. Check the latest state.'}
+   return {code,role,state:view(g),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
+  }
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
   if(type==='leave'&&role>=0){r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
   else if(type==='drop'){

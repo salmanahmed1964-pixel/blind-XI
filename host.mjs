@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {networkInterfaces} from 'node:os'
 import {readFileSync} from 'node:fs'
-import {action,view,fresh} from './engine.mjs'
+import {action,view,fresh,createLobby,advanceClock} from './engine.mjs'
 let hostIP='127.0.0.1'
 try{hostIP=Object.values(networkInterfaces()).flat().find(n=>n.family==='IPv4'&&!n.internal&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address))?.address||hostIP}catch{}
 const port=Number(process.env.PORT)||8347
@@ -18,7 +18,7 @@ function run(m,local){
    const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})
    if(error)return {error}
   }
-  if(m.lobby===true)g=fresh(g.teams,true,g.budget,'4-3-3',true)
+  if(m.lobby===true){g=createLobby(g.teams.length,g.budget,m.options);if(!g)return {error:'Not enough eligible players for this room.'}}
   room={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)};rooms.set(code,room)
  }
  if(!room)return {error:'Room not found. Check your code and ask the host to open the game.'}
@@ -30,6 +30,7 @@ function run(m,local){
   room.keys[role]=key
   if(room.g.duel){room.g.linked=true;room.g.revision++}
  }
+ advanceClock(room.g)
  if(role>=0)room.seen[role]=Date.now()
  if(type==='leave'&&role>=0){room.keys[role]=null;room.seen[role]=0;room.g.linked=room.keys.some(Boolean);room.g.revision++}
  else if(type==='drop'&&role===-1&&Number.isInteger(m.seat)&&m.seat>=0&&m.seat<room.keys.length&&room.keys[m.seat]){

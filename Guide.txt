@@ -56,3 +56,6 @@ Highest total after 22, 33 or 44 sales (11 per manager) wins. A tied score is a 
 
 For a static web host, run node pages-build.mjs and deploy dist/pages/.
 The site uses room codes and invite links when served over HTTPS.
+
+OPTIONAL RULES
+Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction transfer market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. Transfer offers are consensual same-slot swaps with optional cash; the host closes the market. Keep the host tab open.

@@ -22,23 +22,60 @@ function homeScreen(){
  $('#joinChoice').onclick=()=>joinScreen()
  if(typeof localPlay==='function')$('#sharedChoice').onclick=()=>localPlay()
 }
-function hostScreen(count=2,budget=100,message=''){
+function settingsSummary(o){
+ o=normalizeOptions(o)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+}
+function hostScreen(count=2,budget=100,message='',options={}){
+ const o=normalizeOptions(options)
+ const toggle=(id,title,desc)=>`<label class="ruleToggle"><span><strong>${title}</strong><small>${desc}</small></span><input type="checkbox" id="rule-${id}" ${o[id]?'checked':''}></label>`
+ const select=(id,title,values)=>`<label class="ruleSelect"><span>${title}</span><select id="rule-${id}">${Object.entries(values).map(([v,t])=>`<option value="${v}" ${String(o[id])===v?'selected':''}>${t}</option>`).join('')}</select></label>`
+
  showEntry(`<div class="flowShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Host a game</h1><p>Choose how many managers will compete and their starting budget.</p></div>
  <form id="createRoom" class="setupPanel"><div class="fieldTitle"><label>Number of managers</label><span>Including you</span></div><div class="countOptions">
  ${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${count===n?'checked':''}><span><strong>${n}</strong> managers<small>${n-1} friend${n===2?'':'s'} to invite</small></span></label>`).join('')}</div>
  <div class="fieldTitle budgetTitle"><label for="setupBudget">Starting budget</label><span>Per manager</span></div>
  <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="11" max="9999" step="1" value="${esc(budget)}"><span>M</span></div>
  <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
- <p class="fieldHint">Enter any whole amount from €11M to €9,999M.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p>
+ <p class="fieldHint">Enter any whole amount from €11M to €9,999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
+ <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
+ <div class="fieldTitle budgetTitle"><label>Optional rules</label><span>Mix and match</span></div>
+ <div class="ruleList">${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+ ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
+ ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
+ ${toggle('market','Transfer market','Swap players in the same position after the auction, with optional cash.')}
+ ${toggle('randomFormation','Random formation','Draw a shared formation when the host starts.')}
+ </div><div class="fieldTitle budgetTitle"><label>Player pool</label><span>Optional filters</span></div>
+ <div class="ruleList">${select('era','Era mode',{all:'All eras',classic:'Classic era',modern:'Modern era'})}
+ ${toggle('legends','Legends mode','Only players in the legend tier.')}
+ ${select('league','League mode',leagueNames)}</div>
+ <p class="fieldHint">League mode includes players who have played in that league. Filters may limit formations or room sizes.</p>
+ <p id="poolStatus" class="poolStatus" role="status"></p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p>
  <button id="createSubmit" class="yellow flowSubmit" type="submit">Create lobby <span>→</span></button></form></div>`,'setup')
  $('#backHome').onclick=()=>homeScreen()
  document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{$('#setupBudget').value=b.dataset.budget})
+ const readRules=()=>normalizeOptions({
+  mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
+  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
+ })
+ const checkPool=()=>{
+  if(typeof eligibleFormations!=='function')return true
+  const n=Number(document.querySelector('input[name="players"]:checked')?.value??count)
+  const f=eligibleFormations(n,readRules())
+  $('#poolStatus').textContent=f.length?f.length+' formations available for '+n+' managers.':'Not enough players for a full XI. Remove a filter or choose fewer managers.'
+  $('#createSubmit').disabled=!f.length
+  return !!f.length
+ }
+ $('#createRoom').onchange=checkPool;checkPool()
  $('#createRoom').onsubmit=async e=>{
   e.preventDefault();if(flowBusy)return
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
+  const selected=readRules()
+  if(!checkPool())return
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
-  try{await transportHost(n,b)}catch(err){hostScreen(n,b,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
+  try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
  }
 }
 function joinScreen(prefill='',message=''){
@@ -63,9 +100,9 @@ function renderLobby(force=false){
  const stamp=lobbySnapshot()
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
  lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
- const shape=state.formation||'4-3-3',enabled=availableFormations(n)
+ const shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
  showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.'}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
- <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div><div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${shape}</strong></div></div>
+ <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div><div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div></div><div class="settingsChips">${settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
   const mine=role<0?i===0:role===i,on=i===0?online:!!connected[i],held=!!taken[i]
@@ -74,10 +111,10 @@ function renderLobby(force=false){
  }).join('')}</div><div class="inviteBlock"><label>Room code</label><div class="lobbyCode"><strong>${esc(code)}</strong><button class="plain" id="copyLobbyCode" aria-label="Copy room code">${icon('copy')}</button></div><button id="copyLobbyLink" class="entryChoice compact" ${location.protocol==='file:'?'hidden':''}><span>${icon('invite')} Copy invite link</span><span>→</span></button>${host&&!online&&typeof transportRetry==='function'?'<button id="retryLobby" class="plain">Retry connection</button>':''}<small id="lobbyConnection">${typeof lobbyConnectionHint==='function'?esc(lobbyConnectionHint()):'Share the code or link with your friends.'}</small></div>
  </section><section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
  <div class="formationGrid">${Object.keys(formations).map(f=>{
-  let allowed=enabled.includes(f),selected=f===shape
-  return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&ready&&allowed?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough unique centre backs for four managers'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'2–3 managers only'}</small></span>${selected?'<i>✓</i>':''}</button>`
+  let allowed=enabled.includes(f),selected=!randomShape&&f===shape
+  return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&ready&&allowed&&!randomShape?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough eligible players for this formation'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'Unavailable'}</small></span>${selected?'<i>✓</i>':''}</button>`
  }).join('')}</div>
- <p class="fieldHint">Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.</p>
+ <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':!online?'Connecting…':'Waiting for '+(n-joined)+' manager'+(n-joined===1?'':'s')} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
  </section></div></div>`,'lobby')
  $('#leaveLobby').onclick=()=>confirmAction('Leave this room?',host?'If you close this room, your friends may disconnect.':'You can rejoin with the same room code.','Leave room',leave)

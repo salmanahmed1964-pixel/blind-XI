@@ -13,6 +13,11 @@ const formationLayout=(formation='4-3-3')=>(formations[formation]||formations['4
 function availableFormations(count){return Object.keys(formations).filter(f=>count<4||!['3-5-2','5-3-2'].includes(f))}
 function roomSettings(players=2,budget=100){return Number.isInteger(players)&&players>=2&&players<=4&&Number.isSafeInteger(budget)&&budget>=11&&budget<=9999}
 const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:'Midfielder',RW:'Right winger',LW:'Left winger',ST:'Striker'}
+const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
+function normalizeOptions(o={}){
+ o=o||{}
+ return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true}
+}
 function shuffled(a){
  a=a.slice()
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -20,6 +25,16 @@ function shuffled(a){
 }
 const byName=new Map(pool.map(p=>[p[1],p]))
 const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
+function poolFor(options){
+ const o=normalizeOptions(options)
+ const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|'))
+ return pool.filter(p=>(o.era==='all'||p[6]===o.era)&&(!o.legends||p[7]==='legend')&&(!league||league.has(p[1])))
+}
+function filtered(o){return o&&(o.era!=='all'||o.legends||o.league!=='all')}
+function eligibleFormations(n,options){
+ const players=poolFor(options)
+ return availableFormations(n).filter(f=>Object.keys(names).every(pos=>players.filter(p=>p[0]===pos).length>=formationLayout(f).filter(p=>p===pos).length*n))
+}
 function scheduled(g){
  const counts={}
  return g.order.map((pos,n)=>{
@@ -40,14 +55,19 @@ function balanced(players){
  const n=players.length/layout.length
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
-function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false){
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={}){
+ const settings=normalizeOptions(options),eligible=eligibleFormations(teams.length,settings)
+ if(!eligible.includes(formation))formation=eligible[0]||'4-3-3'
+ const candidates=poolFor(settings)
+ const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby}
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,offers:[],trades:[]}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
-  for(let pos in names)g.bags[pos]=shuffled(byPos[pos])
+  for(let pos in names)g.bags[pos]=shuffled(available[pos])
   g.order=['GK',...shuffled(shape.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(shape)).flat()]
   const picks=scheduled(g)
+  if(filtered(settings))return g
   if(!balanced(picks))continue
   if(trial<100&&teams.some((_,i)=>
    !['legend','great','solid'].every(k=>picks.slice(i*11,(i+1)*11).some(p=>p[7]===k))))continue
@@ -63,9 +83,9 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
  return g
 }
-function createLobby(players,budget){
- if(!roomSettings(players,budget))return null
- return fresh(teamNames([],players),true,budget,'4-3-3',true)
+function createLobby(players,budget,options={}){
+ if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
+ return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
 }
 // Keep completed transactions in saved rooms. Replace ineligible unsold lots
 // before exposing any hints, and never transfer bids to a different player.
@@ -96,7 +116,7 @@ function redraw(g,pos){
  // Try unused reserves first. Rotate the skipped card to the bottom.
  for(let k=slots;k<b.length;k++){
   picks[n]=b[k]
-  if(!g.legacy&&!balanced(picks))continue
+  if(!g.legacy&&!filtered(g.settings)&&!balanced(picks))continue
   const [replacement]=b.splice(k,1)
   b.push(b[0]);b[0]=replacement
   return
@@ -141,47 +161,127 @@ function view(g){
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
-  const players=g.log.filter(x=>x.seat===i)
-  const money=g.budget-players.reduce((t,x)=>t+x.price,0)
-  const open=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
-  return {name,players,money,open,max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
+  const players=(g.marketPlayers||g.log).filter(x=>x.seat===i)
+  const money=g.budget-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
+  const naturalOpen=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
+  const wildcardTargets=!g.sold&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
+  const open=naturalOpen||wildcardTargets.length>0
+  return {name,players,money,open,naturalOpen,wildcardTargets,wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
- const turn=!g.duel||g.sold?null:nextBidder(teams,passed,lead,bid,start)
- return {teams,formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'?[]:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+ const turn=!g.duel||g.sold||g.settings?.mode==='reverse'?null:nextBidder(teams,passed,lead,bid,start)
+ const settings=normalizeOptions(g.settings),mystery=!g.sold&&g.mysteryLots?.includes(index)
+ return {teams,settings,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+(g.sold?3:g.revealed)),bid,lead,rev:g.revision,done:count===g.order.length}
+}
+function reversePrice(g,now=Date.now()){
+ const r=g.reverse
+ return r?Math.max(1,r.opening-r.step*Math.max(0,Math.floor((now-r.startedAt)/r.interval))):1
+}
+function resetClock(g,now=Date.now(),newLot=false){
+ if(g.phase!=='auction'||g.sold){g.deadline=0;return}
+ const timer=g.settings?.timer||0
+ if(g.settings?.mode==='reverse'){
+  if(newLot||!g.reverse){
+   const opening=Math.max(1,Math.ceil(g.budget*.3)),step=Math.max(1,Math.ceil((opening-1)/12))
+   g.reverse={opening,step,interval:2000,startedAt:now}
+   g.deadline=timer?now+Math.ceil((opening-1)/step)*2000+timer*1000:0
+  }
+ }else g.deadline=timer?now+timer*1000:0
 }
 function settle(g,pos){
- const [,name,rating]=g.bags[pos][0]
- g.log.push({pos,name,rating,...g.bids.at(-1)})
- g.sold=true;g.revealed=3
+ const [,name,rating]=g.bags[pos][0],bid=g.bids.at(-1),slot=bid.slot||pos
+ if(slot!==pos){
+  const at=g.order.findIndex((p,i)=>i>g.log.length&&p===slot)
+  if(at<0)throw Error('No future wildcard slot')
+  g.order[at]=pos;g.wildcards[bid.seat]=true
+ }
+ g.log.push({pos:slot,name,rating,seat:bid.seat,price:bid.price,...(slot!==pos?{naturalPos:pos,wildcard:true}:{})})
+ g.sold=true;g.revealed=3;g.deadline=0
+ if(g.log.length===g.order.length&&g.settings?.market){
+  g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
+ }
 }
-function action(g,role,m){
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start'].includes(m.type))return 'Unknown action'
+function marketAction(g,role,m){
+ const seat=role<0?0:role,s=view(g)
+ if(m.type==='finishMarket'){
+  if(role!==-1)return 'Only the host can finish the market.'
+  g.phase='results';g.offers=[];return
+ }
+ if(m.type==='offer'){
+  let o;try{o=JSON.parse(m.name)}catch{return 'Invalid offer.'}
+  if(!o||!Number.isInteger(o.to)||o.to<0||o.to>=g.teams.length||o.to===seat||!Number.isSafeInteger(o.cash)||Math.abs(o.cash)>9999)return 'Invalid offer.'
+  const give=g.marketPlayers.find(p=>p.seat===seat&&p.name===o.give),want=g.marketPlayers.find(p=>p.seat===o.to&&p.name===o.want)
+  if(!give||!want||give.pos!==want.pos)return 'Choose two players in the same lineup position.'
+  if(o.cash>s.teams[seat].money||-o.cash>s.teams[o.to].money)return 'Not enough remaining budget.'
+  if(g.offers.length>=32)return 'Too many pending offers. Cancel one first.'
+  g.offers.push({id:g.revision+1,from:seat,to:o.to,give:give.name,want:want.name,cash:o.cash});return
+ }
+ const o=g.offers.find(x=>x.id===m.amount)
+ if(!o)return 'That offer is no longer available.'
+ if(m.type==='cancelTrade'&&o.from!==seat||['acceptTrade','rejectTrade'].includes(m.type)&&o.to!==seat)return 'Only the appropriate manager can respond.'
+ if(m.type==='acceptTrade'){
+  const a=g.marketPlayers.find(p=>p.name===o.give&&p.seat===o.from),b=g.marketPlayers.find(p=>p.name===o.want&&p.seat===o.to)
+  if(!a||!b||o.cash>s.teams[o.from].money||-o.cash>s.teams[o.to].money)return 'Players or funds have changed. Request a new offer.'
+  a.seat=o.to;b.seat=o.from;g.marketCash[o.from]-=o.cash;g.marketCash[o.to]+=o.cash
+  g.trades.push(o);g.offers=g.offers.filter(x=>![o.give,o.want].includes(x.give)&&![o.give,o.want].includes(x.want));return
+ }
+ g.offers=g.offers.filter(x=>x.id!==o.id)
+}
+function advanceClock(g,now=Date.now()){
+ if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
+ const s=view(g)
+ if(g.settings?.mode==='reverse'){
+  const n=g.teams.length,seat=Array.from({length:n},(_,i)=>(g.opener+i)%n).find(i=>s.teams[i].naturalOpen)
+  if(seat===undefined)return false
+  g.bids=[{seat,price:1}];g.started=true;settle(g,s.pos);g.revision++;return true
+ }
+ const seat=s.turn;if(seat===null)return false
+ const t=s.teams[seat]
+ const only=!s.bid&&s.teams.filter(x=>x.open).length===1
+ return !action(g,seat||-1,{type:only?'bid':'pass',seat,name:t.naturalOpen?undefined:t.wildcardTargets[0],amount:only?1:undefined,rev:g.revision},now)
+}
+function action(g,role,m,now=Date.now()){
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
   if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
-  if(['name','bid','pass'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
+  if(['name','bid','pass','claim'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket'].includes(m.type)){
+  if(g.phase!=='market')return 'The transfer market is not open.'
+  const error=marketAction(g,role,m);if(error)return error
+  g.revision++;return
+ }
+ if(g.phase==='market'&&!['name','reset'].includes(m.type))return 'Finish the transfer market first.'
  if(['formation','start'].includes(m.type)){
   if(role!==-1)return 'Only the host can choose the formation and start.'
   if(g.phase!=='lobby')return 'The formation is locked during the auction.'
   if(m.ready!==true)return 'Wait until all managers have joined.'
   if(m.type==='formation'){
-   if(!availableFormations(g.teams.length).includes(m.name))return 'Choose an available formation.'
-   Object.assign(g,fresh(g.teams,true,g.budget,m.name,true),{linked:g.linked,revision:g.revision})
-  }else g.phase='auction'
+   if(g.settings?.randomFormation)return 'The formation will be drawn randomly.'
+   if(!eligibleFormations(g.teams.length,g.settings).includes(m.name))return 'Choose an available formation.'
+   Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings),{linked:g.linked,revision:g.revision})
+  }else{
+   if(g.settings?.randomFormation){
+    const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
+    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
+   }
+   g.phase='auction';resetClock(g,now,true)
+  }
   g.revision++;return
  }
  if(g.phase==='lobby'&&!['name','budget','reset'].includes(m.type))return 'The host must start the auction from the lobby.'
  const s=view(g),t=s.teams[m.seat]
- if(['name','bid','pass'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
+ if(['name','bid','pass','claim'].includes(m.type)&&(!Number.isInteger(m.seat)||m.seat<0||m.seat>=g.teams.length))return 'Choose a team.'
+ if(g.settings?.mode==='reverse'&&['bid','pass'].includes(m.type))return 'Use Claim in reverse auction.'
+ if(g.settings?.mode!=='reverse'&&m.type==='claim')return 'Claim is only available in reverse auction.'
  if(g.duel&&['bid','pass'].includes(m.type)&&m.seat!==s.turn)return 'Wait for your turn.'
  if(m.type==='configure'){
   if(!g.duel)return 'Switch to manager mode to host multiple players.'
@@ -191,7 +291,7 @@ function action(g,role,m){
   if(m.seat===g.teams.length)g.budget=m.amount
   else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount),{revision:g.revision})
  }else if(m.type==='budget'){
-  if(g.started)return 'Start a new auction to change the budget.'
+  if(g.started||g.settings?.mode==='reverse'&&g.phase!=='lobby')return 'Start a new auction to change the budget.'
   if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
   g.budget=m.amount
  }else if(m.type==='name'){
@@ -200,7 +300,7 @@ function action(g,role,m){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled),{revision:g.revision,linked:!change&&!!g.linked})
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -211,9 +311,10 @@ function action(g,role,m){
  }else if(m.type==='next'){
   if(!s.sold||s.done)return 'Finish this lot first.'
   g.bags[s.pos].shift();g.sold=false;g.bids=[];g.revealed=1
-  g.passed=null;g.cursor=null;g.opener=g.log.length%g.teams.length
+  g.passed=null;g.cursor=null;g.opener=g.log.length%g.teams.length;resetClock(g,now,true)
  }else if(s.sold)return 'This player has been sold.'
  else if(m.type==='hint'){
+  if(s.mystery)return 'Mystery cards have no hints until sold.'
   if(g.revealed>=3)return 'All three hints are visible.'
   g.revealed++
  }
@@ -229,7 +330,16 @@ function action(g,role,m){
    }
   }
  }
+ else if(m.type==='claim'){
+  const price=reversePrice(g,now),slot=m.name||s.pos
+  if(!t||slot===s.pos&&!t.naturalOpen||slot!==s.pos&&!t.wildcardTargets.includes(slot))return 'Choose an open lineup position.'
+  if(!Number.isSafeInteger(m.amount)||m.amount<price)return 'Price changed. Check the current price.'
+  if(price>t.max)return 'Not enough budget. Wait for a lower price.'
+  g.bids=[{seat:m.seat,price,slot}];settle(g,s.pos);g.started=true
+ }
  else if(m.type==='bid'){
+  const slot=m.name||s.pos
+  if(slot===s.pos&&!t.naturalOpen||slot!==s.pos&&!t.wildcardTargets.includes(slot))return 'Choose an open lineup position.'
   if(!t.open)return 'Position filled.'
   if(t.max<=s.bid)return 'Reserve €1M for each remaining spot.'
   if(m.seat===s.lead)return 'Already leading.'
@@ -238,7 +348,7 @@ function action(g,role,m){
   if(price>t.max)return 'Maximum bid €'+t.max+'M. Keep €1M for each remaining spot.'
   // A sole remaining contender signs at the opening price.
   if(g.duel&&!s.bid&&!s.teams.some((team,i)=>i!==m.seat&&team.open&&!s.passed.includes(i))&&price!==1)return 'An uncontested player costs €1M.'
-  g.bids.push({seat:m.seat,price})
+  g.bids.push({seat:m.seat,price,...(slot!==s.pos?{slot}:{})})
   g.cursor=(m.seat+1)%g.teams.length
   if(g.duel&&nextBidder(s.teams,s.passed,m.seat,price,g.cursor)===null)settle(g,s.pos)
  }else if(m.type==='sell'){
@@ -249,6 +359,6 @@ function action(g,role,m){
   const error=redraw(g,s.pos);if(error)return error
   g.revealed=1
  }
- if(m.type==='bid'||m.type==='pass')g.started=true
+ if(m.type==='bid'||m.type==='pass'){g.started=true;resetClock(g,now)}
  g.revision++
 }

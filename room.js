@@ -66,6 +66,7 @@ function bindGuest(c){
   }
   if(links[seat]!==c)return
   if(m.type==='leave'){transportDrop(seat);return}
+  if(advanceClock(game))notifyGuests()
   const err=action(game,seat,{...m,ready:false});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
  const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
@@ -175,12 +176,12 @@ function localPlay(){
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
  render(view(game))
 }
-async function transportHost(n,b){
+async function transportHost(n,b,options={}){
  transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
- save('home',home);game=createLobby(n,b);if(!game)throw Error('Invalid room settings.')
+ save('home',home);game=createLobby(n,b,options);if(!game)throw Error('Not enough eligible players. Change your filters or room size.')
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
  save('keys',seatKeys);save('threeHints',game)
- if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true})
+ if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true,options})
  else{render(view(game));setURL(code);await startPeer()}
 }
 async function transportJoin(v){
@@ -201,12 +202,14 @@ async function send(type,seat,name,amount){
  if(['mode','configure'].includes(type)&&(lan?taken:seatKeys).some(Boolean)){notice('Release guest seats in the invite panel before changing the room.');return false}
  if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
+  if(advanceClock(game))notifyGuests()
   const err=action(game,-1,{...m,ready:lobbyReady()});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }
  else if(wire?.open)wire.send(m);else joinBox(code,'Connection lost. Join again.')
 }
+if(typeof setInterval==='function')setInterval(()=>{if(role===-1&&state&&(sharedScreen||!lan&&online)&&advanceClock(game))notifyGuests()},250)
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
 if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
  if(urlCode===home&&game.lobbyEnabled){

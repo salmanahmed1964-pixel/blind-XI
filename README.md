@@ -25,3 +25,16 @@ Run `node make.mjs` and open `dist/BlindXI.html` and choose **Play on one screen
 - For online hosting run `node site-build.mjs` last because both builds write dist/server/index.js. Deploy this ES module as a Worker with a D1 binding named DB and apply drizzle/0000_auction_rooms.sql to a fresh database. Replace the project placeholder in .openai/hosting.json when using Sites. GitHub Pages uses the standalone PeerJS edition instead of this backend. Run `node pages-build.mjs` and publish the contents of `dist/pages/` on the `gh-pages` branch. In repository Settings → Pages select Deploy from a branch → gh-pages → / (root). The host keeps their tab open; some networks may block direct peer connections.
 
 The static deployment uses the generated gh-pages branch; regenerate and publish it when changing source. No live rooms, credentials or player sessions are included.
+
+### Optional rules (host setup)
+
+Choose **Classic auction** (turn-based rising bids) or **Reverse auction** (all lots start at 30% of the room's original budget, rounded up; the price falls every two seconds toward €1M, and the first eligible claim wins). All managers still reserve €1M for every other unfilled slot.
+
+- **Mystery cards:** about one in five lots hide all clues until the sale.
+- **Wildcard positions:** once per manager, sign a player in a different vacant lineup position. The schedule adjusts to keep every XI fillable; a wildcard is offered only when that position has sufficient spare players.
+- **Bidding timer:** 15, 30, 45 or 60 seconds per classic turn; expiry passes automatically, or signs for €1M if only one team is eligible. In reverse, the timer is the time allowed at the €1M floor before automatic assignment.
+- **Transfer market:** after every XI is filled, managers can propose same-slot swaps with an optional whole-million cash adjustment. The recipient must accept. The host closes the market to calculate final scores.
+- **Era mode / Legends mode / League mode:** combine classic or modern tags, the curated legend tier, and career appearances in one of the five supported leagues. League tags are curated for gameplay and not a live exhaustive career database; ratings are game estimates. Invalid combinations are blocked before room creation.
+- **Random formation:** automatically select a shared formation from the compatible formations when the host starts the round.
+
+The original two-manager Classic auction remains the default. Rules stay fixed during a round and are retained on rematch. A GitHub Pages host must keep their room tab open for peer synchronization.
