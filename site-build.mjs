@@ -4,7 +4,7 @@ const script=(src('game.js').split('function shuffled')[0]+['draw.js','controls.
 new Function(script)
 const css=src('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64'))
 const page=src('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>script)
-const players=['defenders','midfield','forwards','extra','expansion','journeys'].map(f=>src('lib/'+f+'.ts').replaceAll('export const','const')).join('\n')
+const players=['defenders','midfield','forwards','extra','expansion','journeys','hint-bank'].map(f=>src('lib/'+f+'.ts').replaceAll('export const','const')).join('\n')
 const engine=players+'\nconst pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'+src('party.js')+'\n'+src('game.js')
 const bundle='const page='+JSON.stringify(page)+';\n'+engine+'\n'+src('site-worker.js')
 mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true})

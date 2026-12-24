@@ -32,6 +32,34 @@ function shuffled(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
+// The original three clues remain part of each player's expanded bank.
+// Choose once on the host, never in view(): guests, reconnects and power
+// cards must all see the exact same clues for the current lot.
+function clueOptions(p){
+ const original=[[0,'bio',p[3]],[1,'club',p[4]],[2,'honour',p[5]]]
+ const seen=new Set()
+ return original.concat(hintBank[p[1]]||[]).filter(c=>{
+  if(!c[2]||seen.has(c[2]))return false
+  seen.add(c[2]);return true
+ })
+}
+function clueSubject(group){
+ return ['worldcup','shirt','international','goals'].includes(group)?'international':group==='trophy'?'honour':group
+}
+function drawPlayerHints(p,plan,previous){
+ const options=clueOptions(p),picked=[],subjects=new Set(),prior=previous?.[p[1]]||[]
+ for(let tier=0;tier<3;tier++){
+  let choices=options.map((c,i)=>({c,i})).filter(x=>x.c[0]===tier)
+  const unused=choices.filter(x=>!prior.includes(x.c[2]))
+  if(unused.length)choices=unused
+  const varied=choices.filter(x=>!subjects.has(clueSubject(x.c[1])))
+  if(varied.length)choices=varied
+  const choice=choices[Math.floor(Math.random()*choices.length)].c
+  picked.push(choice[2]);subjects.add(clueSubject(choice[1]))
+ }
+ plan[p[1]]=picked
+ return [p[0],p[1],p[2],...picked,p[6],p[7]]
+}
 const byName=new Map(pool.map(p=>[p[1],p]))
 const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
 function poolFor(options){
@@ -64,13 +92,20 @@ function balanced(players){
  const n=players.length/layout.length
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
-function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={}){
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={},previousHints=null,keepHints=false){
  const settings=normalizeOptions(options),eligible=eligibleFormations(teams.length,settings)
  if(!eligible.includes(formation))formation=eligible[0]||'4-3-3'
- const candidates=poolFor(settings)
+ const hintPlan={},candidates=poolFor(settings).map(p=>{
+  const prior=previousHints?.[p[1]]
+  if(keepHints&&Array.isArray(prior)&&prior.length===3){
+   hintPlan[p[1]]=prior.slice()
+   return [p[0],p[1],p[2],...prior,p[6],p[7]]
+  }
+  return drawPlayerHints(p,hintPlan,previousHints)
+ })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -93,14 +128,14 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
  return g
 }
-function createLobby(players,budget,options={}){
+function createLobby(players,budget,options={},previousHints=null){
  if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
-  const g=fresh(teamNames([],players),true,budget,'4-3-3',true)
+  const g=fresh(teamNames([],players),true,budget,'4-3-3',true,{},previousHints)
   g.gameMode=options.gameMode;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
- return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
+ return fresh(teamNames([],players),true,budget,'4-3-3',true,options,previousHints)
 }
 // Keep completed transactions in saved rooms. Replace ineligible unsold lots
 // before exposing any hints, and never transfer bids to a different player.
@@ -331,11 +366,11 @@ function action(g,role,m,now=Date.now()){
    if(g.settings?.randomFormation)return 'The formation will be drawn randomly.'
    if(!eligibleFormations(g.teams.length,g.settings).includes(m.name))return 'Choose an available formation.'
    if(m.name===g.formation)return
-   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings),{linked:g.linked,revision:g.revision});resetLobbyRound(g,prior)
+   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision});resetLobbyRound(g,prior)
   }else{
    if(g.settings?.randomFormation){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
-    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
+    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision})
    }
    g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
@@ -353,7 +388,7 @@ function action(g,role,m,now=Date.now()){
   if(!Number.isInteger(m.seat)||m.seat<2||m.seat>4)return 'Choose 2, 3 or 4 players.'
   if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
   if(m.seat===g.teams.length)g.budget=m.amount
-  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount),{revision:g.revision})
+  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount,'4-3-3',false,{},g.hintPlan),{revision:g.revision})
  }else if(m.type==='budget'){
   if(g.started||g.settings?.mode==='reverse'&&g.phase!=='lobby')return 'Start a new auction to change the budget.'
   if(!Number.isSafeInteger(m.amount)||m.amount<11||m.amount>9999)return 'Choose a whole amount from €11M to €9,999M.'
@@ -365,7 +400,7 @@ function action(g,role,m,now=Date.now()){
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode',prior=g.lobbyState
   g.shootout=null
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings),{revision:g.revision,linked:!change&&!!g.linked});if(g.lobbyEnabled)resetLobbyRound(g,prior)
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(g.lobbyEnabled)resetLobbyRound(g,prior)
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false

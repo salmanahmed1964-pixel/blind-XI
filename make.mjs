@@ -1,7 +1,7 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync as mkdir} from 'node:fs'
 const get=f=>read(f,'utf8')
 let data=''
-for(let f of ['defenders','midfield','forwards','extra','expansion','journeys'])data+=get('lib/'+f+'.ts').replaceAll('export const','const')+'\n'
+for(let f of ['defenders','midfield','forwards','extra','expansion','journeys','hint-bank'])data+=get('lib/'+f+'.ts').replaceAll('export const','const')+'\n'
 data+='const pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'
 const engine=data+get('party.js')+'\n'+get('game.js')+'\n'
 const client=engine+['draw.js','controls.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
@@ -12,5 +12,5 @@ mkdir('dist/server',{recursive:true});mkdir('dist/.openai',{recursive:true})
 write('dist/BlindXI.html',html)
 write('dist/.openai/hosting.json',get('.openai/hosting.json'))
 write('dist/server/index.js','const page='+JSON.stringify(html)+';export default {async fetch(){return new Response(page,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})}}')
-write('dist/engine.mjs',engine+'export {fresh,action,view,layout,pool,names,formations,formationLayout,availableFormations,createLobby,eligibleFormations,normalizeOptions,poolFor,advanceClock,reversePrice,stealFee,unlockedHints,cancelShootout,clearLobbyReady,lobbyView}')
+write('dist/engine.mjs',engine+'export {fresh,action,view,layout,pool,names,formations,formationLayout,availableFormations,createLobby,eligibleFormations,normalizeOptions,poolFor,advanceClock,reversePrice,stealFee,unlockedHints,cancelShootout,clearLobbyReady,lobbyView,clueOptions,drawPlayerHints}')
 write('dist/host.mjs',get('host.mjs'))

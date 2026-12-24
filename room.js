@@ -173,13 +173,13 @@ function leave(){
 }
 function localPlay(){
  transportCancel();sharedScreen=true;role=-1;code=home
- if(game.lobbyEnabled)game=fresh(undefined,true)
+ if(game.lobbyEnabled)game=fresh(undefined,true,100,'4-3-3',false,{},game.hintPlan)
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
  render(view(game,-1))
 }
 async function transportHost(n,b,options={}){
  transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
- save('home',home);game=createLobby(n,b,options);if(!game)throw Error('Not enough eligible players. Change your filters or room size.')
+ save('home',home);game=createLobby(n,b,options,game?.hintPlan);if(!game)throw Error('Not enough eligible players. Change your filters or room size.')
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
  save('keys',seatKeys);save('threeHints',game)
  if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true,options})
