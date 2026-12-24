@@ -534,10 +534,77 @@ header{background:#0b1714ed;backdrop-filter:blur(14px)}
 @media(max-width:680px){.warmupStack{padding-right:10px}.warmCards .warmCard.rear{transform:translate(9px,9px) rotate(1.5deg) scale(.98)}.quizLayout{grid-template-columns:1fr}.quizCard{min-height:166px;padding:7px}.shootScores>div{padding:9px}.shootScores>div small{width:100%}.shootMeta{font-size:.69rem}}
 @media(prefers-reduced-motion:reduce){.warmCards .warmCard{transition:none}.miniConfetti i{animation:none;display:none}}
 .warmCards{align-items:stretch}.warmCards .warmCard .penaltyFoot{margin-top:auto}
+
+/* Header and compact room controls */
+header{position:sticky;top:0;z-index:30;background:#0e1714f5;backdrop-filter:blur(14px)}
+nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
+.brand{flex:none;font-size:clamp(1.9rem,3.1vw,2.65rem);font-weight:900;letter-spacing:-.085em}
+.brand svg{width:49px;height:43px;margin-right:10px}
+.brand .brandWord{color:var(--text);margin:0;font-style:italic}
+.brandWord b{color:var(--accent);font-weight:900;letter-spacing:-.07em;margin-left:4px}
+.tools{position:relative;flex:none;margin-left:auto;gap:9px}
+.menuToggle{display:flex;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;border:1px solid #41544a;border-radius:12px;background:#14241c}
+.menuToggle i{height:2px;width:20px;background:#deeae0;border-radius:8px}
+.menuToggle[aria-expanded=true]{border-color:var(--accent)}
+.roomMenu{position:absolute;right:0;top:calc(100% + 12px);width:240px;background:#15231c;border:1px solid #41574a;border-radius:14px;padding:6px;box-shadow:0 18px 36px #0008;z-index:99}
+.roomMenu button{width:100%;min-height:49px;justify-content:flex-start;text-align:left;padding:10px 12px;color:var(--text);font-size:.92rem}
+.roomMenu button .ico{color:#b4c6ba}
+.roomMenu button small{margin-left:auto;color:#a8bbae;font-size:.68rem;font-weight:500}
+#menuLeave{color:#f6a9a0}
+#headerPlayfield{flex:1;min-width:40px;height:100%;position:relative;overflow:hidden}
+#headerKick{width:32px;height:32px;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 30% 24%,#fff,#d2e3d5 65%,#8da798);border:1px solid #c9e4ab;box-shadow:0 3px 9px #0005;touch-action:manipulation;overflow:hidden;transition:box-shadow .2s}
+#headerKick:hover{background:radial-gradient(circle at 30% 24%,#fff,#d2e3d5 65%,#8da798);border-color:#c7f36c;box-shadow:0 0 14px #c7f36c88}
+#headerKick i,#headerKick:before,#headerKick:after{content:"";position:absolute;background:#18251d;clip-path:polygon(50% 0,100% 37%,81% 100%,19% 100%,0 37%)}
+#headerKick i{width:13px;height:13px;left:9px;top:8px;transform:rotate(6deg)}
+#headerKick:before{width:12px;height:12px;left:-3px;top:1px;transform:rotate(-40deg)}
+#headerKick:after{width:13px;height:13px;right:-3px;bottom:0;transform:rotate(140deg)}
+.warmTabs{margin:0 auto 18px;width:min(100%,390px);padding:5px;gap:6px;border-radius:15px}
+.warmTabs button{flex:1;min-height:48px;padding:10px 16px;font-size:1rem;letter-spacing:-.02em;border-radius:10px}
+/* Quiz — the question, countdown and answer choices have distinct hierarchy. */
+.quizWrap{max-width:1200px}
+.quizHeading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.quizHeading h1{font-size:clamp(2rem,4.1vw,3.45rem);margin-top:7px}
+.roundCount{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;color:#b5c6b9;line-height:1.2}
+.roundCount>span{font-size:.82rem;font-weight:650}
+.roundCount strong{font-size:1.8rem;color:var(--text);font-variant-numeric:tabular-nums}
+.roundCount small{font-size:1rem;color:#a7bba9}
+.quizTimer{border:1px solid #405749;background:#14231b;border-radius:14px;padding:12px 18px;margin-bottom:20px}
+.timerHeading{display:flex;align-items:center;justify-content:space-between;color:#d4e1d7;font-weight:650;font-size:.95rem;margin-bottom:8px}
+.timerHeading strong{color:var(--accent);font-size:1.9rem;line-height:1;font-variant-numeric:tabular-nums}
+.timerHeading small{font-size:1rem;margin-left:2px}
+.quizTimer .quizTrack{height:12px;margin:0;background:#344b3c}
+.quizTrack i{width:100%;transition:width .12s linear,background .2s}
+.quizTimer.warning #quizTimerFill{background:#ffda79}.quizTimer.warning #quizClock{color:#ffda79}
+.quizTimer.critical #quizTimerFill{background:#ff897c}.quizTimer.critical #quizClock{color:#ff897c}
+.quizRoundStatus{display:flex;justify-content:space-between;gap:10px;border:1px solid #405749;border-radius:12px;padding:12px 16px;margin-bottom:20px;color:var(--accent);font-weight:700;background:#14231b}
+.quizLayout{grid-template-columns:minmax(0,2fr) minmax(250px,1fr);align-items:start;gap:20px}
+.quizBoard{padding:clamp(15px,2.1vw,27px)}
+.quizPrompt{text-align:center;margin:0 0 22px}
+.quizCategory{display:block;font-size:clamp(.85rem,1.3vw,1.05rem);color:var(--accent);font-weight:750;line-height:1.4;margin-bottom:10px}
+.quizQuestion{font-size:clamp(1.4rem,2.6vw,2.3rem);line-height:1.25;letter-spacing:-.045em;overflow-wrap:anywhere}
+.quizQuestion em{font-style:normal;color:#c7f36c}
+.quizBoard .quizContext{font-size:.92rem;color:#c3d2c6;margin:9px 0 0}
+.quizCard{min-height:185px;gap:7px;padding:16px 9px}
+.quizCard h3{margin:0;font-size:clamp(1rem,1.9vw,1.45rem);line-height:1.2;color:var(--text);overflow-wrap:anywhere}
+.quizCard strong{font-size:clamp(2.5rem,4.6vw,4.2rem);line-height:1.02}
+.quizCard small{font-size:.77rem}
+.quizCard .statUnit{font-size:.88rem;color:#c4d7c8}
+.quizChoices{margin-top:21px;gap:12px}
+.quizChoices .quizChoice{min-height:60px;font-size:1.17rem;background:#24372a;color:#eff7ef;border:1px solid #729362;font-weight:800;border-radius:12px}
+.quizChoice b{font-size:1.6rem;color:var(--accent);line-height:1}
+.quizChoices .quizChoice:hover:not(:disabled){background:var(--accent);color:#152411;border-color:var(--accent)}
+.quizChoices .quizChoice:hover:not(:disabled) b{color:#152411}
+.quizBoard .answerStatus{margin:13px 0 0;color:#c0d1c3;font-size:.91rem}
+.quizManager .correctAnswer{color:var(--accent)}
+.quizScores .panelTitle{flex-wrap:wrap;gap:8px}
+@media(max-width:800px){.quizLayout{grid-template-columns:1fr}.quizScores{padding:17px}.headerPlayfield{min-width:36px}}
+@media(max-width:550px){nav{height:70px;gap:7px}.brand{font-size:1.85rem}.brand svg{width:36px;height:32px;margin-right:5px}.brandWord b{margin-left:3px}.tools{gap:5px}.tools .yellow span{display:none}.menuToggle{width:42px;height:42px}.roomMenu{width:218px}.warmTabs{width:min(100%,350px)}.warmTabs button{min-height:46px;font-size:.93rem}.quizHeading{gap:9px}.quizHeading h1{font-size:1.95rem}.roundCount strong{font-size:1.45rem}.quizTimer{padding:11px 13px}.quizCard{min-height:153px;padding:11px 6px}.quizCompare{gap:6px}.quizQuestion{font-size:1.4rem}.quizChoices .quizChoice{min-height:55px;font-size:1rem}}
+@media(max-width:360px){.brand{font-size:1.55rem}.brand svg{width:30px}.tools .plain{padding:5px}.menuToggle{width:38px}.quizHeading h1{font-size:1.65rem}.quizCard h3{font-size:.93rem}}
+@media(prefers-reduced-motion:reduce){.quizTrack i{transition:none}}
 </style></head>
 <body>
-<header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
-<div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button hidden class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button></div></nav></header>
+<header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
+<div id="headerPlayfield" hidden><button id="headerKick" type="button" aria-label="Kick the football" title="Kick the football"><i></i></button></div><div class="tools"><button data-act="help" class="plain" aria-label="How to play">~help~<span>How to play</span></button><button hidden class="yellow" id="invite" data-act="invite">~invite~<span>Invite friends</span></button><button class="menuToggle" id="roomMenuButton" data-act="roomMenu" aria-label="Game menu" aria-expanded="false" aria-controls="roomMenu"><i></i><i></i><i></i></button><div id="roomMenu" class="roomMenu" hidden><button id="menuRestart" data-act="menuRestart">~undo~ <span>Restart game</span><small id="restartNote"></small></button><button id="menuLeave" data-act="menuLeave">~close~ <span>Leave room</span></button></div></div></nav></header>
 <main><section id="entry" aria-label="Room setup"></section><div id="auction" hidden><div class="top"><div><h1>Auction room</h1><span id="role"></span></div><div class="room"><button id="editBudget" data-act="setBudget" hidden>~edit~ Edit budget</button><button data-act="join" class="plain join">Join room</button><button class="code" data-act="copy" title="Copy room code"><span>Room code</span><b id="code"></b>~copy~</button></div></div>
 <div id="arena"></div><div id="bottom"></div></div></main>
 <dialog id="modal"></dialog><div role="status" id="toast"></div>
@@ -751,19 +818,41 @@ const worldCupCareer=[
 ]
 // FIFA's Qatar 2022 final tournament scoring table (not qualifiers or shootouts).
 const qatarScorers=[['Kylian Mbappé',8],['Lionel Messi',7],['Olivier Giroud',4],['Julián Álvarez',4],['Gonçalo Ramos',3],['Richarlison',3],['Harry Kane',2]]
+// Fixed historical snapshots and completed seasons. Sources are listed in README.
+const quizCategories=[
+ ['international','World Cup career goals','goals','men · through 2022',worldCupCareer,1],
+ ['international','World Cup career appearances','appearances','men · through 2022',worldCupCareer,2],
+ ['international','World Cup 2022 goals','goals','Qatar 2022',qatarScorers,1],
+ ['career','Premier League career goals','goals','Premier League · retired / departed players',[['Alan Shearer',260],['Harry Kane',213],['Wayne Rooney',208],['Andrew Cole',187],['Sergio Agüero',184],['Frank Lampard',177],['Thierry Henry',175],['Robbie Fowler',163],['Jermain Defoe',162]]],
+ ['career','Premier League career assists','assists','Premier League · retired / departed players',[['Ryan Giggs',162],['Kevin De Bruyne',119],['Cesc Fàbregas',111],['Wayne Rooney',103],['Frank Lampard',102],['Dennis Bergkamp',94],['David Silva',93],['Steven Gerrard',92],['David Beckham',80],['Thierry Henry',74]]],
+ ['career','Premier League career appearances','appearances','Premier League · retired players',[['Gareth Barry',653],['Ryan Giggs',632],['Frank Lampard',609],['David James',572],['Gary Speed',535],['Emile Heskey',516],['Mark Schwarzer',514],['Jamie Carragher',508],['Phil Neville',505]]],
+ ['england','Premier League goals','goals','2023/24 season',[['Erling Haaland',27],['Cole Palmer',22],['Alexander Isak',21],['Phil Foden',19],['Ollie Watkins',19],['Dominic Solanke',19],['Mohamed Salah',18],['Son Heung-min',17],['Bukayo Saka',16],['Jarrod Bowen',16]]],
+ ['england','Premier League assists','assists','2023/24 season',[['Ollie Watkins',13],['Cole Palmer',11],['Kevin De Bruyne',10],['Morgan Gibbs-White',10],['Anthony Gordon',10],['Pascal Groß',10],['Mohamed Salah',10],['Kieran Trippier',10],['Martin Ødegaard',10]]],
+ ['germany','Bundesliga goals','goals','2023/24 season',[['Harry Kane',36],['Serhou Guirassy',28],['Loïs Openda',24],['Deniz Undav',18],['Maximilian Beier',16],['Andrej Kramarić',15],['Ermedin Demirović',15],['Victor Boniface',14],['Benjamin Šeško',14],['Donyell Malen',13]]],
+ ['germany','Bundesliga shots','shots','2023/24 season',[['Harry Kane',145],['Loïs Openda',118],['Deniz Undav',103],['Serhou Guirassy',89],['Victor Boniface',83]]],
+ ['spain','La Liga goals','goals','2023/24 season',[['Artem Dovbyk',24],['Alexander Sørloth',23],['Jude Bellingham',19],['Robert Lewandowski',19],['Ante Budimir',17],['Antoine Griezmann',16],['Borja Mayoral',15],['Vinícius Júnior',15],['Gorka Guruzeta',14],['Hugo Duro',13]]],
+ ['continental','Champions League career goals','goals','UEFA Champions League · excluding qualifying',[['Cristiano Ronaldo',140],['Lionel Messi',129],['Karim Benzema',90],['Raúl',71],['Ruud van Nistelrooy',56],['Thierry Henry',50],['Zlatan Ibrahimović',48],['Andriy Shevchenko',48],['Filippo Inzaghi',46],['Didier Drogba',44],['Alessandro Del Piero',42]]],
+ ['continental','Champions League career appearances','appearances','UEFA Champions League · excluding qualifying',[['Cristiano Ronaldo',183],['Iker Casillas',177],['Lionel Messi',163],['Thomas Müller',163],['Karim Benzema',152],['Toni Kroos',151],['Xavi',151],['Raúl',142],['Sergio Ramos',142],['Ryan Giggs',141],['Andrés Iniesta',130],['Sergio Busquets',129],['Gerard Piqué',128],['Clarence Seedorf',125],['Gianluigi Buffon',124],['Paul Scholes',124]]],
+ ['continental','Champions League goals','goals','2023/24 season',[['Harry Kane',8],['Kylian Mbappé',8],['Antoine Griezmann',6],['Erling Haaland',6],['Vinícius Júnior',6],['Julián Álvarez',5],['Phil Foden',5],['Galeno',5],['Rasmus Højlund',5],['Álvaro Morata',5],['Rodrygo',5],['Joselu',5]]],
+ ['clubs','European Cup / Champions League titles','titles','through 2023/24',[['Real Madrid',15],['AC Milan',7],['Liverpool',6],['Bayern Munich',6],['Barcelona',5],['Ajax',4],['Inter Milan',3],['Manchester United',3],['Chelsea',2],['Juventus',2],['Benfica',2],['Nottingham Forest',2],['Porto',2],['Borussia Dortmund',1],['Celtic',1],['Marseille',1],['Manchester City',1]]],
+ ['clubs','European Cup / Champions League finals','finals','through 2023/24',[['Real Madrid',18],['AC Milan',11],['Liverpool',10],['Bayern Munich',11],['Barcelona',8],['Ajax',6],['Inter Milan',6],['Manchester United',5],['Chelsea',3],['Juventus',9],['Benfica',7],['Nottingham Forest',2],['Porto',2],['Borussia Dortmund',3],['Celtic',2],['Marseille',2],['Manchester City',2]]],
+ ['clubs','UEFA Cup / Europa League titles','titles','through 2023/24',[['Sevilla',7],['Inter Milan',3],['Liverpool',3],['Juventus',3],['Atlético Madrid',3],['Real Madrid',2],['Parma',2],['Porto',2],['Chelsea',2],['Eintracht Frankfurt',2],['Feyenoord',2],['Tottenham',2],['Ajax',1],['Manchester United',1],['PSV',1],['Napoli',1],['Bayern Munich',1],['Villarreal',1],['Atalanta',1]]],
+ ['clubs','Bundesliga final table points','points','2023/24 season',[['Bayer Leverkusen',90],['Stuttgart',73],['Bayern Munich',72],['RB Leipzig',65],['Borussia Dortmund',63],['Eintracht Frankfurt',47],['Hoffenheim',46],['Werder Bremen',42],['Freiburg',42],['Augsburg',39],['Wolfsburg',37],['Mainz',35],['Union Berlin',33],['Cologne',27],['Darmstadt',17]]],
+ ['clubs','Premier League final table points','points','2023/24 season',[['Manchester City',91],['Arsenal',89],['Liverpool',82],['Aston Villa',68],['Tottenham',66]]],
+ ['awards','Men’s Ballon d’Or wins','awards','through 2024',[['Lionel Messi',8],['Cristiano Ronaldo',5],['Johan Cruyff',3],['Michel Platini',3],['Marco van Basten',3],['Franz Beckenbauer',2],['Ronaldo Nazário',2],['Alfredo Di Stéfano',2],['Kevin Keegan',2],['Karl-Heinz Rummenigge',2],['Zinedine Zidane',1],['Ronaldinho',1],['Kaká',1],['Fabio Cannavaro',1],['Karim Benzema',1],['Luka Modrić',1],['Rivaldo',1]]],
+ ['keepers','Premier League Golden Glove clean sheets','clean sheets','in the season shown',[['Petr Čech · 2004/05',24],['Pepe Reina · 2005/06',20],['Edwin van der Sar · 2008/09',21],['Joe Hart · 2014/15',14],['Thibaut Courtois · 2016/17',16],['David de Gea · 2017/18',18],['Alisson · 2018/19',21],['Ederson · 2020/21',19],['David Raya · 2024/25',13]]]
+]
 function makeQuestions(){
- const categories=[
-  ['Men’s World Cup career goals · through 2022',worldCupCareer,1],
-  ['Men’s World Cup career appearances · through 2022',worldCupCareer,2],
-  ['Qatar 2022 World Cup goals',qatarScorers,1]
- ]
- const questions=[]
- for(const [label,rows,k] of categories){
+ const chosen=[]
+ for(const [group,count] of [['international',1],['career',1],['england',1],['germany',1],['spain',1],['continental',1],['clubs',2],['awards',1],['keepers',1]])
+  chosen.push(...shuffled(quizCategories.filter(c=>c[0]===group)).slice(0,count))
+ const used=new Set()
+ return shuffled(chosen).map(([group,label,metric,context,rows,k=1])=>{
   const pairs=[]
-  for(let a of rows)for(let b of rows)if(a!==b&&a[k]!==b[k])pairs.push({label,a:a[0],b:b[0],known:a[k],answer:b[k]})
-  questions.push(...shuffled(pairs).slice(0,label.startsWith('Qatar')?2:4))
- }
- return shuffled(questions)
+  for(const a of rows)for(const b of rows)if(a!==b&&a[k]!==b[k])pairs.push({group,label,metric,context,a:a[0],b:b[0],known:a[k],answer:b[k]})
+  const fresh=pairs.filter(p=>!used.has(p.a)&&!used.has(p.b)),q=shuffled(fresh.length?fresh:pairs)[0]
+  used.add(q.a);used.add(q.b);return q
+ })
 }
 function partyId(g){g.partySerial=(g.partySerial||0)+1;return g.partySerial}
 function partySeat(role){return role===-1?0:Number.isInteger(role)&&role>0?role:-1}
@@ -820,8 +909,8 @@ function revealQuiz(g){
 function quizView(g){
  const q=g.quiz
  if(!q)return null
- const {label,a,b,known,answer}=q.questions[q.round]
- return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
+ const {label,metric,context,a,b,known,answer}=q.questions[q.round]
+ return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,metric,context,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
 }
 function quizRoomView(g){
  return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
@@ -1443,13 +1532,13 @@ function render(s){
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
- $('#invite').hidden=false
+ $('#invite').hidden=role>=0;syncHeader()
  $('#role').innerHTML=s.lobbyEnabled?(role<0?'Host':esc(s.teams[role].name))+' · '+s.formation+' · '+s.teams.length+' managers · '+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction'):role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
- $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
+ $('#invite').innerHTML=icon('invite')+(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends')
  $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
  $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
- $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button><button data-act="home">'+icon('close')+'Leave room</button>':''}`
+ $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>`
 }
 function hostSetup(){
  if(state.lobbyEnabled||!state.duel||state.started||state.linked){invite();return}
@@ -1491,10 +1580,64 @@ async function copy(v){
  try{await navigator.clipboard.writeText(v);notice('Copied to clipboard')}
  catch{let el=document.createElement('textarea');el.value=v;(modal.open?modal:document.body).append(el);el.select();let ok=document.execCommand('copy');el.remove();if(ok)notice('Copied to clipboard');else popup('Copy manually','<input readonly value="'+esc(v)+'">')}
 }
+// One room menu, shared by every game. Restarting a multiplayer room is host-only.
+let headerScreen='',ballFrame=0
+function closeRoomMenu(){
+ const menu=$('#roomMenu'),toggle=$('#roomMenuButton')
+ if(menu)menu.hidden=true
+ toggle?.setAttribute?.('aria-expanded','false')
+}
+function syncHeader(){
+ const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
+ const home=screen==='home',inRoom=['lobby','auction','quiz'].includes(screen)
+ if(headerScreen!==screen){closeRoomMenu();headerScreen=screen}
+ if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
+ if(!menu||!restart||!leaveItem)return
+ restart.hidden=!home&&!inRoom
+ restart.disabled=inRoom&&role>=0
+ const note=$('#restartNote');if(note)note.textContent=restart.disabled?'Host only':''
+ const label=restart.querySelector?.('span');if(label)label.textContent=home?'Restart warm-up':'Restart game'
+ leaveItem.hidden=home
+ const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom?'Leave room':'Back to home'
+}
+function bindHeaderBall(field){
+ const ball=$('#headerKick')
+ if(!ball?.addEventListener||ball.dataset.bound)return
+ ball.dataset.bound='1'
+ let vx=0,vy=0,x=0,y=0,spin=0,last=0
+ function bounds(){return [Math.max(0,field.clientWidth-ball.offsetWidth),Math.max(0,field.clientHeight-ball.offsetHeight)]}
+ function draw(){ball.style.left=x+'px';ball.style.top=y+'px';ball.style.transform='rotate('+spin+'deg)'}
+ function move(t){
+  if(screen!=='home'||!field.isConnected){ballFrame=0;return}
+  const dt=Math.min(32,t-last||16)/1000;last=t
+  const [w,h]=bounds();x+=vx*dt;y+=vy*dt
+  if(x<0||x>w){x=Math.max(0,Math.min(w,x));vx=(x===0?1:-1)*Math.abs(vx)*.84}
+  if(y<0||y>h){y=Math.max(0,Math.min(h,y));vy=(y===0?1:-1)*Math.abs(vy)*.84}
+  vx*=Math.pow(.55,dt);vy*=Math.pow(.55,dt);spin+=vx*dt*2;draw()
+  if(Math.hypot(vx,vy)>12)ballFrame=requestAnimationFrame(move);else ballFrame=0
+ }
+ ball.addEventListener('click',e=>{
+  if(screen!=='home'||typeof requestAnimationFrame!=='function')return
+  const r=ball.getBoundingClientRect(),f=field.getBoundingClientRect(),[w,h]=bounds()
+  x=Math.max(0,Math.min(w,r.left-f.left));y=Math.max(0,Math.min(h,r.top-f.top))
+  const dx=e.detail===0?0:e.clientX-(r.left+r.width/2),dy=e.detail===0?0:e.clientY-(r.top+r.height/2)
+  vx=Math.abs(dx)>3?-Math.sign(dx)*480:(x<w/2?1:-1)*480
+  vy=Math.abs(dy)>3?-Math.sign(dy)*230:(y<h/2?1:-1)*230
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){x=Math.max(0,Math.min(w,x+vx*.12));y=Math.max(0,Math.min(h,y+vy*.12));draw();return}
+  if(ballFrame)cancelAnimationFrame(ballFrame);last=performance.now();ballFrame=requestAnimationFrame(move)
+ })
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!field.hidden&&ball.style.left){const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=Math.max(0,Math.min(h,y));draw()}}).observe(field)
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#roomMenu')?.hidden){closeRoomMenu();$('#roomMenuButton')?.focus?.()}})
 document.addEventListener('click',e=>{
+ if(!e.target.closest('#roomMenu,#roomMenuButton'))closeRoomMenu()
  const b=e.target.closest('button[data-act]');if(!b)return
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
+ case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
+ case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',state.gameMode==='higher-lower'?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
+
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
@@ -1649,28 +1792,35 @@ function bindLobbyShootout(){
 function renderQuiz(){
  const q=state.quiz,me=role<0?0:role,host=role<0,live=q.phase==='guess',done=q.phase==='finished'
  const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
- const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small>${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
- showEntry(`<div class="quizWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Higher or Lower</h1><p>${done?'Final scores':q.label}</p></div><button class="plain" id="leaveQuiz">Leave room</button></div>
- <div class="quizProgress"><span>Round ${q.round} / ${q.total}</span><b id="quizClock">${live?'20s':done?'Complete':'Revealed'}</b></div><div class="quizTrack"><i style="width:${q.round/q.total*100}%"></i></div>
- <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h2>${esc(q.a)}</h2><strong>${q.known}</strong></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>Compare</small><h2>${esc(q.b)}</h2><strong>${live?'?':q.answer}</strong></div></div>
- ${live?`<p>Does ${esc(q.b)} have a higher or lower number?</p><div class="quizChoices"><button class="yellow" data-guess="1" ${q.locked[me]||!online?'disabled':''}>↑ Higher</button><button class="plain" data-guess="0" ${q.locked[me]||!online?'disabled':''}>↓ Lower</button></div><p role="status">${q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`<div class="quizReveal"><strong>${done?(winners.length>1?'Draw · '+esc(winners.join(' & ')):esc(winners[0])+' wins!'):(q.guesses[me]===q.correct?'Correct!':'The answer was '+q.correct)}</strong><p>${esc(q.label)} · ${q.known} vs ${q.answer}</p></div>${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
- $('#leaveQuiz').onclick=()=>confirmAction('Leave this game?','You can rejoin if the room is still open.','Leave room',leave)
+ const metric=q.metric||'total',context=q.context||q.label
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small class="${!live&&q.guesses[i]===q.correct?'correctAnswer':''}">${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ showEntry(`<div class="quizWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Higher or Lower</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
+ ${live?`<div class="quizTimer" id="quizTimer"><div class="timerHeading"><span>Time remaining</span><strong id="quizClock">20<small>s</small></strong></div><div class="quizTrack" id="quizTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="quizTimerFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round revealed'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
+ <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizPrompt"><span class="quizCategory">${esc(q.label)}</span><h2 class="quizQuestion">Does <em>${esc(q.b)}</em> have ${q.metric?'more or fewer '+esc(metric):'a higher or lower total'} than ${esc(q.a)}?</h2><p class="quizContext">${esc(context)}</p></div>
+ <div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h3>${esc(q.a)}</h3><strong>${q.known}</strong><small class="statUnit">${esc(metric)}</small></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>${live?'Your challenge':'Revealed statistic'}</small><h3>${esc(q.b)}</h3><strong>${live?'?':q.answer}</strong><small class="statUnit">${esc(metric)}</small></div></div>
+ ${live?`<div class="quizChoices"><button class="quizChoice" data-guess="1" ${q.locked[me]||!online?'disabled':''}><b>↑</b> Higher</button><button class="quizChoice" data-guess="0" ${q.locked[me]||!online?'disabled':''}><b>↓</b> Lower</button></div><p class="answerStatus" role="status">${q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`<div class="quizReveal"><strong>${done?(winners.length>1?'Draw · '+esc(winners.join(' & ')):esc(winners[0])+' wins!'):(q.guesses[me]===q.correct?'Correct!':'The answer was '+q.correct)}</strong><p>${q.known} vs ${q.answer} · ${esc(metric)}</p></div>${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
  document.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>send('quizGuess',undefined,q.id+':'+(q.round-1),Number(b.dataset.guess)))
  if($('#quizNext'))$('#quizNext').onclick=()=>send(done?'reset':'quizNext')
  updateQuizClock()
 }
 function updateQuizClock(){
  if(screen!=='quiz'||state?.quiz?.phase!=='guess')return
- const el=$('#quizClock');if(el)el.textContent=Math.max(0,Math.ceil((state.quiz.deadline-Date.now()-clockOffset)/1000))+'s'
+ const remaining=Math.max(0,Math.min(20000,state.quiz.deadline-Date.now()-clockOffset)),sec=Math.ceil(remaining/1000)
+ const el=$('#quizClock'),fill=$('#quizTimerFill'),track=$('#quizTrack'),timer=$('#quizTimer')
+ if(el)el.innerHTML=sec+'<small>s</small>'
+ if(fill)fill.style.width=(remaining/200)+'%'
+ track?.setAttribute?.('aria-valuenow',String(sec))
+ timer?.classList.toggle('warning',sec<=10)
+ timer?.classList.toggle('critical',sec<=5)
 }
-if(typeof setInterval==='function')setInterval(updateQuizClock,250)
+if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 
 const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
 function showEntry(html,name){
  screen=name;entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
- entry.innerHTML=html
+ entry.innerHTML=html;syncHeader()
 }
 function fieldDiagram(formation,mini=false){
  const rows=formations[formation]
@@ -1679,7 +1829,7 @@ function fieldDiagram(formation,mini=false){
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
- <div class="welcomeCopy"><div class="eyebrow"><span></span> Multiplayer football games</div><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
+ <div class="welcomeCopy"><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
  <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
@@ -1699,7 +1849,7 @@ function modeScreen(){
  $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup()
 }
 function quizSetup(count=2,message=''){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">World Cup career goals and appearances through 2022, plus Qatar 2022 goals. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
  $('#backHome').onclick=modeScreen
  $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:'higher-lower'})}catch(err){quizSetup(n,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
@@ -1778,7 +1928,7 @@ function renderLobby(force=false){
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
  lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
  const quiz=state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
- showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
+ showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div></div>
  <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?'<div><small>Game mode</small><strong class="lobbyGameName">Higher or Lower</strong></div><div><small>Rounds</small><strong>10</strong></div>':`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?'<span>20s per round</span><span>1 point per correct answer</span>':settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
@@ -1794,7 +1944,6 @@ function renderLobby(force=false){
  <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':!online?'Connecting…':'Waiting for '+(n-joined)+' manager'+(n-joined===1?'':'s')} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
  </section>`}${lobbyShootout()}</div></div>`,'lobby')
- $('#leaveLobby').onclick=()=>confirmAction('Leave this room?',host?'If you close this room, your friends may disconnect.':'You can rejoin with the same room code.','Leave room',leave)
  $('#copyLobbyCode').onclick=()=>copy(code)
  $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
  document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))
