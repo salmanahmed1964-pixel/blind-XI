@@ -74,7 +74,7 @@ for(const n of [3,4]){
    // Draw another player occasionally when every eligible manager passes.
    if(trial%2&&lot%3===0){
     const eligible=view(g).teams.filter(t=>t.open).length
-    if(eligible>1){
+    if(eligible>1&&view(g).teams.filter(t=>t.open).every(t=>t.passesLeft>0)){
      const original=g.bags[view(g).pos][0][1]
      for(let i=0;i<eligible;i++)assert.equal(move(g,'pass',view(g).turn),undefined)
      assert.notEqual(g.bags[view(g).pos][0][1],original)
@@ -86,9 +86,9 @@ for(const n of [3,4]){
     assert.ok(Number.isInteger(i)&&i>=0&&i<n)
     assert.ok(s.teams[i].open&&s.teams[i].max>s.bid&&!s.passed.includes(i)&&s.lead!==i)
     assert.ok(steps++<100)
-    const type=s.bid&&Math.random()<.35?'pass':'bid'
+    const type=s.bid&&s.teams[i].passesLeft>0&&Math.random()<.35?'pass':'bid'
     const others=s.teams.filter((t,j)=>j!==i&&t.open&&!s.passed.includes(j))
-    const price=!s.bid&&!others.length?1:Math.min(s.teams[i].max,s.bid+1+Math.floor(Math.random()*10))
+    const price=!s.bid&&!others.length?1:Math.min(s.teams[i].max,s.bid+1+Math.floor(Math.random()*10)+(s.teams[i].passesLeft===0?Math.ceil((s.teams[i].max-s.bid)/3):0))
     assert.equal(move(g,type,i,price),undefined)
     assert.ok(view(g).teams.every(t=>t.money>=11-t.players.length))
     // Ensure serializing the room between requests doesn't lose the turn.

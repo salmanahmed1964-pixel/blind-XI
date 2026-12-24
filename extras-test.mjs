@@ -26,7 +26,7 @@ for(const n of [2,3,4])for(const options of [{},{era:'classic'},{era:'modern'},{
     s=view(g);const seat=s.turn,t=s.teams[seat]
     assert.ok(k++<20&&Number.isInteger(seat))
     const slot=!t.naturalOpen||lot<3&&t.wildcardTargets.length?t.wildcardTargets[0]:s.pos
-    assert.equal(call(g,s.bid?'pass':'bid',{seat,role:seat||-1,name:slot}),undefined)
+    assert.equal(call(g,s.bid&&t.passesLeft>0?'pass':'bid',{seat,role:seat||-1,name:slot,amount:s.bid&&t.passesLeft===0?t.max:s.bid+1}),undefined)
    }
   }
   const p=g.log.at(-1);assert.ok(eligible.some(x=>x[1]===p.name));if(p.wildcard)wilds++

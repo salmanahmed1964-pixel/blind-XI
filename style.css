@@ -770,10 +770,6 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .finalSalePanel .saleFlip .saleCardInner{animation-delay:.8s}
 
 /* Auction options and quiz readability */
-.passSetting{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:18px 0;padding:16px;border:1px solid #3a5141;border-radius:12px;background:#17281e}
-.passSetting span{min-width:0;display:grid;gap:5px}.passSetting strong{font-size:1rem}.passSetting small{font-size:.86rem;color:#b6c9bc;line-height:1.4}
-.passSetting input{width:130px;min-width:0;padding:12px 9px;text-align:center;font-weight:700;background:#101e16;border:1px solid #506451;border-radius:9px;color:var(--text)}
-.passSetting input:disabled{opacity:.45}
 .covered.lockedHint{color:#a7bbac;background:#131d19;border-color:#314237;cursor:default}
 .covered.lockedHint b,.covered.lockedHint .ico{color:#a7bbac}
 .covered.lockedHint:hover{background:#131d19;border-color:#314237}
@@ -794,6 +790,25 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .journeyFacts>span{display:grid;gap:5px;padding:12px;border:1px solid #38513f;border-radius:10px;background:#1c3023;overflow-wrap:anywhere}
 .journeyFacts small{font-size:.86rem;color:#b6cbbd}.journeyFacts strong{font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:1.3;color:#f2f8f2}
 .journeyClub strong{font-size:1.08rem;line-height:1.35}.journeyClub small{font-size:.93rem;color:#b5c7bb}
-@media(max-width:550px){.quizCountOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.passSetting{padding:12px;gap:10px}.passSetting input{width:112px}.journeyFacts>span{padding:9px 7px}.journeyFacts small{font-size:.78rem}.duel .classicOffers button{font-size:.88rem}}
+@media(max-width:550px){.quizCountOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.journeyFacts>span{padding:9px 7px}.journeyFacts small{font-size:.78rem}.duel .classicOffers button{font-size:.88rem}}
 
 .teamPasses{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 8px;color:#c1d0c3;font-size:.93rem;background:#15261c;border-radius:8px}.teamPasses b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* Round outcomes and capped auction passes */
+.ruleSelect.passRule>span{display:grid;gap:4px;min-width:0}.passRule strong{font-size:1rem}.passRule small{font-size:.84rem;color:#b2c6b7;line-height:1.35}.passRule select{min-width:100px;max-width:46%}
+.roundFeedback{--feedback:#d2e0d5;--surface:#1e2c24;--edge:#526256;display:flex;align-items:center;gap:14px;min-height:76px;padding:16px;margin:16px 0;border:1px solid var(--edge);border-radius:13px;background:var(--surface);color:var(--feedback);text-align:left}
+.roundFeedback.is-correct{--feedback:#d3fc93;--surface:#233d24;--edge:#699947}
+.roundFeedback.is-incorrect{--feedback:#ffaaa4;--surface:#392723;--edge:#a85e57}
+.roundFeedback.is-neutral{--feedback:#efcf88;--surface:#302b20;--edge:#8c7548}
+.feedbackIcon{display:grid;place-items:center;flex:0 0 42px;height:42px;border:2px solid var(--feedback);border-radius:50%;font-size:1.65rem;font-weight:850;line-height:1}
+.feedbackCopy{display:grid;gap:5px;flex:1;min-width:0}
+.feedbackCopy>strong{font-size:clamp(1.25rem,2vw,1.65rem);font-weight:850;line-height:1.15;color:var(--feedback)}
+.feedbackCopy>span{font-size:1rem;line-height:1.42;color:#edf3ea;overflow-wrap:anywhere}
+.feedbackPoints{flex:0 0 auto;font-size:.93rem;font-weight:800;border:1px solid var(--edge);border-radius:8px;padding:7px 9px;color:var(--feedback);white-space:nowrap}
+.quizManager .incorrectAnswer{color:#ffaaa4;font-weight:700}.quizManager .correctAnswer{color:#d3fc93;font-weight:700}
+.journeyForm .roundFeedback{margin:0 0 14px;display:flex}
+.deck .roundFeedback{margin:0 0 14px}.deck .feedbackCopy>strong{font-size:1.24rem}
+.lastAnswer .roundFeedback{margin-bottom:0}
+@media(max-width:550px){.roundFeedback{gap:10px;padding:12px;flex-wrap:wrap}.feedbackIcon{flex-basis:36px;height:36px;font-size:1.4rem}.feedbackCopy>span{font-size:.96rem}.feedbackPoints{margin-left:46px}.passRule select{min-width:90px}}
+
+.resultsGrid.quizFinalGrid{grid-template-columns:1fr}.quizFinalGrid .resultsSide:empty{display:none}.resultsWrap>.lastAnswer{margin:0 0 18px}

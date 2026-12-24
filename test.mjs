@@ -219,7 +219,7 @@ for(let k=0;k<250;k++){
   assert.ok(play('undo'))
   assert.ok(play('skip'))
   // Keep both bidders active for the dedicated €90M limit case.
-  if((i!==0||k!==0)&&before.teams.every(t=>t.open)&&Math.random()<.2)doIt('pass',before.turn)
+  if((i!==0||k!==0)&&before.teams.every(t=>t.open)&&before.teams[before.turn].passesLeft>0&&Math.random()<.2)doIt('pass',before.turn)
   if(i===0&&k===0){
    for(let j=0;j<90;j++)doIt('bid',view(g).turn)
    assert.equal(view(g).sold,true)
@@ -229,7 +229,7 @@ for(let k=0;k<250;k++){
   while(!g.sold){
    const t=view(g).turn
    assert.ok(play('bid',1-t,t===1?-1:1))
-   if(!g.bids.length||n-->0)doIt('bid',t)
+   if(!g.bids.length||n-->0||view(g).teams[t].passesLeft===0)doIt('bid',t)
    else doIt('pass',t)
   }
   const after=view(g)

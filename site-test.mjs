@@ -50,9 +50,34 @@ for(const mode of ['higher-lower','career-journey']){
  assert.equal(solo.run('screen'),mode==='higher-lower'?'quiz':'journey')
  assert.equal(solo.requests.length,0)
  assert.ok(solo.nodes['#entry'].innerHTML.includes('Solo practice'))
- if(mode==='higher-lower')await solo.run("send('quizGuess',undefined,state.quiz.id+':0',1)")
- else await solo.run("send('journeyGuess',undefined,soloGame.journey.questions[0].name,state.journey.id+':0')")
+ if(mode==='higher-lower'){
+  const correct=solo.run('Number(soloGame.quiz.questions[0].answer>soloGame.quiz.questions[0].known)')
+  await solo.run(`send('quizGuess',undefined,state.quiz.id+':0',${correct})`)
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('roundFeedback is-correct'))
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('+1 point'))
+  await solo.run("send('quizNext')")
+  const wrong=solo.run('Number(soloGame.quiz.questions[1].answer<soloGame.quiz.questions[1].known)')
+  await solo.run(`send('quizGuess',undefined,state.quiz.id+':1',${wrong})`)
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('roundFeedback is-incorrect'))
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('Incorrect!'))
+ }else{
+  await solo.run("send('journeyGuess',undefined,'not a footballer',state.journey.id+':0')")
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('roundFeedback is-incorrect'))
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('Not quite — try again!'))
+  // Move past the retry cooldown without a real-time wait.
+  solo.run('soloGame.journey.lastAttempts[0]=0')
+  await solo.run("send('journeyGuess',undefined,soloGame.journey.questions[0].name,state.journey.id+':0')")
+  assert.ok(solo.nodes['#entry'].innerHTML.includes('roundFeedback is-correct'))
+ }
  assert.equal(solo.run('state.quiz?.phase||state.journey?.phase'),'reveal')
+ // Complete the remaining rounds and verify that the final-answer result remains prominent.
+ while(solo.run('screen')!=='results'){
+  await solo.run(mode==='higher-lower'?"send('quizNext')":"send('journeyNext')")
+  if(mode==='higher-lower')await solo.run("send('quizGuess',undefined,state.quiz.id+':'+(state.quiz.round-1),Number(soloGame.quiz.questions[soloGame.quiz.round].answer>soloGame.quiz.questions[soloGame.quiz.round].known))")
+  else await solo.run("send('journeyGuess',undefined,soloGame.journey.questions[soloGame.journey.round].name,state.journey.id+':'+(state.journey.round-1))")
+ }
+ assert.ok(solo.nodes['#entry'].innerHTML.includes('Final round'))
+ assert.ok(solo.nodes['#entry'].innerHTML.includes('roundFeedback is-correct'))
  await solo.run("send('reset')")
  assert.equal(solo.run('state.quiz?.round||state.journey?.round'),1)
  solo.run('leave()');assert.equal(solo.run('soloGame'),null)
@@ -72,19 +97,13 @@ assert.ok(c.nodes['#modal'].innerHTML.includes('full'))
 const sync=p=>p.run("request(code,{type:'sync'}).then(accept)")
 await sync(a)
 for(let i=0;i<22;i++){
- const first=a.run('state.turn')===0?a:b,second=first===a?b:a
- await first.run("send('hint')")
- await sync(second)
- assert.equal(second.run('state.hints.length'),1)
- await second.run("send('hint')")
- await sync(first)
- await first.run("send('bid',state.turn)")
- await sync(second)
- if(!second.run('state.sold')){
-  await second.run("send('bid',state.turn)")
-  await sync(first)
-  await first.run("send('pass',state.turn)")
-  await sync(second)
+ const first=a,second=b
+ let steps=0
+ while(!a.run('state.sold')){
+  assert.ok(steps++<12)
+  const who=a.run('state.turn')===0?a:b,other=who===a?b:a
+  await who.run("send(state.bid&&state.teams[state.turn].passesLeft>0?'pass':'bid',state.turn,undefined,state.bid&&state.teams[state.turn].passesLeft===0?state.teams[state.turn].max:state.bid+1)")
+  await sync(other)
  }
  assert.ok(first.run('state.sold')&&second.run('state.sold'))
  if(i<21){await a.run("send('next')");await sync(b)}
@@ -170,8 +189,9 @@ for(const n of [3,4]){
    const turn=owner.run('state.turn')
    assert.ok(turn>=0&&turn<n&&steps++<20)
    const who=clients[turn]
-   const type=who.run('state.bid')&&steps>2?'pass':'bid'
-   await play(who,type,turn)
+   const type=who.run('state.bid&&state.teams[state.turn].passesLeft>0')&&steps>2?'pass':'bid'
+   const amount=who.run('state.bid&&state.teams[state.turn].passesLeft===0?state.teams[state.turn].max:state.bid+1')
+   await play(who,type,turn,amount)
    await syncAll()
   }
   const agreed=owner.run('JSON.stringify(state.log)')
@@ -196,6 +216,9 @@ const lobbyOwner=await open('',false)
 assert.ok(lobbyOwner.nodes['#entry'].innerHTML.includes('Host a game'))
 assert.equal(lobbyOwner.requests.length,0)
 lobbyOwner.run('hostScreen()')
+assert.ok(lobbyOwner.nodes['#entry'].innerHTML.indexOf('id="advancedRules"')<lobbyOwner.nodes['#entry'].innerHTML.indexOf('id="passLimit"'))
+assert.ok(lobbyOwner.nodes['#entry'].innerHTML.includes('<option value="3" selected>3 passes</option>'))
+assert.ok(!lobbyOwner.nodes['#entry'].innerHTML.includes('Unlimited'))
 lobbyOwner.run(`$('input[name="players"]:checked').value='4';$('#setupBudget').value='175'`)
 await lobbyOwner.run("$('#createRoom').onsubmit({preventDefault(){}})")
 assert.equal(lobbyOwner.run('state.phase'),'lobby')
@@ -262,7 +285,8 @@ assert.equal(await raceGuest.run("send('journeyGuess',undefined,guess,token)"),t
 await sync(raceHost)
 assert.equal(raceHost.run('state.journey.winner'),1)
 assert.equal(raceHost.run('state.journey.scores[1]'),1)
-assert.ok(raceHost.nodes['#entry'].innerHTML.includes('guessed first'))
+assert.ok(raceHost.nodes['#entry'].innerHTML.includes('Round lost'))
+assert.ok(raceGuest.nodes['#entry'].innerHTML.includes('roundFeedback is-correct'))
 await play(raceHost,'reset');await sync(raceGuest)
 assert.equal(raceGuest.run('state.phase'),'lobby')
 
@@ -286,9 +310,13 @@ assert.equal(powerGuest.run('state.power.hint'),null)
 assert.ok(powerHost.nodes['#arena'].innerHTML.includes('Your private clue'))
 // Finish the room without bypassing the game rules; only the host may simulate.
 for(let i=0;i<22;i++){
- const first=powerHost.run('state.turn')===0?powerHost:powerGuest,second=first===powerHost?powerGuest:powerHost
- await first.run("send('bid',state.turn,undefined,1)");await sync(second)
- if(!second.run('state.sold')){await second.run("send('pass',state.turn)");await sync(first)}
+ let steps=0
+ while(!powerHost.run('state.sold')){
+  assert.ok(steps++<12)
+  const who=powerHost.run('state.turn')===0?powerHost:powerGuest,other=who===powerHost?powerGuest:powerHost
+  assert.equal(await who.run("send(state.bid&&state.teams[state.turn].passesLeft>0?'pass':'bid',state.turn,undefined,state.bid&&state.teams[state.turn].passesLeft===0?state.teams[state.turn].max:state.bid+1)"),true)
+  await sync(other)
+ }
  if(i<21){await powerHost.run("send('next')");await sync(powerGuest)}
 }
 while(powerHost.run("state.phase==='market'")){

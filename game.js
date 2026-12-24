@@ -16,7 +16,7 @@ const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,passLimit:o.mode!=='reverse'&&Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=99?o.passLimit:null}
+ return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
 }
 // Prices are opening-auction fees; OVR improvement carries a cash premium.
 function stealFee(give,want){

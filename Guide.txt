@@ -9,7 +9,7 @@ Once everyone has joined, the host chooses a formation and starts the auction.
 All managers use that formation. Hints unlock automatically.
 
 Bid or pass on your turn. Passing withdraws you from the current lot.
-The host may limit each manager to 0–99 passes per auction (blank = unlimited).
+The host chooses 0–3 passes per manager per auction in Advanced settings (default: 3).
 You must bid if you run out of passes. Timer passes also count.
 The leading bidder wins when all other eligible managers have passed or
 cannot raise. If everyone passes before a bid, a new player comes up.

@@ -40,7 +40,7 @@ for(const count of [2,3,4]){
 }
 function sale(g){
  let steps=0
- while(!g.sold){let s=view(g),i=s.turn;assert.ok(steps++<10);assert.equal(go(g,i||-1,s.bid?'pass':'bid',{seat:i,amount:s.bid?undefined:1}),undefined)}
+ while(!g.sold){let s=view(g),i=s.turn;assert.ok(steps++<10);let t=s.teams[i];assert.equal(go(g,i||-1,s.bid&&t.passesLeft>0?'pass':'bid',{seat:i,amount:s.bid&&t.passesLeft===0?t.max:s.bid+1}),undefined)}
 }
 for(const count of [2,3,4]){
  const g=createLobby(count,100,{power:true,market:true});g.linked=true

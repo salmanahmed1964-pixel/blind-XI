@@ -11,11 +11,23 @@ function start(n,budget,options){
 assert.equal(roomSettings(4,999),true)
 assert.equal(roomSettings(2,1000),false)
 assert.equal(createLobby(2,1000),null)
-assert.equal(normalizeOptions({}).passLimit,null)
+assert.equal(normalizeOptions({}).passLimit,3)
 assert.equal(normalizeOptions({passLimit:0}).passLimit,0)
-assert.equal(normalizeOptions({passLimit:99}).passLimit,99)
+assert.equal(normalizeOptions({passLimit:99}).passLimit,3)
+assert.equal(normalizeOptions({passLimit:null}).passLimit,3)
+assert.equal(normalizeOptions({passLimit:-1}).passLimit,3)
+assert.equal(normalizeOptions({passLimit:2}).passLimit,2)
+assert.equal(normalizeOptions({passLimit:3}).passLimit,3)
 assert.equal(normalizeOptions({mode:'reverse',passLimit:3}).passLimit,null)
 for(const n of [2,3,4]){
+ const capped=start(n,100,{passLimit:999})
+ assert.equal(view(capped).settings.passLimit,3)
+ for(let cycle=0;cycle<3;cycle++)for(let seat=0;seat<n;seat++){
+  const turn=view(capped).turn
+  assert.equal(go(capped,'pass',turn),undefined)
+ }
+ assert.ok(view(capped).teams.every(t=>t.passesLeft===0))
+ assert.ok(go(capped,'pass',view(capped).turn))
  let g=start(n,999,{passLimit:1,timer:15})
  for(let i=0;i<n;i++){
   const s=view(g)

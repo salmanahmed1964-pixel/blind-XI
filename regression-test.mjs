@@ -29,8 +29,8 @@ while(!view(g).done){
  const t=s.teams[s.turn]
  // Never silently consume a wildcard. Pass if the natural slot is filled;
  // otherwise choose regular bid, with explicit slot if only a wildcard is possible.
- if(!t.naturalOpen||s.bid) assert.equal(move(g,'pass',s.turn),undefined)
- else assert.equal(move(g,'bid',s.turn,{amount:null}),undefined)
+ if((!t.naturalOpen||s.bid)&&t.passesLeft>0&&!(s.bid===0&&s.teams.filter(x=>x.open).length===1)) assert.equal(move(g,'pass',s.turn),undefined)
+ else assert.equal(move(g,'bid',s.turn,{name:t.naturalOpen?s.pos:t.wildcardTargets[0],amount:s.bid&&t.passesLeft===0?t.max:null}),undefined)
 }
 for(const t of view(g).teams)assert.deepEqual(t.players.map(p=>p.pos).sort(),formationLayout(g.formation).slice().sort())
 assert.equal(new Set(g.log.map(p=>p.name)).size,22)
@@ -70,7 +70,7 @@ while(!view(g).done){
  s=view(g)
  if(s.sold){assert.equal(move(g,'next',0),undefined);continue}
  const t=s.turn
- assert.equal(move(g,s.bid?'pass':'bid',t),undefined)
+ assert.equal(move(g,s.bid&&s.teams[t].passesLeft>0?'pass':'bid',t,{amount:s.bid&&s.teams[t].passesLeft===0?s.teams[t].max:s.bid+1}),undefined)
 }
 assert.equal(view(g).phase,'results')
 assert.deepEqual(view(g).marketAllowance,[0,0])

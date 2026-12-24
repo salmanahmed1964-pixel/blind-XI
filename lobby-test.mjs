@@ -32,7 +32,7 @@ for(const n of [2,3,4]){
    for(let i=0;i<n*11;i++){
     assert.equal(view(g).lot,i+1)
     const elig=view(g).teams.filter(t=>t.open).length
-    if(elig>1&&trial%2&&i%5===0){
+    if(elig>1&&trial%2&&i%5===0&&view(g).teams.filter(t=>t.open).every(t=>t.passesLeft>0)){
      for(let x=0;x<elig;x++){
       const s=view(g);assert.equal(call(g,'pass',{seat:s.turn,role:s.turn||-1}),undefined)
      }
@@ -41,7 +41,9 @@ for(const n of [2,3,4]){
     while(!g.sold){
      const s=view(g),turn=s.turn
      assert.ok(Number.isInteger(turn)&&steps++<80)
-     assert.equal(call(g,s.bid&&steps>2?'pass':'bid',{seat:turn,role:turn||-1}),undefined)
+     const t=s.teams[turn],pass=s.bid&&steps>2&&t.passesLeft>0
+     const amount=s.bid&&t.passesLeft===0?t.max:s.bid+1
+     assert.equal(call(g,pass?'pass':'bid',{seat:turn,role:turn||-1,amount}),undefined)
     }
     sales++
     if(i<n*11-1)assert.equal(call(g,'next'),undefined)

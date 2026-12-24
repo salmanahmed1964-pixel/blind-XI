@@ -44,7 +44,7 @@ Choose **Classic auction** (turn-based rising bids) or **Reverse auction** (all 
 - **Power cards:** optional one-use private card per manager, dealt at kickoff. Private Scout unlocks the next otherwise-locked clue for the owner only (including mystery lots); Budget Boost adds 8% of the starting budget rounded to €3M–€10M; Signing Cashback returns 25% of one signing, rounded to €1M–€8M; Transfer Shield protects one already-signed player from the market if the market is enabled. Use powers before the final signing; shield protection is included in market locks, and only the card owner sees its type. The host-authoritative static edition is appropriate for friendly play, not tamper-proof competitive play.
 - **Random formation:** automatically select a shared formation from the compatible formations when the host starts the round.
 
-**Pass limit:** in Classic Auction, choose 0–99 passes per manager for the entire auction, or leave the field blank for unlimited passes. Timer passes count toward the limit. Reverse Auction does not use passes.
+**Pass limit:** in Classic Auction, choose 0–3 passes per manager for the entire auction under Advanced settings (default: 3). Timer passes count toward the limit. Reverse Auction does not use passes.
 
 **Hint unlocks:** one hint appears initially. Hint 2 reveals automatically at €5M and hint 3 at €10M; in Reverse Auction the respective unlocks are at asking prices of €10M and €5M or below. Mystery lots remain hidden until sold.
 

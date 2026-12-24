@@ -75,9 +75,9 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
  <p class="fieldHint">Enter any whole amount from €11M to €999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
- <label class="passSetting" for="passLimit"><span><strong>Passes per manager</strong><small>For the entire auction. Leave blank for unlimited.</small></span><input type="number" id="passLimit" min="0" max="99" step="1" inputmode="numeric" placeholder="Unlimited" value="${o.passLimit??''}"></label>
- <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length>1?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Off</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
- <div class="ruleList">${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+
+ <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length-1-Number(o.passLimit===3)>0?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
+ <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Passes per manager</strong><small>Total passes for the entire classic auction</small></span><select id="passLimit" aria-label="Passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
@@ -95,13 +95,13 @@ function hostScreen(count=2,budget=100,message='',options={}){
  const readRules=()=>normalizeOptions({
   mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
   ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
-  passLimit:$('#passLimit')?.value?.trim()?Number($('#passLimit').value):null,
+  passLimit:$('#passLimit')?.value?.trim()?Number($('#passLimit').value):(o.passLimit??3),
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
  })
  const checkPool=()=>{
   const rules=readRules();$('#passLimit').disabled=rules.mode==='reverse'
-  const active=settingsSummary(rules).length-1-Number(rules.passLimit!==null)
-  $('#advancedCount').textContent=active?active+' active':'Off'
+  const active=settingsSummary(rules).length-1-Number(rules.passLimit===3)
+  $('#advancedCount').textContent=active?active+' active':'Default'
   if(typeof eligibleFormations!=='function')return true
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count)
   const f=eligibleFormations(n,readRules())
@@ -115,7 +115,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
   const selected=readRules()
   if(!checkPool())return
-  if(!$('#passLimit').disabled&&($('#passLimit').validity?.valid===false||($('#passLimit').value?.trim()&&(selected.passLimit===null)))){setFlowStatus('Choose 0–99 passes or leave blank for unlimited.');return}
+  if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 passes per manager.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
   try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
