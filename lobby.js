@@ -3,7 +3,7 @@ let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
 function showEntry(html,name){
  screen=name;entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
- entry.innerHTML=html
+ entry.innerHTML=html;syncHeader()
 }
 function fieldDiagram(formation,mini=false){
  const rows=formations[formation]
@@ -12,7 +12,7 @@ function fieldDiagram(formation,mini=false){
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
- <div class="welcomeCopy"><div class="eyebrow"><span></span> Multiplayer football games</div><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
+ <div class="welcomeCopy"><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
  <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
@@ -32,7 +32,7 @@ function modeScreen(){
  $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup()
 }
 function quizSetup(count=2,message=''){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">World Cup career goals and appearances through 2022, plus Qatar 2022 goals. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
  $('#backHome').onclick=modeScreen
  $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:'higher-lower'})}catch(err){quizSetup(n,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
@@ -111,7 +111,7 @@ function renderLobby(force=false){
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
  lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
  const quiz=state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
- showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
+ showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div></div>
  <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?'<div><small>Game mode</small><strong class="lobbyGameName">Higher or Lower</strong></div><div><small>Rounds</small><strong>10</strong></div>':`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?'<span>20s per round</span><span>1 point per correct answer</span>':settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
@@ -127,7 +127,6 @@ function renderLobby(force=false){
  <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':!online?'Connecting…':'Waiting for '+(n-joined)+' manager'+(n-joined===1?'':'s')} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
  </section>`}${lobbyShootout()}</div></div>`,'lobby')
- $('#leaveLobby').onclick=()=>confirmAction('Leave this room?',host?'If you close this room, your friends may disconnect.':'You can rejoin with the same room code.','Leave room',leave)
  $('#copyLobbyCode').onclick=()=>copy(code)
  $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
  document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))

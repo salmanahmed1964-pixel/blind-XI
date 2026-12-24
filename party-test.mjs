@@ -1,6 +1,22 @@
 import assert from 'node:assert/strict'
 import {action,view,createLobby,advanceClock,cancelShootout} from './dist/engine.mjs'
 const go=(g,role,type,params={},now=1000)=>action(g,role,{type,rev:g.revision,present:g.teams.map(()=>true),ready:true,...params},now)
+const seen=new Set()
+for(let i=0;i<150;i++){
+ const g=createLobby(2,100,{gameMode:'higher-lower'})
+ assert.equal(go(g,-1,'start'),undefined)
+ const qs=g.quiz.questions
+ assert.equal(qs.length,10)
+ assert.equal(new Set(qs.map(q=>q.label)).size,10)
+ assert.equal(qs.filter(q=>q.group==='international').length,1)
+ assert.equal(qs.filter(q=>q.group==='clubs').length,2)
+ assert.equal(new Set(qs.map(q=>q.group)).size,9)
+ for(const q of qs){assert.ok(q.metric&&q.context&&q.a!==q.b&&q.known!==q.answer);seen.add(q.label)}
+ assert.equal(view(g).quiz.metric,qs[0].metric)
+ assert.equal(view(g).quiz.context,qs[0].context)
+ assert.ok(go(g,1,'reset'))
+}
+assert.equal(seen.size,21)
 for(let count of [2,3,4]){
  let g=createLobby(count,100,{gameMode:'higher-lower'});g.linked=true
  assert.equal(view(g).gameMode,'higher-lower')

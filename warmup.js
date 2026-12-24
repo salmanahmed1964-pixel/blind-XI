@@ -114,18 +114,25 @@ function bindLobbyShootout(){
 function renderQuiz(){
  const q=state.quiz,me=role<0?0:role,host=role<0,live=q.phase==='guess',done=q.phase==='finished'
  const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
- const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small>${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
- showEntry(`<div class="quizWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Higher or Lower</h1><p>${done?'Final scores':q.label}</p></div><button class="plain" id="leaveQuiz">Leave room</button></div>
- <div class="quizProgress"><span>Round ${q.round} / ${q.total}</span><b id="quizClock">${live?'20s':done?'Complete':'Revealed'}</b></div><div class="quizTrack"><i style="width:${q.round/q.total*100}%"></i></div>
- <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h2>${esc(q.a)}</h2><strong>${q.known}</strong></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>Compare</small><h2>${esc(q.b)}</h2><strong>${live?'?':q.answer}</strong></div></div>
- ${live?`<p>Does ${esc(q.b)} have a higher or lower number?</p><div class="quizChoices"><button class="yellow" data-guess="1" ${q.locked[me]||!online?'disabled':''}>↑ Higher</button><button class="plain" data-guess="0" ${q.locked[me]||!online?'disabled':''}>↓ Lower</button></div><p role="status">${q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`<div class="quizReveal"><strong>${done?(winners.length>1?'Draw · '+esc(winners.join(' & ')):esc(winners[0])+' wins!'):(q.guesses[me]===q.correct?'Correct!':'The answer was '+q.correct)}</strong><p>${esc(q.label)} · ${q.known} vs ${q.answer}</p></div>${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
- $('#leaveQuiz').onclick=()=>confirmAction('Leave this game?','You can rejoin if the room is still open.','Leave room',leave)
+ const metric=q.metric||'total',context=q.context||q.label
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small class="${!live&&q.guesses[i]===q.correct?'correctAnswer':''}">${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ showEntry(`<div class="quizWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Higher or Lower</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
+ ${live?`<div class="quizTimer" id="quizTimer"><div class="timerHeading"><span>Time remaining</span><strong id="quizClock">20<small>s</small></strong></div><div class="quizTrack" id="quizTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="quizTimerFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round revealed'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
+ <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizPrompt"><span class="quizCategory">${esc(q.label)}</span><h2 class="quizQuestion">Does <em>${esc(q.b)}</em> have ${q.metric?'more or fewer '+esc(metric):'a higher or lower total'} than ${esc(q.a)}?</h2><p class="quizContext">${esc(context)}</p></div>
+ <div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h3>${esc(q.a)}</h3><strong>${q.known}</strong><small class="statUnit">${esc(metric)}</small></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>${live?'Your challenge':'Revealed statistic'}</small><h3>${esc(q.b)}</h3><strong>${live?'?':q.answer}</strong><small class="statUnit">${esc(metric)}</small></div></div>
+ ${live?`<div class="quizChoices"><button class="quizChoice" data-guess="1" ${q.locked[me]||!online?'disabled':''}><b>↑</b> Higher</button><button class="quizChoice" data-guess="0" ${q.locked[me]||!online?'disabled':''}><b>↓</b> Lower</button></div><p class="answerStatus" role="status">${q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`<div class="quizReveal"><strong>${done?(winners.length>1?'Draw · '+esc(winners.join(' & ')):esc(winners[0])+' wins!'):(q.guesses[me]===q.correct?'Correct!':'The answer was '+q.correct)}</strong><p>${q.known} vs ${q.answer} · ${esc(metric)}</p></div>${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
  document.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>send('quizGuess',undefined,q.id+':'+(q.round-1),Number(b.dataset.guess)))
  if($('#quizNext'))$('#quizNext').onclick=()=>send(done?'reset':'quizNext')
  updateQuizClock()
 }
 function updateQuizClock(){
  if(screen!=='quiz'||state?.quiz?.phase!=='guess')return
- const el=$('#quizClock');if(el)el.textContent=Math.max(0,Math.ceil((state.quiz.deadline-Date.now()-clockOffset)/1000))+'s'
+ const remaining=Math.max(0,Math.min(20000,state.quiz.deadline-Date.now()-clockOffset)),sec=Math.ceil(remaining/1000)
+ const el=$('#quizClock'),fill=$('#quizTimerFill'),track=$('#quizTrack'),timer=$('#quizTimer')
+ if(el)el.innerHTML=sec+'<small>s</small>'
+ if(fill)fill.style.width=(remaining/200)+'%'
+ track?.setAttribute?.('aria-valuenow',String(sec))
+ timer?.classList.toggle('warning',sec<=10)
+ timer?.classList.toggle('critical',sec<=5)
 }
-if(typeof setInterval==='function')setInterval(updateQuizClock,250)
+if(typeof setInterval==='function')setInterval(updateQuizClock,100)

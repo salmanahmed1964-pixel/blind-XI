@@ -5,19 +5,41 @@ const worldCupCareer=[
 ]
 // FIFA's Qatar 2022 final tournament scoring table (not qualifiers or shootouts).
 const qatarScorers=[['Kylian Mbappé',8],['Lionel Messi',7],['Olivier Giroud',4],['Julián Álvarez',4],['Gonçalo Ramos',3],['Richarlison',3],['Harry Kane',2]]
+// Fixed historical snapshots and completed seasons. Sources are listed in README.
+const quizCategories=[
+ ['international','World Cup career goals','goals','men · through 2022',worldCupCareer,1],
+ ['international','World Cup career appearances','appearances','men · through 2022',worldCupCareer,2],
+ ['international','World Cup 2022 goals','goals','Qatar 2022',qatarScorers,1],
+ ['career','Premier League career goals','goals','Premier League · retired / departed players',[['Alan Shearer',260],['Harry Kane',213],['Wayne Rooney',208],['Andrew Cole',187],['Sergio Agüero',184],['Frank Lampard',177],['Thierry Henry',175],['Robbie Fowler',163],['Jermain Defoe',162]]],
+ ['career','Premier League career assists','assists','Premier League · retired / departed players',[['Ryan Giggs',162],['Kevin De Bruyne',119],['Cesc Fàbregas',111],['Wayne Rooney',103],['Frank Lampard',102],['Dennis Bergkamp',94],['David Silva',93],['Steven Gerrard',92],['David Beckham',80],['Thierry Henry',74]]],
+ ['career','Premier League career appearances','appearances','Premier League · retired players',[['Gareth Barry',653],['Ryan Giggs',632],['Frank Lampard',609],['David James',572],['Gary Speed',535],['Emile Heskey',516],['Mark Schwarzer',514],['Jamie Carragher',508],['Phil Neville',505]]],
+ ['england','Premier League goals','goals','2023/24 season',[['Erling Haaland',27],['Cole Palmer',22],['Alexander Isak',21],['Phil Foden',19],['Ollie Watkins',19],['Dominic Solanke',19],['Mohamed Salah',18],['Son Heung-min',17],['Bukayo Saka',16],['Jarrod Bowen',16]]],
+ ['england','Premier League assists','assists','2023/24 season',[['Ollie Watkins',13],['Cole Palmer',11],['Kevin De Bruyne',10],['Morgan Gibbs-White',10],['Anthony Gordon',10],['Pascal Groß',10],['Mohamed Salah',10],['Kieran Trippier',10],['Martin Ødegaard',10]]],
+ ['germany','Bundesliga goals','goals','2023/24 season',[['Harry Kane',36],['Serhou Guirassy',28],['Loïs Openda',24],['Deniz Undav',18],['Maximilian Beier',16],['Andrej Kramarić',15],['Ermedin Demirović',15],['Victor Boniface',14],['Benjamin Šeško',14],['Donyell Malen',13]]],
+ ['germany','Bundesliga shots','shots','2023/24 season',[['Harry Kane',145],['Loïs Openda',118],['Deniz Undav',103],['Serhou Guirassy',89],['Victor Boniface',83]]],
+ ['spain','La Liga goals','goals','2023/24 season',[['Artem Dovbyk',24],['Alexander Sørloth',23],['Jude Bellingham',19],['Robert Lewandowski',19],['Ante Budimir',17],['Antoine Griezmann',16],['Borja Mayoral',15],['Vinícius Júnior',15],['Gorka Guruzeta',14],['Hugo Duro',13]]],
+ ['continental','Champions League career goals','goals','UEFA Champions League · excluding qualifying',[['Cristiano Ronaldo',140],['Lionel Messi',129],['Karim Benzema',90],['Raúl',71],['Ruud van Nistelrooy',56],['Thierry Henry',50],['Zlatan Ibrahimović',48],['Andriy Shevchenko',48],['Filippo Inzaghi',46],['Didier Drogba',44],['Alessandro Del Piero',42]]],
+ ['continental','Champions League career appearances','appearances','UEFA Champions League · excluding qualifying',[['Cristiano Ronaldo',183],['Iker Casillas',177],['Lionel Messi',163],['Thomas Müller',163],['Karim Benzema',152],['Toni Kroos',151],['Xavi',151],['Raúl',142],['Sergio Ramos',142],['Ryan Giggs',141],['Andrés Iniesta',130],['Sergio Busquets',129],['Gerard Piqué',128],['Clarence Seedorf',125],['Gianluigi Buffon',124],['Paul Scholes',124]]],
+ ['continental','Champions League goals','goals','2023/24 season',[['Harry Kane',8],['Kylian Mbappé',8],['Antoine Griezmann',6],['Erling Haaland',6],['Vinícius Júnior',6],['Julián Álvarez',5],['Phil Foden',5],['Galeno',5],['Rasmus Højlund',5],['Álvaro Morata',5],['Rodrygo',5],['Joselu',5]]],
+ ['clubs','European Cup / Champions League titles','titles','through 2023/24',[['Real Madrid',15],['AC Milan',7],['Liverpool',6],['Bayern Munich',6],['Barcelona',5],['Ajax',4],['Inter Milan',3],['Manchester United',3],['Chelsea',2],['Juventus',2],['Benfica',2],['Nottingham Forest',2],['Porto',2],['Borussia Dortmund',1],['Celtic',1],['Marseille',1],['Manchester City',1]]],
+ ['clubs','European Cup / Champions League finals','finals','through 2023/24',[['Real Madrid',18],['AC Milan',11],['Liverpool',10],['Bayern Munich',11],['Barcelona',8],['Ajax',6],['Inter Milan',6],['Manchester United',5],['Chelsea',3],['Juventus',9],['Benfica',7],['Nottingham Forest',2],['Porto',2],['Borussia Dortmund',3],['Celtic',2],['Marseille',2],['Manchester City',2]]],
+ ['clubs','UEFA Cup / Europa League titles','titles','through 2023/24',[['Sevilla',7],['Inter Milan',3],['Liverpool',3],['Juventus',3],['Atlético Madrid',3],['Real Madrid',2],['Parma',2],['Porto',2],['Chelsea',2],['Eintracht Frankfurt',2],['Feyenoord',2],['Tottenham',2],['Ajax',1],['Manchester United',1],['PSV',1],['Napoli',1],['Bayern Munich',1],['Villarreal',1],['Atalanta',1]]],
+ ['clubs','Bundesliga final table points','points','2023/24 season',[['Bayer Leverkusen',90],['Stuttgart',73],['Bayern Munich',72],['RB Leipzig',65],['Borussia Dortmund',63],['Eintracht Frankfurt',47],['Hoffenheim',46],['Werder Bremen',42],['Freiburg',42],['Augsburg',39],['Wolfsburg',37],['Mainz',35],['Union Berlin',33],['Cologne',27],['Darmstadt',17]]],
+ ['clubs','Premier League final table points','points','2023/24 season',[['Manchester City',91],['Arsenal',89],['Liverpool',82],['Aston Villa',68],['Tottenham',66]]],
+ ['awards','Men’s Ballon d’Or wins','awards','through 2024',[['Lionel Messi',8],['Cristiano Ronaldo',5],['Johan Cruyff',3],['Michel Platini',3],['Marco van Basten',3],['Franz Beckenbauer',2],['Ronaldo Nazário',2],['Alfredo Di Stéfano',2],['Kevin Keegan',2],['Karl-Heinz Rummenigge',2],['Zinedine Zidane',1],['Ronaldinho',1],['Kaká',1],['Fabio Cannavaro',1],['Karim Benzema',1],['Luka Modrić',1],['Rivaldo',1]]],
+ ['keepers','Premier League Golden Glove clean sheets','clean sheets','in the season shown',[['Petr Čech · 2004/05',24],['Pepe Reina · 2005/06',20],['Edwin van der Sar · 2008/09',21],['Joe Hart · 2014/15',14],['Thibaut Courtois · 2016/17',16],['David de Gea · 2017/18',18],['Alisson · 2018/19',21],['Ederson · 2020/21',19],['David Raya · 2024/25',13]]]
+]
 function makeQuestions(){
- const categories=[
-  ['Men’s World Cup career goals · through 2022',worldCupCareer,1],
-  ['Men’s World Cup career appearances · through 2022',worldCupCareer,2],
-  ['Qatar 2022 World Cup goals',qatarScorers,1]
- ]
- const questions=[]
- for(const [label,rows,k] of categories){
+ const chosen=[]
+ for(const [group,count] of [['international',1],['career',1],['england',1],['germany',1],['spain',1],['continental',1],['clubs',2],['awards',1],['keepers',1]])
+  chosen.push(...shuffled(quizCategories.filter(c=>c[0]===group)).slice(0,count))
+ const used=new Set()
+ return shuffled(chosen).map(([group,label,metric,context,rows,k=1])=>{
   const pairs=[]
-  for(let a of rows)for(let b of rows)if(a!==b&&a[k]!==b[k])pairs.push({label,a:a[0],b:b[0],known:a[k],answer:b[k]})
-  questions.push(...shuffled(pairs).slice(0,label.startsWith('Qatar')?2:4))
- }
- return shuffled(questions)
+  for(const a of rows)for(const b of rows)if(a!==b&&a[k]!==b[k])pairs.push({group,label,metric,context,a:a[0],b:b[0],known:a[k],answer:b[k]})
+  const fresh=pairs.filter(p=>!used.has(p.a)&&!used.has(p.b)),q=shuffled(fresh.length?fresh:pairs)[0]
+  used.add(q.a);used.add(q.b);return q
+ })
 }
 function partyId(g){g.partySerial=(g.partySerial||0)+1;return g.partySerial}
 function partySeat(role){return role===-1?0:Number.isInteger(role)&&role>0?role:-1}
@@ -74,8 +96,8 @@ function revealQuiz(g){
 function quizView(g){
  const q=g.quiz
  if(!q)return null
- const {label,a,b,known,answer}=q.questions[q.round]
- return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
+ const {label,metric,context,a,b,known,answer}=q.questions[q.round]
+ return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,metric,context,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
 }
 function quizRoomView(g){
  return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),shootout:g.phase==='lobby'?shootoutView(g):null}

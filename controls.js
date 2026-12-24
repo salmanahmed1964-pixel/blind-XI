@@ -142,13 +142,13 @@ function render(s){
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
- $('#invite').hidden=false
+ $('#invite').hidden=role>=0;syncHeader()
  $('#role').innerHTML=s.lobbyEnabled?(role<0?'Host':esc(s.teams[role].name))+' · '+s.formation+' · '+s.teams.length+' managers · '+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction'):role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
- $('#invite').innerHTML=icon(role<0?'invite':'close')+(role<0?(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends'):'Leave room')
+ $('#invite').innerHTML=icon('invite')+(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends')
  $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
  $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
- $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>${role===-1?'<button data-act="reset">'+icon('undo')+'New auction</button><button data-act="home">'+icon('close')+'Leave room</button>':''}`
+ $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>`
 }
 function hostSetup(){
  if(state.lobbyEnabled||!state.duel||state.started||state.linked){invite();return}
@@ -190,10 +190,64 @@ async function copy(v){
  try{await navigator.clipboard.writeText(v);notice('Copied to clipboard')}
  catch{let el=document.createElement('textarea');el.value=v;(modal.open?modal:document.body).append(el);el.select();let ok=document.execCommand('copy');el.remove();if(ok)notice('Copied to clipboard');else popup('Copy manually','<input readonly value="'+esc(v)+'">')}
 }
+// One room menu, shared by every game. Restarting a multiplayer room is host-only.
+let headerScreen='',ballFrame=0
+function closeRoomMenu(){
+ const menu=$('#roomMenu'),toggle=$('#roomMenuButton')
+ if(menu)menu.hidden=true
+ toggle?.setAttribute?.('aria-expanded','false')
+}
+function syncHeader(){
+ const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
+ const home=screen==='home',inRoom=['lobby','auction','quiz'].includes(screen)
+ if(headerScreen!==screen){closeRoomMenu();headerScreen=screen}
+ if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
+ if(!menu||!restart||!leaveItem)return
+ restart.hidden=!home&&!inRoom
+ restart.disabled=inRoom&&role>=0
+ const note=$('#restartNote');if(note)note.textContent=restart.disabled?'Host only':''
+ const label=restart.querySelector?.('span');if(label)label.textContent=home?'Restart warm-up':'Restart game'
+ leaveItem.hidden=home
+ const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom?'Leave room':'Back to home'
+}
+function bindHeaderBall(field){
+ const ball=$('#headerKick')
+ if(!ball?.addEventListener||ball.dataset.bound)return
+ ball.dataset.bound='1'
+ let vx=0,vy=0,x=0,y=0,spin=0,last=0
+ function bounds(){return [Math.max(0,field.clientWidth-ball.offsetWidth),Math.max(0,field.clientHeight-ball.offsetHeight)]}
+ function draw(){ball.style.left=x+'px';ball.style.top=y+'px';ball.style.transform='rotate('+spin+'deg)'}
+ function move(t){
+  if(screen!=='home'||!field.isConnected){ballFrame=0;return}
+  const dt=Math.min(32,t-last||16)/1000;last=t
+  const [w,h]=bounds();x+=vx*dt;y+=vy*dt
+  if(x<0||x>w){x=Math.max(0,Math.min(w,x));vx=(x===0?1:-1)*Math.abs(vx)*.84}
+  if(y<0||y>h){y=Math.max(0,Math.min(h,y));vy=(y===0?1:-1)*Math.abs(vy)*.84}
+  vx*=Math.pow(.55,dt);vy*=Math.pow(.55,dt);spin+=vx*dt*2;draw()
+  if(Math.hypot(vx,vy)>12)ballFrame=requestAnimationFrame(move);else ballFrame=0
+ }
+ ball.addEventListener('click',e=>{
+  if(screen!=='home'||typeof requestAnimationFrame!=='function')return
+  const r=ball.getBoundingClientRect(),f=field.getBoundingClientRect(),[w,h]=bounds()
+  x=Math.max(0,Math.min(w,r.left-f.left));y=Math.max(0,Math.min(h,r.top-f.top))
+  const dx=e.detail===0?0:e.clientX-(r.left+r.width/2),dy=e.detail===0?0:e.clientY-(r.top+r.height/2)
+  vx=Math.abs(dx)>3?-Math.sign(dx)*480:(x<w/2?1:-1)*480
+  vy=Math.abs(dy)>3?-Math.sign(dy)*230:(y<h/2?1:-1)*230
+  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){x=Math.max(0,Math.min(w,x+vx*.12));y=Math.max(0,Math.min(h,y+vy*.12));draw();return}
+  if(ballFrame)cancelAnimationFrame(ballFrame);last=performance.now();ballFrame=requestAnimationFrame(move)
+ })
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!field.hidden&&ball.style.left){const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=Math.max(0,Math.min(h,y));draw()}}).observe(field)
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#roomMenu')?.hidden){closeRoomMenu();$('#roomMenuButton')?.focus?.()}})
 document.addEventListener('click',e=>{
+ if(!e.target.closest('#roomMenu,#roomMenuButton'))closeRoomMenu()
  const b=e.target.closest('button[data-act]');if(!b)return
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
+ case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
+ case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',state.gameMode==='higher-lower'?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
+
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
