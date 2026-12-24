@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {fresh,view,action,createLobby,formationLayout,availableFormations,pool} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const call=(g,type,options={})=>action(g,options.role??-1,{...options,type,rev:g.revision})
 assert.equal(createLobby(5,100),null)
 assert.equal(createLobby(2,10),null)
@@ -23,7 +24,7 @@ for(const n of [2,3,4]){
    assert.equal(layout.length,11)
    assert.equal(view(g).formation,shape)
    assert.equal(g.linked,true)
-   assert.equal(call(g,'start',{ready:true}),undefined)
+   readyAll(g);assert.equal(call(g,'start',{ready:true}),undefined)
    assert.equal(view(g).phase,'auction')
    assert.ok(call(g,'formation',{name:'4-3-3',ready:true}))
    assert.ok(call(g,'start',{ready:true}))

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {fresh,action,view,createLobby,reversePrice,formationLayout,stealFee} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const move=(g,type,seat,extra={},role=seat||-1,now=Date.now())=>action(g,role,{type,seat,rev:g.revision,...extra},now)
-const start=(options,n=2,budget=100)=>{const g=createLobby(n,budget,options);g.linked=true;assert.equal(move(g,'start',0,{ready:true}),undefined);return g}
+const start=(options,n=2,budget=100)=>{const g=createLobby(n,budget,options);g.linked=true;readyAll(g);assert.equal(move(g,'start',0,{ready:true}),undefined);return g}
 // Explicit guest quick bids and PeerJS BinaryPack null-encoded optional fields.
 let g=start({wildcard:true})
 assert.equal(move(g,'bid',0,{amount:1}),undefined)

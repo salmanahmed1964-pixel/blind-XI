@@ -691,3 +691,80 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
  .saleFlip .saleCardInner{animation:none;transform:rotateY(180deg)}.budgetDelta{animation:budgetStill 1.65s steps(1,end) both}.reactionBubble{animation:reactionStill 3.6s steps(1,end) both}#kickoffTransition{display:none!important}.modeCard:hover:not(:disabled),.reactionButtons button:hover:not(:disabled){transform:none}
 }
 @keyframes budgetStill{0%,85%{opacity:1}100%{opacity:0}}@keyframes reactionStill{0%,85%{opacity:1}100%{opacity:0}}
+
+/* Shared navigation and room identity */
+.backAction,.quietAction{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 20px;border:1px solid #60785b;border-radius:12px;background:linear-gradient(145deg,#25382a,#18291f);color:#e1eddb;font-size:.95rem;font-weight:750;box-shadow:0 5px 14px #0002;transition:transform .18s,background .18s,border-color .18s}
+.backAction:hover:not(:disabled),.quietAction:hover:not(:disabled){background:#30482d;border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.flowSubmit{min-height:54px;font-size:1.03rem;font-weight:800;border-radius:12px;padding:13px 20px}
+.top>.auctionHeading{display:flex;flex-direction:column;align-items:flex-start;gap:13px}
+.top .auctionHeading h1{margin:0;font-size:clamp(1.8rem,3.5vw,3rem);letter-spacing:-.05em}
+#role.auctionMeta{display:flex;flex-wrap:wrap;max-width:none;padding:0;gap:7px;background:none;border:0;font-size:.86rem}
+.auctionMeta>span{display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #3d5543;border-radius:9px;color:#d9e4d6;background:#182a20;font-weight:650}
+.auctionMeta>span.metaHost{background:#c7f36c;color:#162714;border-color:#d5f99c;font-weight:850}
+.auctionMeta>span.metaFormation{border-color:#8cb568;color:#d2f49b;font-weight:850}
+.top .room button,.code{min-height:48px;padding:10px 14px;border-radius:11px}
+.readyToggle{width:100%;min-height:51px;margin:15px 0 0;justify-content:center;font-weight:800;letter-spacing:.01em}
+.readyToggle.isReady{background:#233d27;color:var(--accent);border:1px solid #91c46b}
+.lobbySeat.seatReady{border-color:#79b65c;background:#243a29}
+.seatReady .seatInfo span{color:var(--accent)}
+.seatReady .seatInfo i{background:var(--accent);box-shadow:0 0 8px #c7f36c88}
+.chatPanel{min-width:0;display:flex;flex-direction:column;gap:12px}
+.chatPanel .panelTitle{margin-bottom:0}
+.chatLog{height:245px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #344a3c;background:#0e1d15;border-radius:12px;scrollbar-color:#4a644b transparent}
+.chatEmpty{margin:auto;text-align:center;color:var(--muted);font-size:.92rem}
+.chatMessage{align-self:flex-start;max-width:92%;display:flex;flex-direction:column;gap:5px}
+.chatMessage.mine{align-self:flex-end}
+.chatSender{display:flex;align-items:center;gap:6px;font-size:.78rem;min-width:0;color:var(--team)}
+.chatSender .crest{width:18px;height:19px;flex-shrink:0}
+.chatSender small{color:var(--muted)}
+.chatMessage p{margin:0;padding:8px 12px;background:#24372a;border:1px solid #395241;border-radius:3px 12px 12px 12px;overflow-wrap:anywhere;font-size:.94rem;color:#eff7ec;line-height:1.4}
+.chatMessage.mine p{background:#31452a;border-radius:12px 3px 12px 12px}
+.chatMessage .chatEmoji{font-size:1.5rem;padding:4px 10px}
+.chatReactions{display:flex;gap:7px;flex-wrap:wrap}
+.chatReactions button{flex:1;min-width:39px;min-height:42px;background:#213326;border:1px solid #3a5341;border-radius:9px;font-size:1.22rem;padding:0}
+.chatReactions button:hover:not(:disabled){background:#375033;border-color:#a2c572}
+.chatForm{display:flex;gap:8px;align-items:stretch}
+.chatForm input{flex:1;min-width:0;max-width:none;width:100%;min-height:48px;background:#121f17;border:1px solid #4b654d;border-radius:10px;color:#ecf5e9;padding:10px 12px;font-size:.94rem}
+.chatForm button{min-height:48px;padding:10px 16px;white-space:nowrap}
+.resultsWrap{max-width:1150px;margin:0 auto;padding:30px 0 60px}
+.resultsHero{display:flex;align-items:center;gap:24px;padding:30px;border:1px solid #516b42;border-radius:20px;background:radial-gradient(ellipse at 0% 85%,#39513180,transparent 70%),#15251c;margin-bottom:24px;box-shadow:0 16px 40px #0002}
+.resultsTrophy{width:92px;height:92px;flex:none;border-radius:20px;border:1px solid #a3d75d6b;background:linear-gradient(150deg,#3a562d,#283d27);display:grid;place-items:center;color:var(--accent)}
+.resultsTrophy .ico{width:52px;height:52px}
+.resultsHero h1{font-size:clamp(2rem,5vw,4rem);letter-spacing:-.055em;line-height:1.03;margin:8px 0;color:#f3faee;overflow-wrap:anywhere}
+.resultsHero p{margin:10px 0 0;color:#b6c9b6;font-size:1.02rem}
+.resultsGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.resultsSide{display:grid;gap:20px;min-width:0}
+.resultsStandings,.awardsPanel{min-width:0}
+.standingCard{border:1px solid #3b5140;border-radius:12px;background:#1b2d22;padding:14px;margin-top:12px}
+.standingCard.firstPlace{border-color:#92c55e;background:linear-gradient(120deg,#34492a,#1d3024)}
+.standingTop{display:flex;align-items:center;gap:10px}
+.standingTop .rank{color:#b3c8ab;font-size:.9rem;font-weight:850;min-width:18px}
+.standingTop .crest{width:40px;height:44px;flex:none}
+.standingTop>div:nth-last-child(2){min-width:0;flex:1}
+.standingTop h3{margin:0 0 4px;font-size:1rem;overflow-wrap:anywhere}
+.standingTop small{font-size:.78rem;color:#abbeab}
+.standingPoints{text-align:right;display:flex;flex-direction:column;flex:none}
+.standingPoints b{font-size:1.75rem;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.standingCard details{margin-top:12px;border-top:1px solid #405543;padding-top:10px}
+.standingCard summary{cursor:pointer;color:#b9d4aa;font-size:.85rem;font-weight:700;padding:4px 0}
+.awardsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}
+.awardCard{background:linear-gradient(150deg,#263b2b,#1b2d22);border:1px solid #3c5740;border-radius:13px;padding:16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.awardIcon{display:grid;place-items:center;width:37px;height:37px;border-radius:9px;background:#c7f36c13;color:var(--accent)}
+.awardIcon .ico{width:23px;height:23px}
+.awardCard h3{font-size:.98rem;margin:0;color:#f5faf1}
+.awardCard>strong{color:var(--accent);font-size:1.12rem;line-height:1.2;overflow-wrap:anywhere}
+.awardNames{max-height:126px;overflow:auto;overflow-wrap:anywhere}
+.awardNames p{margin:0 0 4px;color:#dce8d7;line-height:1.3;font-size:.88rem;font-weight:600}
+.awardCard>small{color:#aebfad;font-size:.77rem;line-height:1.35;margin-top:auto}
+.resultsActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid #425843;border-radius:16px;background:#17281e;margin-top:20px;padding:22px}
+.resultsActions>div{flex:1 1 260px}
+.resultsActions h2{margin:0 0 7px;font-size:1.22rem}
+.resultsActions p{margin:0;color:var(--muted)}
+.resultsActions .flowSubmit{margin:0;width:auto;min-width:180px;justify-content:center}
+.resultsActions .backAction{white-space:nowrap}
+.lastAnswer p{font-weight:700;color:var(--accent);font-size:1.1rem}
+@media(max-width:800px){.resultsGrid{grid-template-columns:1fr}.resultsWrap{padding:16px 0 35px}.resultsHero{padding:20px;gap:16px}.resultsTrophy{width:64px;height:64px}.resultsTrophy .ico{width:37px;height:37px}.top>.auctionHeading{align-items:flex-start;justify-content:flex-start}.top .room{justify-content:flex-start}.resultsActions button{flex:1}}
+@media(max-width:420px){.awardCard{padding:12px}.awardsGrid{gap:8px}.standingCard{padding:10px}.standingTop{gap:7px}.standingTop .crest{width:30px;height:34px}.resultsHero{flex-direction:column;align-items:flex-start}.auctionMeta>span{padding:7px 9px;font-size:.77rem}.chatPanel{padding:14px}.chatForm button{padding:8px 10px}}
+.finalSalePanel h2{margin:0 0 14px}
+.finalSalePanel .saleCard{max-width:320px;margin:0 auto}
+.finalSalePanel .saleFlip .saleCardInner{animation-delay:.8s}

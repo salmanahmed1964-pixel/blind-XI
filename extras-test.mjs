@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {action,view,createLobby,formationLayout,eligibleFormations,poolFor,advanceClock,reversePrice,pool,stealFee} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const call=(g,type,props={},now=Date.now())=>action(g,props.role??-1,{...props,type,rev:g.revision},now)
-const start=(n,options)=>{const g=createLobby(n,100,options);assert.ok(g,JSON.stringify(options));g.linked=true;assert.equal(call(g,'start',{ready:true}),undefined);return g}
+const start=(n,options)=>{const g=createLobby(n,100,options);assert.ok(g,JSON.stringify(options));g.linked=true;readyAll(g);assert.equal(call(g,'start',{ready:true}),undefined);return g}
 let sales=0,games=0,wilds=0
 for(const n of [2,3,4])for(const options of [{},{era:'classic'},{era:'modern'},{legends:true},...['premier','laliga','seriea','bundesliga','ligue1'].map(league=>({league}))])for(const mode of ['classic','reverse']){
  const g=start(n,{...options,mode,mystery:true,wildcard:true,market:true,randomFormation:true,timer:15})

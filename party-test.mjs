@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import {action,view,createLobby,advanceClock,cancelShootout} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const go=(g,role,type,params={},now=1000)=>action(g,role,{type,rev:g.revision,present:g.teams.map(()=>true),ready:true,...params},now)
 const seen=new Set()
 for(let i=0;i<150;i++){
  const g=createLobby(2,100,{gameMode:'higher-lower'})
- assert.equal(go(g,-1,'start'),undefined)
+ readyAll(g);assert.equal(go(g,-1,'start'),undefined)
  const qs=g.quiz.questions
  assert.equal(qs.length,10)
  assert.equal(new Set(qs.map(q=>q.label)).size,10)
@@ -22,7 +23,7 @@ for(let count of [2,3,4]){
  assert.equal(view(g).gameMode,'higher-lower')
  assert.ok(go(g,1,'start'))
  assert.ok(go(g,-1,'start',{ready:false}))
- assert.equal(go(g,-1,'start'),undefined)
+ readyAll(g);assert.equal(go(g,-1,'start'),undefined)
  assert.equal(view(g).phase,'quiz')
  for(let round=0;round<10;round++){
   let q=g.quiz;let v=view(g).quiz
@@ -68,6 +69,6 @@ for(const options of [{},{gameMode:'higher-lower'}]){
  assert.equal(go(g,-1,'shootCancel'),undefined);assert.equal(view(g).shootout,null)
  assert.equal(go(g,-1,'shootInvite',{seat:2}),undefined);cancelShootout(g,2);assert.equal(view(g).shootout,null)
  assert.equal(go(g,-1,'shootInvite',{seat:1}),undefined)
- assert.equal(go(g,-1,'start'),undefined);assert.equal(view(g).shootout,null);assert.ok(go(g,-1,'shootInvite',{seat:2}))
+ readyAll(g);assert.equal(go(g,-1,'start'),undefined);assert.equal(view(g).shootout,null);assert.ok(go(g,-1,'shootInvite',{seat:2}))
 }
 console.log('PASS: 2–4 player ten-round quizzes, shared reveals, timeout, scores, hidden choices, concurrent moves, shootout invitations, spectators, ten kicks, cancel/start, both modes')

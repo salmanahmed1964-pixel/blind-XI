@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs'
-import {action,view,fresh,createLobby,advanceClock,cancelShootout} from './dist/engine.mjs'
+import {action,view,fresh,createLobby,advanceClock,cancelShootout,clearLobbyReady} from './dist/engine.mjs'
 import assert from 'node:assert/strict'
 const code=readFileSync('host.mjs','utf8')
-const run=new Function('action','view','fresh','createLobby','advanceClock','cancelShootout',code.slice(code.indexOf('const rooms='),code.indexOf('createServer(async'))+';return run')(action,view,fresh,createLobby,advanceClock,cancelShootout)
+const run=new Function('action','view','fresh','createLobby','advanceClock','cancelShootout','clearLobbyReady',code.slice(code.indexOf('const rooms='),code.indexOf('createServer(async'))+';return run')(action,view,fresh,createLobby,advanceClock,cancelShootout,clearLobbyReady)
 const call=(i,type,props={})=>run({type,key:'ABCD'[i].repeat(26),code:'ABCDEF2',...props,rev:props.rev===undefined?undefined:props.rev+1},i===0)
 assert.ok(call(1,'host').error)
 assert.equal(call(0,'host').role,-1)
@@ -86,6 +86,7 @@ lobby=reqLobby(0,'sync').state
 assert.ok(reqLobby(0,'start',{rev:lobby.rev,ready:true}).error)
 assert.equal(reqLobby(4,'join').role,2)
 lobby=reqLobby(0,'sync').state
+for(const i of [0,1,3,4]){const d=reqLobby(i,'lobbyReady',{name:String(lobby.lobby.epoch),amount:1});assert.ok(!d.error,d.error);lobby=d.state}
 lobby=reqLobby(0,'start',{rev:lobby.rev}).state
 assert.equal(lobby.phase,'auction')
 assert.equal(reqLobby(1,'sync').state.formation,'4-2-4')

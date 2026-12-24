@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import {createLobby,view,action} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 for(const count of [2,3,4]){
  for(const mode of ['classic','reverse']){
   const g=createLobby(count,100,{mode})
   const send=(role,type,data={},time=Date.now())=>action(g,role,{type,rev:g.revision,ready:true,...data},time)
   const t=Date.now()
   assert.ok(send(-1,'react',{seat:0,name:'fire',amount:1},t))
-  g.linked=true;assert.equal(send(-1,'start',{},t),undefined)
+  g.linked=true;readyAll(g);assert.equal(send(-1,'start',{},t),undefined)
   const rev=g.revision,turn=view(g,-1).turn
   assert.equal(send(-1,'react',{seat:0,name:'fire',amount:1},t),undefined)
   for(let i=1;i<count;i++)assert.equal(send(i,'react',{seat:i,name:'clap',amount:1,rev:rev-1},t),undefined)

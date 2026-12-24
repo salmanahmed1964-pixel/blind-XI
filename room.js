@@ -19,6 +19,7 @@ function resumeGame(){
 let game=resumeGame(),home=load('home')||random(),peer,wire,seatKeys=game.teams.map((_,i)=>load('keys')?.[i]||null),links=game.teams.map(()=>null),taken=seatKeys.map(Boolean),connectedCode='',peerReady,serverKey=load('serverKey')||random(26)
 connected=game.teams.map(()=>false)
 if(game.duel)game.linked=seatKeys.some(Boolean)
+if(game.phase==='lobby')game.teams.forEach((_,i)=>clearLobbyReady(game,i))
 save('serverKey',serverKey);save('home',home)
 const urlCode=new URLSearchParams(location.search).get('room')?.toUpperCase()
 let roomMessage=''
@@ -43,7 +44,7 @@ function updateSeats(){
  let i=+b.dataset.drop
  if(lan){api({type:'drop',seat:i}).then(accept).catch(err=>setRoomStatus(err.message));return}
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);clearLobbyReady(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  if(game.duel){game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()}
  updateSeats()
  })
@@ -69,7 +70,7 @@ function bindGuest(c){
   if(advanceClock(game))notifyGuests()
   const err=action(game,seat,{...m,ready:false,present:connected.map((v,i)=>i===0?online:v)});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
- const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
+ const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;if(clearLobbyReady(game,seat))notifyGuests();syncPresence()}}
  c.on('close',closed);c.on('error',closed)
 }
 function loadPeer(){
@@ -87,7 +88,7 @@ function stopPeer(){
 }
 async function startPeer(target){
  if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return true}
- stopPeer();const epoch=peerEpoch
+ stopPeer();if(!target&&game.phase==='lobby'){game.teams.forEach((_,i)=>clearLobbyReady(game,i));save('threeHints',game);render(view(game,-1))}const epoch=peerEpoch
  try{
   await loadPeer();if(epoch!==peerEpoch)return false
   const host=!target
@@ -103,7 +104,7 @@ async function startPeer(target){
     if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
     setRoomStatus(msg);if(!modal.open)notice(msg);finish(false)
    })
-   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;syncPresence();setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
+   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;if(host){clearLobbyReady(game,0);notifyGuests();syncPresence()}else renderLobby(true);setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
    if(host)p.on('connection',bindGuest)
    p.on('open',()=>{
     if(p!==peer)return
@@ -135,7 +136,7 @@ async function api(m){
 function accept(d){
  if(d.code!==code)return
  connected=d.connected;taken=d.taken||d.connected
- if(!online||d.role!==role||!state||d.state.rev>state.rev||d.state.rev===state.rev&&(d.state.reactionSeq||0)>(state.reactionSeq||0)){role=d.role;online=true;render(d.state)}
+ if(!online||d.role!==role||!state||d.state.rev>state.rev||d.state.rev===state.rev&&((d.state.reactionSeq||0)>(state.reactionSeq||0)||(d.state.lobby?.seq||0)>(state.lobby?.seq||0))){role=d.role;online=true;render(d.state)}
  updateSeats()
 }
 async function connectLan(target,settings){
@@ -193,7 +194,7 @@ async function transportDrop(i){
  if(lan){try{accept(await api({type:'drop',seat:i}))}catch(e){notice(e.message)}return}
  if(role!==-1||!seatKeys[i])return
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);clearLobbyReady(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()
 }
 async function send(type,seat,name,amount){
@@ -203,7 +204,7 @@ async function send(type,seat,name,amount){
  if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
   if(advanceClock(game))notifyGuests()
-  const err=action(game,-1,{...m,ready:lobbyReady(),present:connected.map((v,i)=>i===0?online:v)});if(err){notice(err);return false}
+  const err=action(game,-1,{...m,ready:lobbyConnected(),present:connected.map((v,i)=>i===0?online:v)});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }

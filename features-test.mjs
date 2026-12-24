@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import {createLobby,view,action,advanceClock,pool,eligibleFormations} from './dist/engine.mjs'
+const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const go=(g,role,type,params={},now=100000)=>action(g,role,{type,rev:g.revision,ready:true,present:g.teams.map(()=>true),...params},now)
 assert.equal(pool.length,248)
 assert.equal(new Set(pool.map(p=>p[1])).size,pool.length)
 for(const count of [2,3,4]){
  const g=createLobby(count,100,{gameMode:'career-journey'})
- assert.ok(go(g,1,'start'));assert.equal(go(g,-1,'start'),undefined)
+ assert.ok(go(g,1,'start'));readyAll(g);assert.equal(go(g,-1,'start'),undefined)
  assert.equal(g.journey.questions.length,10)
  assert.ok(g.journey.questions.slice(0,7).every(q=>q.clubs.length>=4))
  assert.ok(g.journey.questions.slice(7).every(q=>q.clubs.length<=3))
@@ -44,7 +45,7 @@ function sale(g){
 for(const count of [2,3,4]){
  const g=createLobby(count,100,{power:true,market:true});g.linked=true
  assert.equal(view(g,-1).power,undefined)
- assert.equal(go(g,-1,'start'),undefined)
+ readyAll(g);assert.equal(go(g,-1,'start'),undefined)
  assert.equal(new Set(g.powerCards.map(x=>x.kind)).size,count)
  assert.ok(!('power' in view(g)))
  for(let i=0;i<count;i++)assert.equal(view(g,i||-1).power.kind,g.powerCards[i].kind)

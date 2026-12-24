@@ -37,11 +37,12 @@ async function transact(db,m){
    if(!['host','sync','join'].includes(type))return {error:'The timer expired. Check the latest state.'}
    return {code,role,state:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
   }
+  r.seen.forEach((t,i)=>{if(i>0&&(!r.keys[i]||now-t>=32000)&&clearLobbyReady(g,i))dirty=true})
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
-  if(type==='leave'&&role>=0){cancelShootout(g,role);r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
+  if(type==='leave'&&role>=0){cancelShootout(g,role);clearLobbyReady(g,role);r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
   else if(type==='drop'){
    if(role!==-1||!Number.isInteger(m.seat)||m.seat<0||m.seat>=r.keys.length||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
-   cancelShootout(g,m.seat);r.keys[m.seat]=null;r.seen[m.seat]=0
+   cancelShootout(g,m.seat);clearLobbyReady(g,m.seat);r.keys[m.seat]=null;r.seen[m.seat]=0
    if(g.duel)g.linked=r.keys.some(Boolean)
    g.revision++;dirty=true
   }else if(!['host','sync','join'].includes(type)){
@@ -55,7 +56,7 @@ async function transact(db,m){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
   }
-  const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)
+  const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)&&(m.lobbySeq||0)===(g.phase==='lobby'?g.lobbyState?.seq||0:0)
   return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
  }
  return {error:'Another bid arrived. Try again.'}

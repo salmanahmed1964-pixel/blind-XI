@@ -175,10 +175,10 @@ function sendReaction(kind){
  sentReactionAt=Date.now();refreshReactionButtons()
  send('react',reactionSeat(),kind,state.lot)
 }
-function showKickoff(){
+function showKickoff(label='Kick-off'){
  const el=$('#kickoffTransition')
  if(!el||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
- clearTimeout(kickoffTimer);el.hidden=false
+ clearTimeout(kickoffTimer);const title=el.querySelector?.('strong');if(title)title.textContent=label;el.hidden=false
  kickoffTimer=setTimeout(()=>{el.hidden=true},850)
 }
 function center(){
@@ -200,22 +200,24 @@ function center(){
  ${reactionsDock()}</div></section>`
 }
 function render(s){
- const fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
+ const priorScreen=screen,fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
  const reactionOnly=screen==='auction'&&auctionVisual?.code===code&&state&&state.rev===s.rev&&(state.reactionSeq||0)!==(s.reactionSeq||0)
- state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
+ const previousSimulation=state?.simulation;state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
  if(reactionOnly){refreshReactions();return}
  recentSale=screen==='auction'&&auctionVisual?.code===code&&s.log?.length>auctionVisual.count?s.log.at(-1):null
  auctionVisual={code,count:s.log?.length||0}
  if(fromLobby)showKickoff()
  if(s.phase==='lobby'){renderLobby();return}
- if(s.phase==='quiz'){renderQuiz();return}
- if(s.phase==='journey'){renderJourney();return}
- if(s.phase==='simulation'){renderSimulation();return}
+ if(s.phase==='quiz'){if(s.quiz.phase==='finished'){if(priorScreen==='quiz')showKickoff('Full-time');renderGameResults();return}renderQuiz();return}
+ if(s.phase==='journey'){if(s.journey.phase==='finished'){if(priorScreen==='journey')showKickoff('Full-time');renderGameResults();return}renderJourney();return}
+ if(s.phase==='simulation'){if(priorScreen==='results'){if(!previousSimulation)showKickoff('Match simulation');else{renderGameResults();return}}renderSimulation();return}
+ if(s.done&&s.phase!=='market'){if(priorScreen==='auction')showKickoff('Full-time');renderGameResults();return}
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
  $('#invite').hidden=role>=0;syncHeader()
- $('#role').innerHTML=s.lobbyEnabled?(role<0?'Host':esc(s.teams[role].name))+' · '+s.formation+' · '+s.teams.length+' managers · '+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction'):role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
+ $('#role').className=s.lobbyEnabled?'auctionMeta':''
+ $('#role').innerHTML=s.lobbyEnabled?'<span class="metaHost">'+(role<0?'Host':esc(s.teams[role].name))+'</span><span class="metaFormation">'+s.formation+'</span><span>'+icon('users')+s.teams.length+' managers</span><span>'+icon('gavel')+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction')+'</span>':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon('invite')+(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends')
  $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
@@ -272,7 +274,7 @@ function closeRoomMenu(){
 }
 function syncHeader(){
  const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
- const home=screen==='home',inRoom=['lobby','auction','quiz','journey','simulation'].includes(screen)
+ const home=screen==='home',inRoom=['lobby','auction','quiz','journey','results','simulation'].includes(screen)
  if(headerScreen!==screen){closeRoomMenu();headerScreen=screen}
  if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
  if(!menu||!restart||!leaveItem)return
@@ -319,11 +321,14 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
  case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
- case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','simulation'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','results','simulation'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
 
  case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
- case 'simulate':confirmAction('Simulate the final XIs?','The squads are locked. This generates one shared match or mini-league using rating, formation and chemistry.','Simulate',()=>send('simulate'));break
+ case 'simulate':send('simulate');break
+ case 'viewResults':renderGameResults();break
+ case 'viewSimulation':renderSimulation();break
+ case 'rematch':send('reset');break
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
