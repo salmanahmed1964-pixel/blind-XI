@@ -601,6 +601,20 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 @media(max-width:550px){nav{height:70px;gap:7px}.brand{font-size:1.85rem}.brand svg{width:36px;height:32px;margin-right:5px}.brandWord b{margin-left:3px}.tools{gap:5px}.tools .yellow span{display:none}.menuToggle{width:42px;height:42px}.roomMenu{width:218px}.warmTabs{width:min(100%,350px)}.warmTabs button{min-height:46px;font-size:.93rem}.quizHeading{gap:9px}.quizHeading h1{font-size:1.95rem}.roundCount strong{font-size:1.45rem}.quizTimer{padding:11px 13px}.quizCard{min-height:153px;padding:11px 6px}.quizCompare{gap:6px}.quizQuestion{font-size:1.4rem}.quizChoices .quizChoice{min-height:55px;font-size:1rem}}
 @media(max-width:360px){.brand{font-size:1.55rem}.brand svg{width:30px}.tools .plain{padding:5px}.menuToggle{width:38px}.quizHeading h1{font-size:1.65rem}.quizCard h3{font-size:.93rem}}
 @media(prefers-reduced-motion:reduce){.quizTrack i{transition:none}}
+
+/* Private power cards and Career Journey */
+.privatePower{margin:15px 0 0;padding:13px 14px;background:linear-gradient(120deg,#252a22,#16251c);border:1px solid #6b8252;border-radius:13px;text-align:left}
+.powerTitle{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.69rem;color:#d4ef9c;font-weight:800;letter-spacing:.08em;margin-bottom:6px}.powerTitle small{letter-spacing:0;color:#b8c9b7}
+.privatePower>strong{font-size:1.05rem;letter-spacing:-.025em}.privatePower p{margin:5px 0;color:#b6c7b8;font-size:.78rem;line-height:1.4}
+.privatePower .powerUse{margin-top:8px;border:1px solid #698557;min-height:38px;width:100%;color:#d2ef9b}.privateClue{background:#0f2119;border-radius:9px;padding:10px;margin-top:9px}.privateClue small{display:block;font-size:.7rem;color:var(--accent)}.privateClue strong{font-size:.88rem;color:var(--text)}
+.journeyTimeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 18px}.journeyClub{display:flex;align-items:center;gap:11px;border:1px solid #3b5845;border-radius:12px;padding:11px;min-height:66px;background:#1c2f22;min-width:0}.journeyClub>b{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:10px;background:#304a31;color:var(--accent);font-variant-numeric:tabular-nums}.journeyClub>div{min-width:0;flex:1}.journeyClub strong{display:block;font-size:.98rem;line-height:1.2;overflow-wrap:anywhere}.journeyClub small{display:block;color:#a7b9ac;font-size:.7rem;margin-top:4px}.journeyClub>span{color:var(--accent);font-weight:700}.journeyClub.unknown{background:#131f19;border-style:dashed;color:#91a294}.journeyClub.unknown b{background:#26382c;color:#9aad9d}.journeyClub.unknown>span{color:#91a294}
+.journeyHint{margin:0 0 17px;padding:12px 15px;background:#223626;border-left:3px solid var(--accent);border-radius:8px}.journeyHint strong{font-size:.74rem;color:var(--accent)}.journeyHint p{margin:5px 0 0;text-align:left;color:#e6eee8;font-size:.94rem}
+.journeyForm{margin-top:14px}.journeyForm label{font-size:.88rem;font-weight:750;display:block;margin-bottom:7px}.journeyForm>div{display:flex;gap:9px}.journeyForm input{min-width:0;flex:1;font-size:1rem;background:#101b15;border:1px solid #5b7363;border-radius:11px;padding:12px 13px;height:52px}.journeyForm button{height:52px;font-size:1rem;flex:none}.journeyForm p{margin:9px 0 0;font-size:.86rem}.journeyFoot{font-size:.76rem;color:#a3b5a6;text-align:center}
+.simLaunch{margin:12px 0 5px;padding:12px;border:1px solid #a7cb65;border-radius:11px;background:#243925;color:var(--accent);font-weight:800;min-height:47px}.simLaunch:hover:not(:disabled){background:var(--accent);color:#12200c}
+.simWrap{max-width:1150px;margin:auto}.simHero{margin-bottom:22px}.simHero h1{font-size:clamp(2rem,4.5vw,3.8rem);line-height:1.05;margin:9px 0 7px;overflow-wrap:anywhere}.simHero p,.simDisclaimer{color:#b3c6b8}.simHero p{margin:0;font-size:1rem}.simTable{margin-bottom:18px;overflow:auto}.simTable table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.simTable th,.simTable td{padding:12px 8px;text-align:right;border-bottom:1px solid #3c5144}.simTable th:first-child{text-align:left}.simTable td:last-child{color:var(--accent);font-size:1.12rem}.simTable tr:last-child>*{border-bottom:0}
+.simFixtures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}.simFixture{background:linear-gradient(145deg,#1a2b22,#121d17);border:1px solid #46624d;border-radius:17px;padding:18px;min-width:0}.simScore{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:9px;align-items:center;text-align:center}.simScore>div{display:grid;justify-items:center;gap:6px;min-width:0}.simScore svg{width:39px;height:42px}.simScore strong{font-size:.91rem;line-height:1.2;overflow-wrap:anywhere}.simScore>b{font-size:clamp(2rem,5vw,3rem);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}.simScore>b span{color:#8ca38d;margin:0 6px;font-weight:400}.simXg{display:flex;justify-content:space-between;border-top:1px solid #3b5242;margin-top:16px;padding:10px 0;color:#afc5b4;font-size:.85rem}.simReasons h3{font-size:.93rem;margin:6px 0}.simReasons ul{margin:4px 0 0;padding-left:18px;color:#d1dfd3;font-size:.84rem;line-height:1.45}.simReasons li+li{margin-top:5px}
+.simSectionTitle{margin:25px 0 12px;font-size:1.45rem}.simProfiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:13px}.simProfile{min-width:0;border:1px solid #405b49;border-radius:14px;background:#142219;padding:15px}.simTeam{display:flex;align-items:center;gap:10px;margin-bottom:15px}.simTeam svg{width:33px;height:37px;flex:none}.simTeam h3{margin:0;line-height:1.2;font-size:1.02rem;overflow-wrap:anywhere}.simTeam small{color:#a5bca9;font-size:.75rem}.simMetric{display:grid;grid-template-columns:67px 1fr 36px;align-items:center;gap:7px;margin:7px 0;color:#c2d2c5;font-size:.77rem}.simMetric>div{height:6px;background:#344b39;border-radius:6px;overflow:hidden}.simMetric i{display:block;height:100%;background:#bfe66a;border-radius:6px}.simMetric b{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent)}.simProfile details{margin-top:13px;border-top:1px solid #405b49;padding-top:11px;font-size:.82rem;color:#c2d2c5}.simProfile summary{cursor:pointer}.simRoster>div{display:grid;grid-template-columns:26px 1fr 25px;gap:7px;padding:5px 0;border-bottom:1px solid #34483a}.simRoster small{color:#b0c2ae}.simRoster b{text-align:right}.simDisclaimer{font-size:.79rem;line-height:1.6;margin:17px 0}
+@media(max-width:550px){.journeyTimeline{grid-template-columns:1fr}.journeyClub{min-height:56px;padding:9px}.journeyClub small{margin-top:2px}.journeyForm button{font-size:.86rem;padding-inline:11px}.simFixture{padding:14px}.simTable th,.simTable td{padding:9px 4px;font-size:.73rem}.simTable td:last-child{font-size:.88rem}}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
@@ -810,7 +824,204 @@ const leaguePlayers = {
  ligue1:"Petr Čech|Fabien Barthez|Achraf Hakimi|Patrice Evra|William Saliba|Thiago Silva|Maicon|Neymar|Ronaldinho|Eden Hazard|Lionel Messi|Ángel Di María|Thierry Henry|Didier Drogba|Kylian Mbappé|Franck Ribéry|Zinedine Zidane|Jay-Jay Okocha|Gianluigi Donnarumma|Hugo Lloris|Nuno Mendes|Ferland Mendy|Bixente Lizarazu|Marquinhos|Gabriel Magalhães|Raphaël Varane|Bernardo Silva|Marco Verratti|Vitinha|Claude Makélélé|Victor Osimhen|Marcus Thuram|Zlatan Ibrahimović|Edinson Cavani|Ousmane Dembélé|David Beckham|Robert Pirès|Willy Sagnol|Jonathan Clauss|Laurent Koscielny|Presnel Kimpembe|Samuel Umtiti|Jérôme Boateng|Paul Pogba|Wesley Sneijder|Houssem Aouar|Yohan Cabaye|Dimitri Payet|Juninho Pernambucano|Rafael Leão|Khvicha Kvaratskhelia|Kingsley Coman|Mauro Icardi|Alexandre Lacazette|Pierre-Emerick Aubameyang|Karim Benzema|N’Golo Kanté|Patrice Evra|Sergio Ramos|Achraf Hakimi"
 }
 
-const pool=[...defenders,...midfield,...forwards,...extra];
+// Additional recognizable footballers. Ratings reflect estimated peak ability,
+// not a proprietary game rating. Last field is senior international team.
+const recruits=[
+["GK","David de Gea",90,"Spain","Started at Atlético Madrid before his long Manchester United spell.","Won the 2018 Premier League Golden Glove.","modern","great","premier|laliga|seriea"],
+["GK","Keylor Navas",89,"Costa Rica","Kept goal for Levante before Real Madrid and Paris Saint-Germain.","Won three consecutive Champions League titles with Madrid.","classic","great","laliga|ligue1|premier"],
+["GK","Emiliano Martínez",90,"Argentina","Left Arsenal for Aston Villa.","Won the Golden Glove at the 2022 World Cup.","modern","great","premier"],
+["GK","Dida",92,"Brazil","Kept goal for AC Milan for much of the 2000s.","Won two Champions League titles with Milan.","classic","legend","seriea"],
+["GK","Júlio César",90,"Brazil","Played for Inter Milan and Queens Park Rangers.","Was Inter’s goalkeeper in the 2010 treble.","classic","great","seriea|premier"],
+["GK","Edwin van der Sar",94,"Netherlands","Kept goal for Ajax, Juventus, Fulham and Manchester United.","Saved the decisive penalty in the 2008 Champions League final.","classic","legend","premier|seriea"],
+["GK","Hugo Gatti",85,"Argentina","Played for River Plate and Boca Juniors.","Won consecutive Copa Libertadores titles with Boca in the 1970s.","classic","solid",""],
+["GK","André Onana",85,"Cameroon","Played for Ajax and Inter Milan.","Reached the 2023 Champions League final with Inter.","modern","solid","premier|seriea"],
+["RB","Gary Neville",89,"England","Spent his senior playing career at Manchester United.","Was part of United’s 1999 treble side.","classic","great","premier"],
+["RB","César Azpilicueta",89,"Spain","Played for Osasuna, Marseille and Chelsea.","Captained Chelsea to the 2021 Champions League title.","classic","great","premier|laliga|ligue1"],
+["RB","Lilian Thuram",94,"France","Played for Monaco, Parma, Juventus and Barcelona.","Scored twice in France’s 1998 World Cup semi-final.","classic","legend","ligue1|seriea|laliga"],
+["RB","Lauren",84,"Cameroon","Moved to Arsenal from Mallorca.","Was part of Arsenal’s unbeaten 2003/04 league team.","classic","solid","premier|laliga"],
+["RB","Danilo",85,"Brazil","Played for Porto, Real Madrid, Manchester City and Juventus.","Won two Champions League titles at Madrid.","modern","solid","premier|laliga|seriea"],
+["RB","Sergi Roberto",83,"Spain","Spent most of his career at Barcelona.","Scored the final goal in Barcelona’s 6–1 comeback against PSG.","modern","solid","laliga|seriea"],
+["RB","Łukasz Piszczek",88,"Poland","Played for Hertha Berlin and Borussia Dortmund.","Won consecutive Bundesliga titles under Jürgen Klopp.","classic","great","bundesliga"],
+["RB","Christian Panucci",88,"Italy","Played for Milan, Real Madrid, Inter and Roma.","Won the European Cup with Milan and Madrid.","classic","great","seriea|laliga|premier|ligue1"],
+["LB","Giovanni van Bronckhorst",89,"Netherlands","Played for Rangers, Arsenal, Barcelona and Feyenoord.","Scored from distance in the 2010 World Cup semi-final.","classic","great","premier|laliga"],
+["LB","Filipe Luís",89,"Brazil","Played for Deportivo, Atlético Madrid and Chelsea.","Won La Liga with Atlético in 2014.","classic","great","premier|laliga"],
+["LB","Leighton Baines",86,"England","Moved from Wigan to Everton.","Was renowned for his left-footed set pieces.","classic","great","premier"],
+["LB","Jérémy Mathieu",84,"France","Played for Valencia and Barcelona.","Won the 2015 Champions League with Barcelona.","classic","solid","laliga|ligue1"],
+["LB","Éric Abidal",89,"France","Played for Lyon and Barcelona.","Lifted the 2011 Champions League trophy at Wembley.","classic","great","ligue1|laliga"],
+["LB","Alex Sandro",86,"Brazil","Played for Porto and Juventus.","Won multiple Serie A titles with Juventus.","modern","great","seriea"],
+["LB","Alejandro Grimaldo",87,"Spain","Played for Benfica and Bayer Leverkusen.","Was part of Leverkusen’s unbeaten 2023/24 Bundesliga side.","modern","great","bundesliga"],
+["LB","Luke Shaw",84,"England","Moved from Southampton to Manchester United.","Scored in the Euro 2020 final.","modern","solid","premier"],
+["CB","Rio Ferdinand",93,"England","Moved from Leeds United to Manchester United.","Won the Champions League in 2008.","classic","legend","premier"],
+["CB","Nemanja Vidić",93,"Serbia","Moved from Spartak Moscow to Manchester United.","Twice won the Premier League Player of the Season award.","classic","legend","premier|seriea"],
+["CB","John Terry",93,"England","Played most of his career at Chelsea.","Captained Chelsea for five Premier League title seasons.","classic","legend","premier"],
+["CB","Jaap Stam",92,"Netherlands","Played for PSV, Manchester United, Lazio and Milan.","Won the treble at Manchester United in 1999.","classic","legend","premier|seriea"],
+["CB","Diego Godín",91,"Uruguay","Played for Villarreal and Atlético Madrid.","Scored the decisive league-clinching goal at Camp Nou in 2014.","classic","legend","laliga|seriea"],
+["CB","Leonardo Bonucci",90,"Italy","Played for Juventus and AC Milan.","Scored Italy’s equalizer in the Euro 2020 final.","classic","great","seriea|bundesliga"],
+["CB","Giorgio Chiellini",93,"Italy","Played for Fiorentina and Juventus.","Captained Italy to Euro 2020 glory.","classic","legend","seriea"],
+["CB","John Stones",87,"England","Moved from Everton to Manchester City.","Was part of City’s 2023 treble-winning squad.","modern","great","premier"],
+["CM","Steven Gerrard",94,"England","Played for Liverpool and LA Galaxy.","Captained Liverpool in the 2005 Champions League comeback.","classic","legend","premier"],
+["CM","Frank Lampard",94,"England","Played for West Ham, Chelsea and Manchester City.","Is Chelsea’s record goalscorer.","classic","legend","premier"],
+["CM","Paul Scholes",93,"England","Spent his entire senior club career at Manchester United.","Won eleven Premier League titles.","classic","legend","premier"],
+["CM","Cesc Fàbregas",90,"Spain","Played for Arsenal, Barcelona and Chelsea.","Assisted the winner in the 2010 World Cup final.","classic","great","premier|laliga|ligue1|seriea"],
+["CM","Clarence Seedorf",94,"Netherlands","Played for Ajax, Real Madrid and both Milan clubs.","Won the Champions League with three different clubs.","classic","legend","laliga|seriea"],
+["CM","Kaká",95,"Brazil","Played for São Paulo, Milan and Real Madrid.","Won the 2007 Ballon d’Or.","classic","legend","laliga|seriea"],
+["CM","Yaya Touré",93,"Ivory Coast","Played for Barcelona and Manchester City.","Scored 20 Premier League goals in 2013/14.","classic","legend","laliga|premier|ligue1"],
+["CM","Casemiro",90,"Brazil","Played for Porto, Real Madrid and Manchester United.","Won five Champions League titles at Madrid.","modern","great","laliga|premier"],
+["CM","Frenkie de Jong",88,"Netherlands","Moved from Ajax to Barcelona in 2019.","Reached the 2019 Champions League semi-final with Ajax.","modern","great","laliga"],
+["CM","Sami Khedira",87,"Germany","Played for Stuttgart, Real Madrid and Juventus.","Was a member of Germany’s 2014 World Cup-winning squad.","classic","great","bundesliga|laliga|seriea"],
+["LW","Ryan Giggs",93,"Wales","Spent his senior club career at Manchester United.","Won thirteen Premier League titles.","classic","legend","premier"],
+["LW","Rivaldo",95,"Brazil","Played for Deportivo, Barcelona and AC Milan.","Won the 1999 Ballon d’Or.","classic","legend","laliga|seriea"],
+["LW","David Ginola",90,"France","Played for PSG, Newcastle and Tottenham.","Won the PFA Player of the Year award in 1999.","classic","great","premier|ligue1"],
+["LW","Marc Overmars",90,"Netherlands","Played for Ajax, Arsenal and Barcelona.","Won the 1995 Champions League with Ajax.","classic","great","premier|laliga"],
+["LW","Park Ji-sung",85,"South Korea","Played for PSV and Manchester United.","Was part of United’s 2008 Champions League-winning squad.","classic","solid","premier"],
+["LW","Jack Grealish",85,"England","Moved from Aston Villa to Manchester City.","Won the treble with City in 2023.","modern","solid","premier"],
+["LW","Luis Díaz",88,"Colombia","Played for Porto and Liverpool.","Shared the 2021 Copa América Golden Boot.","modern","great","premier|bundesliga"],
+["LW","Marcus Rashford",87,"England","Made his senior breakthrough at Manchester United.","Scored twice on his Premier League debut against Arsenal.","modern","great","premier|laliga"],
+["RW","Luís Figo",95,"Portugal","Played for Sporting, Barcelona, Real Madrid and Inter.","Won the 2000 Ballon d’Or.","classic","legend","laliga|seriea"],
+["RW","Jairzinho",94,"Brazil","Played for Botafogo and Marseille.","Scored in every Brazil match at the 1970 World Cup.","classic","legend","ligue1"],
+["RW","Nani",88,"Portugal","Played for Sporting and Manchester United.","Won Euro 2016 with Portugal.","classic","great","premier|laliga|seriea"],
+["RW","Pedro Rodríguez",89,"Spain","Played for Barcelona, Chelsea, Roma and Lazio.","Scored in the 2011 Champions League final.","classic","great","laliga|premier|seriea"],
+["RW","Jesús Navas",88,"Spain","Played for Sevilla and Manchester City.","Won the 2010 World Cup and Euro 2024.","classic","great","laliga|premier"],
+["RW","Clint Dempsey",85,"United States","Played for Fulham and Tottenham.","Scored against England at the 2010 World Cup.","classic","solid","premier"],
+["RW","Raphinha",89,"Brazil","Moved from Leeds United to Barcelona.","Played for Sporting CP before moving to France.","modern","great","premier|laliga|ligue1"],
+["RW","Michael Olise",87,"France","Moved from Crystal Palace to Bayern Munich.","Represented France at the 2024 Olympics.","modern","great","premier|bundesliga"],
+["ST","Sergio Agüero",94,"Argentina","Played for Atlético Madrid and Manchester City.","Scored City's title-winning goal in stoppage time in 2012.","classic","legend","laliga|premier"],
+["ST","Samuel Eto'o",94,"Cameroon","Played for Mallorca, Barcelona and Inter.","Won back-to-back trebles with different clubs.","classic","legend","laliga|seriea|premier"],
+["ST","Alan Shearer",94,"England","Played for Southampton, Blackburn and Newcastle.","Holds the Premier League career goals record.","classic","legend","premier"],
+["ST","Wayne Rooney",93,"England","Played for Everton and Manchester United.","Is Manchester United’s record scorer.","classic","legend","premier"],
+["ST","David Villa",92,"Spain","Played for Valencia, Barcelona and Atlético Madrid.","Won the 2010 World Cup with Spain.","classic","legend","laliga"],
+["ST","Fernando Torres",91,"Spain","Played for Atlético Madrid, Liverpool and Chelsea.","Scored the winner in the Euro 2008 final.","classic","great","laliga|premier|seriea"],
+["ST","Diego Forlán",91,"Uruguay","Played for Manchester United, Villarreal and Atlético Madrid.","Won the Golden Ball at the 2010 World Cup.","classic","great","premier|laliga|seriea"],
+["ST","Robin van Persie",92,"Netherlands","Played for Feyenoord, Arsenal and Manchester United.","Scored a diving header against Spain in the 2014 World Cup.","classic","great","premier"],
+["ST","Romelu Lukaku",89,"Belgium","Played for Anderlecht, Everton and Inter Milan.","Won Serie A with Inter in 2021.","modern","great","premier|seriea"],
+["ST","Olivier Giroud",88,"France","Played for Montpellier, Arsenal, Chelsea and Milan.","Won the 2018 World Cup with France.","classic","great","ligue1|premier|seriea"],
+["ST","Antoine Griezmann",93,"France","Played for Real Sociedad, Atlético Madrid and Barcelona.","Won the Golden Boot at Euro 2016.","modern","legend","laliga"]
+]
+const expansion=recruits.map(([pos,name,rating,nation,club,achievement,era,tier,leagues])=>[pos,name,rating,"Represented "+nation+".",club,achievement,era,tier])
+const expansionLeagues=Object.fromEntries(['premier','laliga','seriea','bundesliga','ligue1'].map(l=>[l,recruits.filter(r=>r[8].split('|').includes(l)).map(r=>r[1])]))
+
+// Curated senior careers through December 2024: distinct permanent first-team clubs, ordered
+// by first spell. Loan-only clubs, academies and reserve sides are excluded.
+// For active footballers, paths are intentionally frozen at December 2024.
+// Names, countries, positions and club history are factual; clues are our own.
+// See README for reference sources and dataset policy.
+const journeys=[
+ ["Zlatan Ibrahimović","Sweden","Forward","Malmö|Ajax|Juventus|Inter Milan|Barcelona|AC Milan|Paris Saint-Germain|Manchester United|LA Galaxy","zlatan|ibrahimovic"],
+ ["Ronaldo Nazário","Brazil","Forward","Cruzeiro|PSV|Barcelona|Inter Milan|Real Madrid|AC Milan|Corinthians","ronaldo|r9|ronaldo nazario|ronaldo fenomeno"],
+ ["Ronaldinho","Brazil","Midfielder / forward","Grêmio|Paris Saint-Germain|Barcelona|AC Milan|Flamengo|Atlético Mineiro|Querétaro|Fluminense","ronaldinho gaucho"],
+ ["Luís Figo","Portugal","Winger","Sporting CP|Barcelona|Real Madrid|Inter Milan","figo|luis figo"],
+ ["Clarence Seedorf","Netherlands","Midfielder","Ajax|Sampdoria|Real Madrid|Inter Milan|AC Milan|Botafogo","seedorf"],
+ ["David Beckham","England","Midfielder","Manchester United|Real Madrid|LA Galaxy|Paris Saint-Germain","beckham"],
+ ["Thierry Henry","France","Forward","Monaco|Juventus|Arsenal|Barcelona|New York Red Bulls","henry"],
+ ["Didier Drogba","Ivory Coast","Forward","Le Mans|Guingamp|Marseille|Chelsea|Shanghai Shenhua|Galatasaray|Montréal Impact|Phoenix Rising","drogba"],
+ ["Andrea Pirlo","Italy","Midfielder","Brescia|Inter Milan|AC Milan|Juventus|New York City FC","pirlo"],
+ ["Arjen Robben","Netherlands","Winger","Groningen|PSV|Chelsea|Real Madrid|Bayern Munich","robben"],
+ ["Cesc Fàbregas","Spain","Midfielder","Arsenal|Barcelona|Chelsea|Monaco|Como","cesc|fabregas|cesc fabregas"],
+ ["Wesley Sneijder","Netherlands","Midfielder","Ajax|Real Madrid|Inter Milan|Galatasaray|Nice|Al-Gharafa","sneijder"],
+ ["Xabi Alonso","Spain","Midfielder","Real Sociedad|Liverpool|Real Madrid|Bayern Munich","xabi|xabi alonso"],
+ ["David Villa","Spain","Forward","Sporting Gijón|Real Zaragoza|Valencia|Barcelona|Atlético Madrid|New York City FC|Vissel Kobe","villa|david villa"],
+ ["Robin van Persie","Netherlands","Forward","Feyenoord|Arsenal|Manchester United|Fenerbahçe","van persie|rvp"],
+ ["Wayne Rooney","England","Forward","Everton|Manchester United|DC United|Derby County","rooney"],
+ ["Frank Lampard","England","Midfielder","West Ham|Chelsea|Manchester City|New York City FC","lampard"],
+ ["Fernando Torres","Spain","Forward","Atlético Madrid|Liverpool|Chelsea|AC Milan|Sagan Tosu","torres|fernando torres"],
+ ["Michael Owen","England","Forward","Liverpool|Real Madrid|Newcastle United|Manchester United|Stoke City","owen"],
+ ["Kaká","Brazil","Midfielder","São Paulo|AC Milan|Real Madrid|Orlando City","kaka|ricardo kaka"],
+ ["Andriy Shevchenko","Ukraine","Forward","Dynamo Kyiv|AC Milan|Chelsea","shevchenko"],
+ ["Michael Ballack","Germany","Midfielder","Chemnitzer FC|Kaiserslautern|Bayer Leverkusen|Bayern Munich|Chelsea","ballack"],
+ ["Mesut Özil","Germany","Midfielder","Schalke 04|Werder Bremen|Real Madrid|Arsenal|Fenerbahçe|İstanbul Başakşehir","ozil"],
+ ["Gareth Bale","Wales","Winger","Southampton|Tottenham Hotspur|Real Madrid|Los Angeles FC","bale"],
+ ["Eden Hazard","Belgium","Winger","Lille|Chelsea|Real Madrid","hazard"],
+ ["Bastian Schweinsteiger","Germany","Midfielder","Bayern Munich|Manchester United|Chicago Fire","schweinsteiger"],
+ ["Gianluigi Buffon","Italy","Goalkeeper","Parma|Juventus|Paris Saint-Germain","buffon|gigi buffon"],
+ ["Petr Čech","Czech Republic","Goalkeeper","Chmel Blšany|Sparta Prague|Rennes|Chelsea|Arsenal","cech|petr cech"],
+ ["Peter Schmeichel","Denmark","Goalkeeper","Gladsaxe-Hero|Hvidovre|Brøndby|Manchester United|Sporting CP|Aston Villa|Manchester City","peter schmeichel|schmeichel"],
+ ["Patrice Evra","France","Defender","Marsala|Monza|Nice|Monaco|Manchester United|Juventus|Marseille|West Ham","evra"],
+ ["Ashley Cole","England","Defender","Arsenal|Chelsea|Roma|LA Galaxy|Derby County","ashley cole"],
+ ["Alessandro Nesta","Italy","Defender","Lazio|AC Milan|Montréal Impact|Chennaiyin","nesta"],
+ ["Fabio Cannavaro","Italy","Defender","Napoli|Parma|Inter Milan|Juventus|Real Madrid|Al-Ahli","cannavaro"],
+ ["Javier Zanetti","Argentina","Defender","Talleres (Remedios de Escalada)|Banfield|Inter Milan","zanetti"],
+ ["Diego Forlán","Uruguay","Forward","Independiente|Manchester United|Villarreal|Atlético Madrid|Inter Milan|Internacional|Cerezo Osaka|Peñarol|Mumbai City|Kitchee","forlan"],
+ ["Sergio Agüero","Argentina","Forward","Independiente|Atlético Madrid|Manchester City|Barcelona","aguero|kun aguero"],
+ ["David Silva","Spain","Midfielder","Valencia|Manchester City|Real Sociedad","david silva"],
+ ["Zinedine Zidane","France","Midfielder","Cannes|Bordeaux|Juventus|Real Madrid","zidane|zizou"],
+ ["Philipp Lahm","Germany","Defender","Bayern Munich","lahm"],
+ ["Paolo Maldini","Italy","Defender","AC Milan","maldini"],
+ ["Francesco Totti","Italy","Forward","Roma","totti"],
+ ["Carles Puyol","Spain","Defender","Barcelona","puyol"],
+ ["Ryan Giggs","Wales","Winger","Manchester United","giggs"],
+ ["Paul Scholes","England","Midfielder","Manchester United","scholes"],
+ ["Gary Neville","England","Defender","Manchester United","gary neville"],
+ ["Franco Baresi","Italy","Defender","AC Milan","baresi"],
+ ["Steven Gerrard","England","Midfielder","Liverpool|LA Galaxy","gerrard|stevie g"],
+ ["Iker Casillas","Spain","Goalkeeper","Real Madrid|Porto","casillas|iker"],
+ ["Oliver Kahn","Germany","Goalkeeper","Karlsruher SC|Bayern Munich","kahn"],
+ ["Xavi Hernández","Spain","Midfielder","Barcelona|Al Sadd","xavi|xavi hernandez"],
+ ["Andrés Iniesta","Spain","Midfielder","Barcelona|Vissel Kobe|Emirates Club","iniesta"],
+ ["Toni Kroos","Germany","Midfielder","Bayern Munich|Real Madrid","kroos|toni kroos"],
+ ["Raúl González","Spain","Forward","Real Madrid|Schalke 04|Al Sadd|New York Cosmos","raul|raul gonzalez"],
+ ["Alan Shearer","England","Forward","Southampton|Blackburn Rovers|Newcastle United","shearer"],
+ ["Miroslav Klose","Germany","Forward","FC Homburg|Kaiserslautern|Werder Bremen|Bayern Munich|Lazio","klose"],
+ ["Dennis Bergkamp","Netherlands","Forward","Ajax|Inter Milan|Arsenal","bergkamp"],
+ ["Gianluca Zambrotta","Italy","Defender","Como|Bari|Juventus|Barcelona|AC Milan|Chiasso","zambrotta"],
+ ["Dani Alves","Brazil","Defender","Bahia|Sevilla|Barcelona|Juventus|Paris Saint-Germain|São Paulo|Pumas UNAM","dani alves|daniel alves"],
+ ["Roberto Carlos","Brazil","Defender","União São João|Palmeiras|Inter Milan|Real Madrid|Fenerbahçe|Corinthians|Anzhi Makhachkala|Delhi Dynamos","roberto carlos"],
+ ["Pelé","Brazil","Forward","Santos|New York Cosmos","pele"],
+ ["Johan Cruyff","Netherlands","Forward","Ajax|Barcelona|Los Angeles Aztecs|Washington Diplomats|Levante|Feyenoord","cruyff|cruijff"],
+ ["Marco van Basten","Netherlands","Forward","Ajax|AC Milan","van basten"],
+ ["Cristiano Ronaldo","Portugal","Forward","Sporting CP|Manchester United|Real Madrid|Juventus|Al Nassr","cristiano|cr7"],
+ ["Lionel Messi","Argentina","Forward","Barcelona|Paris Saint-Germain|Inter Miami","messi|leo messi"],
+ ["Neymar","Brazil","Forward","Santos|Barcelona|Paris Saint-Germain|Al Hilal","neymar jr"],
+ ["Mohamed Salah","Egypt","Forward","Al Mokawloon|Basel|Chelsea|Roma|Liverpool","salah|mo salah"],
+ ["Kylian Mbappé","France","Forward","Monaco|Paris Saint-Germain|Real Madrid","mbappe"],
+ ["Erling Haaland","Norway","Forward","Bryne|Molde|Red Bull Salzburg|Borussia Dortmund|Manchester City","haaland"],
+ ["Luka Modrić","Croatia","Midfielder","Dinamo Zagreb|Tottenham Hotspur|Real Madrid","modric"],
+ ["Harry Kane","England","Forward","Tottenham Hotspur|Bayern Munich","kane"],
+ ["Jude Bellingham","England","Midfielder","Birmingham City|Borussia Dortmund|Real Madrid","bellingham"],
+ ["Kevin De Bruyne","Belgium","Midfielder","Genk|Chelsea|Wolfsburg|Manchester City","de bruyne|kdb"],
+ ["Son Heung-min","South Korea","Forward","Hamburger SV|Bayer Leverkusen|Tottenham Hotspur","son|heung min son"],
+ ["Virgil van Dijk","Netherlands","Defender","Groningen|Celtic|Southampton|Liverpool","van dijk|virgil"],
+ ["Sadio Mané","Senegal","Forward","Metz|Red Bull Salzburg|Southampton|Liverpool|Bayern Munich|Al Nassr","mane"],
+ ["Antoine Griezmann","France","Forward","Real Sociedad|Atlético Madrid|Barcelona","griezmann"],
+ ["Manuel Neuer","Germany","Goalkeeper","Schalke 04|Bayern Munich","neuer"],
+ ["N'Golo Kanté","France","Midfielder","Boulogne|Caen|Leicester City|Chelsea|Al Ittihad","kante|ngolo kante"]
+]
+
+const journeyHardHints={
+ "Andriy Shevchenko":"Won the Ballon d’Or in 2004.",
+ "Eden Hazard":"Captained Belgium at the 2018 World Cup.",
+ "Bastian Schweinsteiger":"Won the 2014 World Cup.",
+ "Gianluigi Buffon":"Won the 2006 World Cup.",
+ "Javier Zanetti":"Captained Inter in its 2010 treble season.",
+ "David Silva":"Won four Premier League titles with Manchester City.",
+ "Philipp Lahm":"Captained the 2014 World Cup winners.",
+ "Paolo Maldini":"Played in eight European Cup / Champions League finals.",
+ "Francesco Totti":"Won Serie A in 2001.",
+ "Carles Puyol":"Captained Barcelona to the 2009 treble.",
+ "Ryan Giggs":"Won thirteen Premier League titles.",
+ "Paul Scholes":"Scored against Barcelona in the 2008 Champions League semi-final.",
+ "Gary Neville":"Played right-back for United’s 1999 treble side.",
+ "Franco Baresi":"AC Milan retired his number six shirt.",
+ "Steven Gerrard":"Captained Liverpool in Istanbul in 2005.",
+ "Iker Casillas":"Captained Spain to the 2010 World Cup.",
+ "Oliver Kahn":"Won the 2002 World Cup Golden Ball.",
+ "Xavi Hernández":"Joined Al Sadd after winning the 2015 treble.",
+ "Andrés Iniesta":"Scored the winning goal in the 2010 World Cup final.",
+ "Toni Kroos":"Won six Champions League titles.",
+ "Alan Shearer":"Holds the Premier League career goals record.",
+ "Dennis Bergkamp":"Scored a famous goal against Argentina at the 1998 World Cup.",
+ "Pelé":"Won three World Cups.",
+ "Marco van Basten":"Scored a memorable volley in the Euro 1988 final.",
+ "Lionel Messi":"Won the 2022 World Cup.",
+ "Kylian Mbappé":"Won the 2018 World Cup and the 2022 Golden Boot.",
+ "Luka Modrić":"Won the 2018 Ballon d’Or.",
+ "Harry Kane":"Won the Golden Boot at the 2018 World Cup.",
+ "Jude Bellingham":"Won the 2023/24 Champions League.",
+ "Son Heung-min":"Shared the 2021/22 Premier League Golden Boot.",
+ "Antoine Griezmann":"Won the Euro 2016 Golden Boot.",
+ "Manuel Neuer":"Won the Golden Glove at the 2014 World Cup."
+}
+
+const pool=[...defenders,...midfield,...forwards,...extra,...expansion];
 // Multiplayer knowledge game and lobby shootout. All private moves stay in the
 // authoritative game state until everyone involved has locked their answer.
 const worldCupCareer=[
@@ -947,6 +1158,74 @@ function quizClock(g,now){
  revealQuiz(g);g.revision++;return true
 }
 
+// Career Journey: the host is authoritative about the clock and first correct
+// submission. All guesses, future clues and answers are private until reveal.
+function journeyKey(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function journeyQuestions(){
+ const list=journeys.map(([name,nation,position,clubs,aliases])=>({name,nation,position,clubs:clubs.split('|'),aliases:aliases.split('|')}))
+ const long=shuffled(list.filter(p=>p.clubs.length>=4)).slice(0,7),short=shuffled(list.filter(p=>p.clubs.length<=3)).slice(0,3)
+ return long.concat(short)
+}
+const JOURNEY_STEP=6500,JOURNEY_LAST=12000
+function journeyRound(g,now){
+ const j=g.journey
+ j.phase='guess';j.shown=1;j.hintShown=false;j.winner=null;j.lastAttempts=g.teams.map(()=>0);j.wrong=g.teams.map(()=>0)
+ j.deadline=now+(j.questions[j.round].clubs.length===1&&!journeyHardHints[j.questions[j.round].name]?JOURNEY_LAST:JOURNEY_STEP)
+}
+function startJourney(g,now){
+ g.phase='journey';g.started=true;g.shootout=null
+ g.journey={id:partyId(g),questions:journeyQuestions(),round:0,scores:g.teams.map(()=>0)}
+ journeyRound(g,now)
+}
+function endJourneyRound(g,winner=null){
+ const j=g.journey;j.winner=winner;j.deadline=0
+ if(winner!==null)j.scores[winner]++
+ j.phase=j.round===j.questions.length-1?'finished':'reveal'
+}
+function journeyClock(g,now){
+ const j=g.journey
+ if(g.phase!=='journey'||!j||j.phase!=='guess'||now<j.deadline)return false
+ const p=j.questions[j.round]
+ while(j.phase==='guess'&&now>=j.deadline){
+  if(j.shown<p.clubs.length){j.shown++;j.deadline+=j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP}
+  else if(!j.hintShown&&p.clubs.length<=3&&journeyHardHints[p.name]){j.hintShown=true;j.deadline+=JOURNEY_LAST-JOURNEY_STEP}
+  else endJourneyRound(g)
+ }
+ g.revision++;return true
+}
+function journeyRoomView(g,role){
+ const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
+ return {gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
+}
+function journeyAction(g,role,m,now){
+ const me=partySeat(role),j=g.journey
+ if(me<0||me>=g.teams.length)return 'Invalid manager.'
+ if(m.type!=='journeyGuess'&&m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(m.type==='name'){
+  if(g.phase!=='lobby'||m.seat!==me)return 'Change your own name in the lobby.'
+  const n=String(m.name||'').trim().replace(/\s+/g,' ')
+  if(!n||n.length>18||g.teams.some((x,i)=>i!==me&&x.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
+  g.teams[me]=n
+ }else if(m.type==='start'){
+  if(role!==-1||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when everyone joins.'
+  startJourney(g,now)
+ }else if(m.type==='journeyGuess'){
+  if(g.phase!=='journey'||!j||j.phase!=='guess'||m.amount!==j.id+':'+j.round||now>=j.deadline)return 'This round is no longer open.'
+  if(typeof m.name!=='string'||m.name.length>80||!journeyKey(m.name))return 'Enter a player name.'
+  if(j.lastAttempts[me]&&now-j.lastAttempts[me]<1800)return 'Wait a moment before guessing again.'
+  const p=j.questions[j.round],guess=journeyKey(m.name)
+  if([p.name,...p.aliases].some(n=>journeyKey(n)===guess)){endJourneyRound(g,me)}
+  else{j.lastAttempts[me]=now||1;j.wrong[me]++}
+ }else if(m.type==='journeyNext'){
+  if(role!==-1||g.phase!=='journey'||j?.phase!=='reveal')return 'Only the host can advance a completed round.'
+  j.round++;journeyRound(g,now)
+ }else if(m.type==='reset'){
+  if(role!==-1)return 'Only the host can restart.'
+  g.phase='lobby';g.started=false;g.journey=null;g.shootout=null
+ }else return 'This action is not part of Career Journey.'
+ g.revision++
+}
+
 const formations={
  '4-3-3':[['LW','ST','RW'],['CM','CM','CM'],['LB','CB','CB','RB'],['GK']],
  '4-4-2':[['ST','ST'],['LW','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
@@ -965,7 +1244,7 @@ const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true}
+ return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true}
 }
 // Prices are opening-auction fees; OVR improvement carries a cash premium.
 function stealFee(give,want){
@@ -984,7 +1263,7 @@ const byName=new Map(pool.map(p=>[p[1],p]))
 const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
 function poolFor(options){
  const o=normalizeOptions(options)
- const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|'))
+ const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|').concat(expansionLeagues[o.league]||[]))
  return pool.filter(p=>(o.era==='all'||p[6]===o.era)&&(!o.legends||p[7]==='legend')&&(!league||league.has(p[1])))
 }
 function filtered(o){return o&&(o.era!=='all'||o.legends||o.league!=='all')}
@@ -1018,7 +1297,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  const candidates=poolFor(settings)
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[]}
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(available[pos])
@@ -1041,10 +1320,10 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  return g
 }
 function createLobby(players,budget,options={}){
- if(options?.gameMode==='higher-lower'){
+ if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
   const g=fresh(teamNames([],players),true,budget,'4-3-3',true)
-  g.gameMode='higher-lower';return g
+  g.gameMode=options.gameMode;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
@@ -1125,13 +1404,14 @@ function teamNames(current,count){
  }
  return result
 }
-function view(g){
+function view(g,role){
  if(g.gameMode==='higher-lower')return quizRoomView(g)
+ if(g.gameMode==='career-journey')return journeyRoomView(g,role)
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
   const players=(g.marketPlayers||g.log).filter(x=>x.seat===i)
-  const money=g.budget-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
+  const money=teamBudget(g,i)-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
   const naturalOpen=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
   const wildcardTargets=!g.sold&&g.phase!=='lobby'&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
   const open=naturalOpen||wildcardTargets.length>0
@@ -1146,7 +1426,9 @@ function view(g){
  const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- return {teams,settings,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const power=privatePower(g,result,role);if(power)result.power=power
+ return result
 }
 function reversePrice(g,now=Date.now()){
  const r=g.reverse
@@ -1178,12 +1460,12 @@ function settle(g,pos){
 }
 function openMarket(g){
  g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
- g.marketAllowance=g.teams.map((_,i)=>g.budget-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
+ g.marketAllowance=g.teams.map((_,i)=>teamBudget(g,i)-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
  g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b)
- g.marketLocked=[];g.marketTurn=null;nextMarketTurn(g)
+ g.marketLocked=(g.protectedPlayers||[]).slice();g.marketTurn=null;nextMarketTurn(g)
 }
 function marketMoves(g,seat){
- const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,g.budget-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
+ const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,teamBudget(g,seat)-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
  if(cash<=0)return []
  return g.marketPlayers.filter(p=>p.seat===seat&&!locked.has(p.name)).flatMap(give=>g.marketPlayers.filter(p=>p.seat!==seat&&!locked.has(p.name)).map(want=>({give,want,fee:stealFee(give,want)})).filter(x=>x.fee!==null&&x.fee<=cash))
 }
@@ -1211,6 +1493,7 @@ function marketAction(g,role,m){
 }
 function advanceClock(g,now=Date.now()){
  if(g.gameMode==='higher-lower')return quizClock(g,now)
+ if(g.gameMode==='career-journey')return journeyClock(g,now)
  if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
  const s=view(g)
  if(g.settings?.mode==='reverse'){
@@ -1226,7 +1509,8 @@ function advanceClock(g,now=Date.now()){
 function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type))return 'Unknown action'
+ if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -1237,6 +1521,13 @@ function action(g,role,m,now=Date.now()){
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(m.type==='power')return powerAction(g,role,m)
+ if(m.type==='simulate'){
+  if(role!==-1||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
+  g.simulation=simulateMatches(g);g.phase='simulation';g.revision++;return
+ }
+ if(g.phase==='simulation'&&m.type!=='reset')return 'Restart the game for another auction.'
+
  if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type)){
   if(g.phase!=='market')return 'The transfer market is not open.'
   const error=marketAction(g,role,m);if(error)return error
@@ -1256,7 +1547,7 @@ function action(g,role,m,now=Date.now()){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
     Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
    }
-   g.shootout=null;g.phase='auction';resetClock(g,now,true)
+   g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
   g.revision++;return
  }
@@ -1347,6 +1638,95 @@ function action(g,role,m,now=Date.now()){
  }
  if(m.type==='bid'||m.type==='pass'){g.started=true;resetClock(g,now)}
  g.revision++
+}
+
+// Optional one-use power cards. Private card identity and scouting clue never
+// appear in an unscoped view. Only their public game effects are visible.
+const powerKinds={scout:'Private scout',budget:'Budget boost',shield:'Transfer shield',refund:'Signing cashback'}
+function dealPowerCards(g){
+ if(!g.settings?.power)return
+ const types=['scout','budget','refund',...(g.settings.market?['shield']:[])]
+ let deck=[]
+ g.powerCards=g.teams.map(()=>{if(!deck.length)deck=shuffled(types);return {kind:deck.pop(),used:false,hint:null,protected:null}})
+ g.powerBonus=g.teams.map(()=>0)
+ g.protectedPlayers=[]
+}
+function teamBudget(g,i){return g.budget+(g.powerBonus?.[i]||0)}
+function privatePower(g,s,role){
+ if(role===undefined||!g.powerCards)return null
+ const i=partySeat(role),card=g.powerCards[i]
+ if(!card)return null
+ const owned=s.teams[i]?.players||[]
+ const available=g.phase==='auction'&&!card.used&&(card.kind==='scout'?!s.sold&&s.hintLimit<3:card.kind==='budget'?!s.done:card.kind==='refund'?owned.length>0&&!s.done:owned.length>0&&!s.done&&g.settings.market)
+ const hint=card.hint&&g.phase==='auction'&&!s.sold&&card.hint.lot===s.lot&&card.hint.player===g.bags[s.pos][0][1]?card.hint.text:null
+ return {kind:card.kind,used:card.used,available,hint,protected:card.protected,bonus:card.kind==='budget'?Math.max(3,Math.min(10,Math.round(g.budget*.08))):null}
+}
+function powerAction(g,role,m){
+ const seat=partySeat(role),card=g.powerCards?.[seat]
+ if(!card||card.used||g.phase!=='auction')return 'Your power card is not available.'
+ const s=view(g),p=privatePower(g,s,role)
+ if(!p?.available)return 'Your power card cannot be used right now.'
+ if(card.kind==='scout'){
+  if(m.amount!==s.lot||s.hintLimit>=3||s.sold)return 'The lot changed or all clues are unlocked.'
+  const player=g.bags[s.pos][0]
+  card.hint={lot:s.lot,player:player[1],text:player[3+s.hintLimit]}
+ }else if(card.kind==='budget'){
+  g.powerBonus[seat]+=p.bonus
+ }else{
+  const player=g.log.find(x=>x.seat===seat&&x.name===m.name)
+  if(!player)return 'Choose a signed player from your own XI.'
+  if(card.kind==='refund')g.powerBonus[seat]+=Math.max(1,Math.min(8,Math.round(player.price*.25)))
+  else if(card.kind==='shield'){g.protectedPlayers.push(player.name);card.protected=player.name}
+ }
+ card.used=true;g.revision++
+}
+
+// Match model: line-specific squad ratings, shape and shared league
+// experience affect expected goals. This is a game simulation, not a forecast.
+function matchProfiles(g){
+ const shape=formations[g.formation],players=g.marketPlayers||g.log
+ const leagueSets=Object.fromEntries(Object.keys(leaguePlayers).map(k=>[k,new Set(leaguePlayers[k].split('|').concat(expansionLeagues[k]||[]))]))
+ return g.teams.map((name,i)=>{
+  const xi=players.filter(p=>p.seat===i),used=new Set(),rows=shape.map(row=>row.map(pos=>{
+   const p=xi.find((x,k)=>x.pos===pos&&!used.has(k));if(p)used.add(xi.indexOf(p));return p
+  }).filter(Boolean))
+  const mean=list=>list.reduce((n,p)=>n+p.rating-(p.wildcard?3:0),0)/Math.max(1,list.length)
+  const attack=mean(rows[0]),midfield=mean(rows[1]),defense=(mean(rows[2])*rows[2].length+mean(rows[3])*1.4)/(rows[2].length+1.4)
+  let links=0,total=0
+  for(let a=0;a<xi.length;a++)for(let b=a+1;b<xi.length;b++){
+   total++
+   if(Object.values(leagueSets).some(set=>set.has(xi[a].name)&&set.has(xi[b].name)))links++
+  }
+  const chemistry=total?Math.round(100*links/total):0
+  const round=n=>Math.round(n*10)/10
+  return {seat:i,name,formation:g.formation,attack:round(attack),midfield:round(midfield),defense:round(defense),chemistry,overall:round(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length}
+ })
+}
+function simulateMatches(g){
+ const profiles=matchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]
+ const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
+ const rate=(a,b)=>clamp(1.4+(a.attack-b.defense)*.075+(a.midfield-b.midfield)*.045+(a.chemistry-b.chemistry)*.008+(a.front-b.back+1)*.08,.25,4.3)
+ function goals(lambda){let n=0,v=1,cut=Math.exp(-lambda);while(n<8&&v>cut){v*=Math.random();n++}return Math.max(0,n-1)}
+ function reasons(a,b,x,y,xa,xb){
+  const fields=[['Attack',a.attack-b.attack],['Midfield',a.midfield-b.midfield],['Defence',a.defense-b.defense],['Chemistry',a.chemistry-b.chemistry]]
+  const score=x-y
+  const winner=score===0?null:score>0?a:b,loser=score===0?null:score>0?b:a
+  if(!winner)return ['Neither team secured a decisive edge on the scoreboard.', 'Expected goals: '+xa.toFixed(2)+' vs '+xb.toFixed(2)+'.']
+  const advantages=fields.map(([label,delta])=>[label,score>0?delta:-delta]).filter(([,d])=>d>0).sort((u,v)=>v[1]/(v[0]==='Chemistry'?5:1)-u[1]/(u[0]==='Chemistry'?5:1))
+  const explanation=advantages.slice(0,2).map(([label])=>{const key={Attack:'attack',Midfield:'midfield',Defence:'defense',Chemistry:'chemistry'}[label];return label+' advantage: '+winner.name+' '+winner[key]+(key==='chemistry'?'%':'')+' vs '+loser[key]+(key==='chemistry'?'%':'')+'.'})
+  const wx=score>0?xa:xb,lx=score>0?xb:xa
+  if(wx<=lx)explanation.unshift('The winner converted its chances more effectively despite no expected-goals advantage.')
+  else explanation.push('Created the stronger modeled chances ('+wx.toFixed(2)+' vs '+lx.toFixed(2)+' expected goals).')
+  return explanation
+ }
+ for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++){
+  const A=profiles[a],B=profiles[b],xa=rate(A,B),xb=rate(B,A),x=goals(xa),y=goals(xb)
+  fixtures.push({a,b,x,y,xa:Number(xa.toFixed(2)),xb:Number(xb.toFixed(2)),reasons:reasons(A,B,x,y,xa,xb)})
+  for(const [i,f,ag] of [[a,x,y],[b,y,x]]){const t=table[i];t.played++;t.gf+=f;t.ga+=ag;if(f>ag){t.w++;t.pts+=3}else if(f===ag){t.d++;t.pts++}else t.l++}
+ }
+ table.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)
+ const top=table[0],winners=table.filter(t=>t.pts===top.pts&&t.gf-t.ga===top.gf-top.ga&&t.gf===top.gf).map(t=>t.seat)
+ return {profiles,fixtures,table,winners}
 }
 
 const paths={
@@ -1507,18 +1887,35 @@ function marketCenter(){
  const cash=team?Math.min(state.marketAllowance[turn],team.money):0
  return `<section class="lot marketPanel"><div class="marketHeading"><span class="eyebrow">Post-auction</span><h2>Transfer market</h2><p>One steal per manager with leftover auction cash. Exchange a player for a higher-rated player in the same position, and pay the opponent the transfer fee.</p></div><div class="marketTurn"><small>${mine?'Your turn':'Waiting for manager'}</small><strong>${esc(team?.name||'Transfer market')}</strong><span>€${cash}M available for one upgrade</span></div>${mine?'<button class="yellow wide" data-act="marketOffer">Find an upgrade</button><button class="plain wide marketPass" data-act="marketPass">Pass turn</button>':'<p class="wait">Only the current manager can make a move.</p>'}<details class="marketRules"><summary>How fees are calculated</summary><p>At least €1M for the difference in the original auction prices, plus €2M for each rating point gained. The managers with the most unused cash go first. Fees received during the market do not increase your opening allowance. Both transferred players are then locked.</p></details><h3>Completed transfers · ${state.trades.length}</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(state.teams[o.from].name)} → ${esc(state.teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No transfers yet.</p>'}</section>`
 }
+function simulationButton(){return role<0?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
+const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing, between €1M and €8M.'],shield:['Transfer shield','Lock one of your signed players before the market opens.']}
+function powerMarkup(){
+ const p=state.power;if(!p)return ''
+ const [title,description]=powerLabels[p.kind]||['Power card','One use per auction.']
+ return `<div class="privatePower"><div class="powerTitle"><span>✦ PRIVATE POWER</span><small>${p.used?'Used':'1 use'}</small></div><strong>${title}</strong><p>${description}${p.bonus?' +€'+p.bonus+'M.':''}</p>${p.hint?'<div class="privateClue"><small>Your private clue</small><strong>'+esc(p.hint)+'</strong></div>':''}${p.protected?'<p>Protected: '+esc(p.protected)+'</p>':''}${!p.used?'<button class="plain powerUse" data-act="usePower" '+(!p.available||!online?'disabled':'')+'>Use power card</button>':''}</div>`
+}
+function usePower(){
+ const p=state.power,seat=role<0?0:role
+ if(!p?.available||p.used)return
+ if(p.kind==='scout'||p.kind==='budget'){confirmAction(powerLabels[p.kind][0]+'?',powerLabels[p.kind][1]+' This uses your only card.','Use card',()=>send('power',seat,undefined,state.lot));return}
+ const players=state.teams[seat].players
+ if(!players.length)return notice('Sign a player first.')
+ const title=powerLabels[p.kind][0]
+ popup(title,`<p>${powerLabels[p.kind][1]} This uses your only card.</p><form id="powerForm"><label for="powerPlayer">Choose a signed player</label><select id="powerPlayer">${players.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+' · '+x.pos+' · €'+x.price+'M</option>').join('')}</select><button class="yellow" type="submit">Use card</button></form>`)
+ $('#powerForm').onsubmit=e=>{e.preventDefault();const name=$('#powerPlayer').value;modal.close();send('power',seat,name)}
+}
 function center(){
  if(state.phase==='market')return marketCenter()
  let {teams,sold,lot,pos,hints,bid,lead,log,done}=state,win=log.at(-1),host=role<0
  const reverse=state.settings?.mode==='reverse'
  const best=Math.max(...teams.map(t=>t.score)),winners=teams.filter(t=>t.score===best)
  let result=done?`<div class="result">${icon('cup')}<strong>${winners.length===1?esc(winners[0].name)+' wins!':winners.length===teams.length?'A draw!':'Draw: '+winners.map(t=>esc(t.name)).join(' &amp; ')}</strong><div>${teams.map((t,i)=>`<p class="t${i}">${esc(t.name)} <b>${t.score} pts</b></p>`).join('')}</div></div>`:''
- if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${result}<h3>Transfer summary</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(teams[o.from].name)} → ${esc(teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No paid upgrades were made.</p>'}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
+ if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${result}<h3>Transfer summary</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(teams[o.from].name)} → ${esc(teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No paid upgrades were made.</p>'}${simulationButton()}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
  return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
  ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
  ${sold?`<div class="reveal"><label>SOLD · ${win.rating} OVR</label><strong>${esc(win.name)}</strong></div>`:'<div class="mystery">?</div>'}
  <div class="position">${names[pos]}${sold&&win.wildcard?' · Wildcard → '+win.pos:''}</div><div class="lotProgress" aria-hidden="true"><span style="width:${100*(lot-1+Number(sold))/(teams.length*layout.length)}%"></span></div></div>
- <div class="deck">${done?result:clues(hints,host||state.duel)}${clockMarkup()}
+ <div class="deck">${done?result+simulationButton():clues(hints,host||state.duel)+powerMarkup()}${clockMarkup()}
  <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):reverse?'Current asking price':bid?'Current bid':'Opening bid'}</label><strong ${reverse&&!sold?'data-live-price':''}>€${reverse&&!sold?livePrice():bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
  ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
  ${!sold&&!state.duel?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
@@ -1529,6 +1926,8 @@ function render(s){
  state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
  if(s.phase==='lobby'){renderLobby();return}
  if(s.phase==='quiz'){renderQuiz();return}
+ if(s.phase==='journey'){renderJourney();return}
+ if(s.phase==='simulation'){renderSimulation();return}
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
@@ -1589,7 +1988,7 @@ function closeRoomMenu(){
 }
 function syncHeader(){
  const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
- const home=screen==='home',inRoom=['lobby','auction','quiz'].includes(screen)
+ const home=screen==='home',inRoom=['lobby','auction','quiz','journey','simulation'].includes(screen)
  if(headerScreen!==screen){closeRoomMenu();headerScreen=screen}
  if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
  if(!menu||!restart||!leaveItem)return
@@ -1635,9 +2034,11 @@ document.addEventListener('click',e=>{
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
  case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
- case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',state.gameMode==='higher-lower'?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
- case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
+ case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','simulation'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
 
+ case 'usePower':usePower();break
+ case 'simulate':confirmAction('Simulate the final XIs?','The squads are locked. This generates one shared match or mini-league using rating, formation and chemistry.','Simulate',()=>send('simulate'));break
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
@@ -1815,6 +2216,50 @@ function updateQuizClock(){
 }
 if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 
+// Race mode. Preserve the draft when a rival guesses or the next club appears.
+let journeyDraft='',journeyToken='',journeyFocus=false
+function renderJourney(){
+ const q=state.journey,me=role<0?0:role,host=role<0,live=q.phase==='guess',done=q.phase==='finished'
+ const token=q.id+':'+(q.round-1),key=code+':'+token
+ if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
+ else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
+ const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small>${!live&&q.winner===i?'Winner this round':live?'In the race':'Round complete'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ showEntry(`<div class="quizWrap journeyWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
+ ${live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
+ <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span><h2 class="quizQuestion">${live?'Who is this footballer?':esc(q.answer)}</h2><p class="quizContext">${esc(q.nation)} · ${esc(q.position)} · ${q.clubCount} distinct club${q.clubCount===1?'':'s'}</p></div>
+ <div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'}"><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>
+ ${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}
+ ${live?`<form id="journeyForm" class="journeyForm"><label for="journeyAnswer">Your guess</label><div><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div><p id="journeyStatus" role="status">${q.wrong?'Not quite. Keep guessing!':'First correct answer wins this round.'}</p></form>`:`<div class="quizReveal"><strong>${q.winner===null?'Time expired · no point':esc(state.teams[q.winner].name)+' guessed first! +1'}</strong>${done?`<p>${winners.length===1?esc(winners[0])+' wins the game!':'Draw · '+esc(winners.join(' & '))}</p>`:''}</div>${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p>Waiting for the host…</p>'}`}
+ </section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">First to answer</span></div>${scoreRows}</section></div><p class="journeyFoot">Permanent first-team clubs through December 2024; loan-only spells and repeats excluded.</p></div>`,'journey')
+ if(live){
+  const input=$('#journeyAnswer'),form=$('#journeyForm')
+  if(input&&journeyFocus){input.focus?.();input.setSelectionRange?.(input.value.length,input.value.length)}
+  if(form)form.onsubmit=e=>{e.preventDefault();if(!online||Date.now()+clockOffset<q.retryAt)return;const answer=input.value.trim();if(!answer)return;journeyDraft='';input.value='';send('journeyGuess',undefined,answer,token)}
+ }
+ if($('#journeyNext'))$('#journeyNext').onclick=()=>send(done?'reset':'journeyNext')
+ updateJourneyClock()
+}
+function updateJourneyClock(){
+ if(screen!=='journey'||state?.journey?.phase!=='guess')return
+ const q=state.journey,now=Date.now()+clockOffset,remaining=Math.max(0,Math.min(q.duration,q.deadline-now)),el=$('#journeyClock'),fill=$('#journeyFill'),button=$('#journeySubmit')
+ if(el)el.innerHTML=Math.ceil(remaining/1000)+'<small>s</small>'
+ if(fill)fill.style.width=remaining/q.duration*100+'%'
+ $('#journeyTrack')?.setAttribute?.('aria-valuenow',String(Math.round(remaining/100)/10))
+ $('#journeyTimer')?.classList.toggle('critical',remaining<=2500)
+ if(button)button.disabled=!online||remaining<=0||now<q.retryAt
+}
+if(typeof setInterval==='function')setInterval(updateJourneyClock,100)
+
+function renderSimulation(){
+ const m=state.simulation,teams=state.teams,host=role<0,league=teams.length>2
+ const winners=m.winners.map(i=>teams[i].name)
+ const title=winners.length===1?winners[0]+' wins '+(league?'the league':'the match')+'!':'Shared result · '+winners.join(' & ')
+ const profileCards=m.profiles.map(p=>`<article class="simProfile t${p.seat}"><div class="simTeam">${crest(p.seat)}<div><h3>${esc(p.name)}</h3><small>${p.formation} · XI ${p.overall} avg.</small></div></div>${[['Attack',p.attack],['Midfield',p.midfield],['Defence',p.defense],['Chemistry',p.chemistry]].map(([label,v])=>`<div class="simMetric"><span>${label}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${v}${label==='Chemistry'?'%':''}</b></div>`).join('')}<details><summary>View starting XI</summary><div class="simRoster">${teams[p.seat].players.map(x=>`<div><small>${x.pos}</small><span>${esc(x.name)}</span><b>${x.rating}</b></div>`).join('')}</div></details></article>`).join('')
+ const fixtures=m.fixtures.map(f=>`<article class="simFixture"><div class="simScore"><div class="t${f.a}">${crest(f.a)}<strong>${esc(teams[f.a].name)}</strong></div><b>${f.x}<span>:</span>${f.y}</b><div class="t${f.b}">${crest(f.b)}<strong>${esc(teams[f.b].name)}</strong></div></div><div class="simXg"><span>Expected goals</span><b>${f.xa.toFixed(2)} – ${f.xb.toFixed(2)}</b></div><div class="simReasons"><h3>What decided the match</h3><ul>${f.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul></div></article>`).join('')
+ showEntry(`<div class="simWrap"><div class="simHero"><div class="eyebrow"><span></span> ${league?'Mini-league':'Full time'}</div><h1>${esc(title)}</h1><p>${league?'Every squad played every other squad once.':'Your assembled XIs faced each other in a simulated match.'}</p></div>${league?`<section class="lobbyPanel simTable"><div class="panelTitle"><h2>League table</h2><span class="statusPill">3 pts win · 1 pt draw</span></div><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${m.table.map(t=>`<tr class="t${t.seat}"><th>${esc(teams[t.seat].name)}</th><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><strong>${t.pts}</strong></td></tr>`).join('')}</tbody></table></section>`:''}<div class="simFixtures">${fixtures}</div><h2 class="simSectionTitle">Squad analysis</h2><div class="simProfiles">${profileCards}</div><p class="simDisclaimer">Ratings are estimated peak ability. Chemistry measures shared league experience; shape determines the positional lines. Results include chance and are not real-match predictions. ${league?'League ties are decided by goal difference, then goals scored; exact ties share first place.':''}</p>${host?'<button class="yellow flowSubmit" data-act="reset">Return to lobby →</button>':'<p class="wait">Waiting for the host to restart.</p>'}</div>`,'simulation')
+}
+
 const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
@@ -1842,16 +2287,17 @@ function homeScreen(){
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
- return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker"><button class="entryChoice primary" id="auctionMode"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Blind XI auction</strong><small>Bid, build and compete for the best starting XI.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="higherMode"><span class="choiceIcon">↑↓</span><span><strong>Higher or Lower</strong><small>Compare football stats in ten rounds against your friends.</small></span><span class="chevron">→</span></button></div></div>`,'mode')
- $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup()
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker"><button class="entryChoice primary" id="auctionMode"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Blind XI auction</strong><small>Bid, build and compete for the best starting XI.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="higherMode"><span class="choiceIcon">↑↓</span><span><strong>Higher or Lower</strong><small>Compare football stats in ten rounds against your friends.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="journeyMode"><span class="choiceIcon">↝</span><span><strong>Career Journey</strong><small>Race to identify famous footballers as their club history unfolds.</small></span><span class="chevron">→</span></button></div></div>`,'mode')
+ $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup();$('#journeyMode').onclick=()=>journeySetup()
 }
-function quizSetup(count=2,message=''){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
+function journeySetup(count=2,message=''){quizSetup(count,message,true)}
+function quizSetup(count=2,message='',journey=false){
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player before your friends as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
  $('#backHome').onclick=modeScreen
- $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:'higher-lower'})}catch(err){quizSetup(n,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
+ $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower'})}catch(err){quizSetup(n,err.message,journey)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
 function hostScreen(count=2,budget=100,message='',options={}){
  const o=normalizeOptions(options)
@@ -1871,6 +2317,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
+ ${toggle('power','Power cards','One randomly dealt, private one-use ability per manager.')}
  ${toggle('randomFormation','Random formation','Draw a shared formation when the host starts.')}
  </div><div class="fieldTitle budgetTitle"><label>Player pool</label><span>Optional filters</span></div>
  <div class="ruleList">${select('era','Era mode',{all:'All eras',classic:'Classic era',modern:'Modern era'})}
@@ -1883,7 +2330,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{$('#setupBudget').value=b.dataset.budget})
  const readRules=()=>normalizeOptions({
   mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
-  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
  })
  const checkPool=()=>{
@@ -1927,16 +2374,16 @@ function renderLobby(force=false){
  const stamp=lobbySnapshot()
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
  lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
- const quiz=state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
+ const journey=state.gameMode==='career-journey',quiz=journey||state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
  showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div></div>
- <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?'<div><small>Game mode</small><strong class="lobbyGameName">Higher or Lower</strong></div><div><small>Rounds</small><strong>10</strong></div>':`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?'<span>20s per round</span><span>1 point per correct answer</span>':settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+ <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?`<div><small>Game mode</small><strong class="lobbyGameName">${journey?'Career Journey':'Higher or Lower'}</strong></div><div><small>Rounds</small><strong>10</strong></div>`:`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?(journey?'<span>Progressive clues</span><span>First correct answer wins</span>':'<span>20s per round</span><span>1 point per correct answer</span>'):settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
   const mine=role<0?i===0:role===i,on=i===0?online:!!connected[i],held=!!taken[i]
   const status=i===0?'Host':on?'Connected':held?'Reconnecting':'Waiting for player'
   return `<div class="lobbySeat t${i} ${on?'present':'empty'}"><div class="seatAvatar">${on?crest(i):icon('users')}</div><div class="seatInfo"><strong>${on||held?esc(t.name):'Open seat'}${mine?' <small> (you)</small>':''}</strong><span><i></i>${status}</span></div>${mine?'<button class="plain seatEdit" data-act="name" data-i="'+i+'" aria-label="Edit team name">'+icon('edit')+'</button>':host&&held?'<button class="plain seatEdit" data-release="'+i+'">Remove</button>':''}</div>`
  }).join('')}</div><div class="inviteBlock"><label>Room code</label><div class="lobbyCode"><strong>${esc(code)}</strong><button class="plain" id="copyLobbyCode" aria-label="Copy room code">${icon('copy')}</button></div><button id="copyLobbyLink" class="entryChoice compact" ${location.protocol==='file:'?'hidden':''}><span>${icon('invite')} Copy invite link</span><span>→</span></button>${host&&!online&&typeof transportRetry==='function'?'<button id="retryLobby" class="plain">Retry connection</button>':''}<small id="lobbyConnection">${typeof lobbyConnectionHint==='function'?esc(lobbyConnectionHint()):'Share the code or link with your friends.'}</small></div>
- </section>${quiz?`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>How to play</h2><span class="statusPill">10 rounds</span></div><p>Compare the mystery statistic against the visible one. Everyone chooses Higher or Lower privately; answers reveal when everyone locks in or the timer expires.</p><p class="fieldHint">Most correct answers wins. Equal scores share first place.</p>${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start game':'Waiting for players'} →</button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}</section>`:`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
+ </section>${quiz?`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>How to play</h2><span class="statusPill">10 rounds</span></div><p>${journey?'Clubs reveal one at a time in career order. Type a player’s name or common surname. The first correct answer earns one point; no point if time expires. Seven long careers, then three short ones.':'Compare the mystery statistic against the visible one. Everyone chooses Higher or Lower privately; answers reveal when everyone locks in or the timer expires.'}</p><p class="fieldHint">Most correct answers wins. Equal scores share first place.</p>${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start game':'Waiting for players'} →</button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}</section>`:`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
  <div class="formationGrid">${Object.keys(formations).map(f=>{
   let allowed=enabled.includes(f),selected=!randomShape&&f===shape
   return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&ready&&allowed&&!randomShape?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough eligible players for this formation'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'Unavailable'}</small></span>${selected?'<i>✓</i>':''}</button>`
@@ -1981,10 +2428,10 @@ function setRoomStatus(msg){roomMessage=msg;if($('#status'))$('#status').textCon
 function lobbyConnectionHint(){return roomMessage||(local?'Share the room code and this HTML file. Keep this tab open.':lan?'Share the link on your local network.':'Share the link. Keep this tab open while hosting.')}
 function inviteURL(c){return local?c:base+'?room='+c}
 function setURL(c){try{if(!local)history.replaceState(null,'',c?inviteURL(c):location.pathname)}catch{}}
-function guestPacket(i){return {state,seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
+function guestPacket(i){return {state:view(game,i),seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
 function syncPresence(){taken=seatKeys.map(Boolean);connected[0]=online;updateSeats();links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})}
 function notifyGuests(){
- save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game));updateSeats()
+ save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game,-1));updateSeats()
  links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})
 }
 function updateSeats(){
@@ -2129,7 +2576,7 @@ function localPlay(){
  transportCancel();sharedScreen=true;role=-1;code=home
  if(game.lobbyEnabled)game=fresh(undefined,true)
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
- render(view(game))
+ render(view(game,-1))
 }
 async function transportHost(n,b,options={}){
  transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
@@ -2137,7 +2584,7 @@ async function transportHost(n,b,options={}){
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
  save('keys',seatKeys);save('threeHints',game)
  if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true,options})
- else{render(view(game));setURL(code);await startPeer()}
+ else{render(view(game,-1));setURL(code);await startPeer()}
 }
 async function transportJoin(v){
  if(v===home)throw Error('That is your own room code. Share it with a friend or host a new room.')
@@ -2169,7 +2616,7 @@ document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.repl
 if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
  if(urlCode===home&&game.lobbyEnabled){
   code=home;role=-1
-  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game));startPeer()}
+  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game,-1));startPeer()}
  }else joinScreen(urlCode)
 }else homeScreen()
 </script></body></html>
