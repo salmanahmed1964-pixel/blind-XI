@@ -509,6 +509,31 @@ header{background:#0b1714ed;backdrop-filter:blur(14px)}
 @media(prefers-reduced-motion:reduce){body::before,body::after,.penaltySky{animation:none!important}.penaltyBall,.keeper{transition:none!important}}
 
 .finalMarket .result{margin:15px 0}
+
+/* One compact training stack, with real cards layered behind the active game. */
+.warmupStack{min-width:0;position:relative;padding:0 12px 14px 0}
+.warmTabs{display:flex;gap:5px;width:max-content;max-width:100%;padding:4px;border:1px solid #405748;border-radius:12px;background:#101c16;margin:0 0 16px}
+.warmTabs button{padding:7px 18px;border-radius:8px;font-size:.8rem;color:#9eb2a6;background:transparent;min-height:35px;font-weight:700}
+.warmTabs button[aria-selected="true"]{background:#c7f36c;color:#182316}
+.warmCards{display:grid;isolation:isolate;position:relative;align-items:start}
+.warmCards .warmCard{grid-area:1/1;min-width:0;max-height:none;transition:transform .48s cubic-bezier(.2,.75,.25,1),opacity .35s,border-color .3s;transform-origin:50% 72%;will-change:transform;box-sizing:border-box}
+.warmCards .warmCard.front{z-index:2;transform:translate(0,0);opacity:1}
+.warmCards .warmCard.rear{z-index:1;transform:translate(15px,14px) rotate(2.3deg) scale(.97);opacity:.86;border-color:#65855c;pointer-events:none}
+.warmCards .rear>*{visibility:hidden}
+.warmCards .warmCard.rear{min-height:100%;background:linear-gradient(145deg,#293d2d,#0e2119)}
+.warmCards .warmCard{justify-content:flex-start}
+.attemptDots{display:flex;gap:7px;align-items:center}.attemptDots i{width:10px;height:10px;border:1px solid #67816e;border-radius:50%;background:#223a2c}.attemptDots i.hit{background:#c7f36c;border-color:#c7f36c;box-shadow:0 0 10px #c7f36c50}.attemptDots i.miss{background:#b77572;border-color:#b77572}
+.crossbarScene .barTarget{position:absolute;top:-5px;left:-2px;right:-2px;height:8px;border-radius:5px;background:#c7f36c;box-shadow:0 0 12px #c7f36c91}
+.crossbarScene.shooting.barHit .penaltyBall{top:16%}.crossbarScene.shooting.barHigh .penaltyBall{top:5%}.crossbarScene.shooting.barLow .penaltyBall{top:39%}.crossbarScene.goal .barTarget{background:#fff;box-shadow:0 0 23px 6px #c7f36c}
+.powerControl{display:flex;gap:12px;align-items:center}.powerMeter{position:relative;flex:1;height:20px;background:linear-gradient(90deg,#753f37,#807b33 40%,#344e2f 44%,#344e2f 64%,#807b33 65%,#753f37);border-radius:7px;border:1px solid #728375;overflow:hidden}.powerSweet{position:absolute;left:44%;width:20%;inset-block:0;background:#c7f36c}.powerMeter #powerMarker{position:absolute;left:0;height:100%;width:4px;background:white;box-shadow:0 0 6px #0a1009;transform:translateX(-50%)}.powerControl button{min-width:92px}
+.miniConfetti{position:absolute;inset:0;overflow:hidden;z-index:9;pointer-events:none}.miniConfetti i{position:absolute;left:var(--x);top:-15px;width:7px;height:10px;background:var(--color);border-radius:1px;animation:miniRain 1.7s var(--delay) ease-in both}@keyframes miniRain{0%{transform:translateY(0) rotate(0);opacity:1}88%{opacity:1}100%{transform:translateY(62vh) rotate(var(--spin));opacity:0}}
+.modePicker{display:grid;gap:13px}
+.shootPanel{grid-column:1/-1}.shootPanel p{color:#a9bda9;font-size:.91rem;margin:12px 0}.shootInviteRow{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:15px}.shootInviteRow select{flex:1;max-width:300px;min-width:140px}.shootScores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.shootScores>div{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px;background:#18271d;border:1px solid #354d39;border-radius:10px;flex-wrap:wrap}.shootScores strong{font-size:1.5rem;color:var(--accent)}.shootScores span{font-size:.7rem;color:#9eb1a4}.shootStage{max-width:500px;margin:auto}.shootStage .penaltyScene{min-height:0;aspect-ratio:1.45}.shootMeta{max-width:500px;margin:10px auto 0;display:flex;justify-content:space-between;gap:12px;font-size:.75rem;color:#a8bba8}.shootPanel .shootInviteRow:last-child{justify-content:flex-end}.shootPanel .shootInviteRow:has(select){justify-content:flex-start}.noKickTransition .penaltyBall,.noKickTransition .keeper{transition:none}
+.lobbyStats .lobbyGameName{font-size:clamp(1rem,2.1vw,1.7rem)}
+.quizWrap{max-width:1050px;margin:auto}.quizProgress{display:flex;justify-content:space-between;margin:22px 0 7px;font-size:.85rem;color:#b4c5b4}.quizProgress b{color:var(--accent);font-variant-numeric:tabular-nums}.quizTrack{height:5px;border-radius:10px;background:#304638;overflow:hidden;margin-bottom:20px}.quizTrack i{display:block;height:100%;background:var(--accent);transition:width .3s}.quizLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}.quizCompare{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:9px}.quizCard{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px;background:linear-gradient(150deg,#20392a,#131e18);border:1px solid #4e6c51;border-radius:14px}.quizCard h2{font-size:clamp(1.11rem,2vw,1.5rem);overflow-wrap:anywhere}.quizCard strong{font-size:clamp(2.7rem,5vw,4.5rem);color:var(--accent);font-variant-numeric:tabular-nums}.quizCard small{color:#adc2ae;font-size:.7rem}.mysteryStat{background:linear-gradient(140deg,#172821,#31432a)}.quizVs{color:#9db29e;font-size:.72rem;font-weight:800}.quizBoard p{margin:18px 0;color:#aebfb0;text-align:center;font-size:.9rem}.quizChoices{display:flex;gap:10px}.quizChoices button{flex:1;min-width:0;min-height:50px}.quizReveal{text-align:center;margin:18px 0}.quizReveal strong{font-size:1.45rem;color:var(--accent)}.quizManager{display:flex;align-items:center;gap:10px;border-bottom:1px solid #405344;padding:13px 0}.quizManager:last-child{border-bottom:none}.quizAvatar{width:36px;flex:none}.quizAvatar svg{width:32px;height:35px}.quizManager>div{flex:1;min-width:0;overflow-wrap:anywhere}.quizManager small{display:block;color:#a5b8a5;font-size:.72rem}.quizManager strong small{display:inline}.quizManager b{font-size:1.45rem;color:var(--accent)}
+@media(max-width:680px){.warmupStack{padding-right:10px}.warmCards .warmCard.rear{transform:translate(9px,9px) rotate(1.5deg) scale(.98)}.quizLayout{grid-template-columns:1fr}.quizCard{min-height:166px;padding:7px}.shootScores>div{padding:9px}.shootScores>div small{width:100%}.shootMeta{font-size:.69rem}}
+@media(prefers-reduced-motion:reduce){.warmCards .warmCard{transition:none}.miniConfetti i{animation:none;display:none}}
+.warmCards{align-items:stretch}.warmCards .warmCard .penaltyFoot{margin-top:auto}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg>BLIND<span>XI</span></div>
@@ -719,6 +744,120 @@ const leaguePlayers = {
 }
 
 const pool=[...defenders,...midfield,...forwards,...extra];
+// Multiplayer knowledge game and lobby shootout. All private moves stay in the
+// authoritative game state until everyone involved has locked their answer.
+const worldCupCareer=[
+ ['Miroslav Klose',16,24],['Ronaldo Nazário',15,19],['Gerd Müller',14,13],['Just Fontaine',13,6],['Lionel Messi',13,26],['Pelé',12,14],['Sándor Kocsis',11,5],['Jürgen Klinsmann',11,17],['Helmut Rahn',10,10],['Gabriel Batistuta',10,12],['Gary Lineker',10,12],['Teófilo Cubillas',10,13],['Thomas Müller',10,19],['Grzegorz Lato',10,20]
+]
+// FIFA's Qatar 2022 final tournament scoring table (not qualifiers or shootouts).
+const qatarScorers=[['Kylian Mbappé',8],['Lionel Messi',7],['Olivier Giroud',4],['Julián Álvarez',4],['Gonçalo Ramos',3],['Richarlison',3],['Harry Kane',2]]
+function makeQuestions(){
+ const categories=[
+  ['Men’s World Cup career goals · through 2022',worldCupCareer,1],
+  ['Men’s World Cup career appearances · through 2022',worldCupCareer,2],
+  ['Qatar 2022 World Cup goals',qatarScorers,1]
+ ]
+ const questions=[]
+ for(const [label,rows,k] of categories){
+  const pairs=[]
+  for(let a of rows)for(let b of rows)if(a!==b&&a[k]!==b[k])pairs.push({label,a:a[0],b:b[0],known:a[k],answer:b[k]})
+  questions.push(...shuffled(pairs).slice(0,label.startsWith('Qatar')?2:4))
+ }
+ return shuffled(questions)
+}
+function partyId(g){g.partySerial=(g.partySerial||0)+1;return g.partySerial}
+function partySeat(role){return role===-1?0:Number.isInteger(role)&&role>0?role:-1}
+function partyPresent(g,m,i){return Number.isInteger(i)&&i>=0&&i<g.teams.length&&m.present?.[i]===true}
+function shootoutView(g){
+ const d=g.shootout;if(!d)return null
+ return {id:d.id,seats:d.seats,phase:d.phase,kick:d.kick,scores:d.scores.slice(),locked:d.choices.map(x=>x!==null),last:d.last?{...d.last}:null}
+}
+function cancelShootout(g,seat){
+ if(g.shootout?.seats.includes(seat)){g.shootout=null;g.revision++}
+}
+function shootoutAction(g,role,m){
+ if(g.phase!=='lobby')return 'Shootouts are only available in the lobby.'
+ const me=partySeat(role),d=g.shootout
+ if(me<0||me>=g.teams.length||!Number.isInteger(me))return 'Invalid manager.'
+ if(m.type!=='shootPick'&&m.rev!==g.revision)return 'The lobby changed. Try again.'
+ if(m.type==='shootInvite'){
+  if(d&&d.phase!=='finished')return 'A shootout is already in progress.'
+  if(me===m.seat||!partyPresent(g,m,me)||!partyPresent(g,m,m.seat))return 'Choose another connected manager.'
+  g.shootout={id:partyId(g),seats:[me,m.seat],phase:'invite',kick:0,scores:[0,0],choices:[null,null],last:null}
+ }else{
+  if(!d)return 'No shootout is open.'
+  const i=d.seats.indexOf(me)
+  if(m.type==='shootCancel'){
+   if(i<0&&role!==-1)return 'Only the participants or host can close the shootout.'
+   g.shootout=null
+  }else if(m.type==='shootAccept'){
+   if(i!==1||d.phase!=='invite'||!d.seats.every(s=>partyPresent(g,m,s)))return 'Only the invited manager can accept while both players are connected.'
+   d.phase='pick'
+  }else if(m.type==='shootPick'){
+   if(i<0||d.phase!=='pick'||m.name!==d.id+':'+d.kick||d.choices[i]!==null||![0,1,2].includes(m.amount))return 'This kick is not available.'
+   d.choices[i]=m.amount
+   if(d.choices.every(x=>x!==null)){
+    const shooter=d.kick%2,shot=d.choices[shooter],dive=d.choices[1-shooter],goal=shot!==dive
+    if(goal)d.scores[shooter]++
+    d.last={shot,dive,goal,shooter};d.phase=d.kick===9?'finished':'reveal'
+   }
+  }else if(m.type==='shootNext'){
+   if(i<0||d.phase!=='reveal'||m.name!==d.id+':'+d.kick)return 'Wait for the players.'
+   d.kick++;d.choices=[null,null];d.last=null;d.phase='pick'
+  }else return 'Unknown shootout action.'
+ }
+ g.revision++
+}
+function startQuiz(g,now){
+ g.shootout=null;g.phase='quiz';g.started=true
+ g.quiz={id:partyId(g),questions:makeQuestions(),round:0,phase:'guess',scores:g.teams.map(()=>0),guesses:g.teams.map(()=>null),deadline:now+20000}
+}
+function revealQuiz(g){
+ const q=g.quiz,p=q.questions[q.round],correct=p.answer>p.known?'higher':'lower'
+ q.guesses.forEach((x,i)=>{if(x===correct)q.scores[i]++})
+ q.phase=q.round===q.questions.length-1?'finished':'reveal';q.deadline=0
+}
+function quizView(g){
+ const q=g.quiz
+ if(!q)return null
+ const {label,a,b,known,answer}=q.questions[q.round]
+ return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
+}
+function quizRoomView(g){
+ return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
+}
+function quizAction(g,role,m,now){
+ const me=partySeat(role)
+ if(!Number.isInteger(me)||me<0||me>=g.teams.length)return 'Invalid manager.'
+ if(m.type!=='quizGuess'&&m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(m.type==='name'){
+  if(g.phase!=='lobby'||m.seat!==me)return 'Change your own name in the lobby.'
+  const n=String(m.name||'').trim().replace(/\s+/g,' ')
+  if(!n||n.length>18||g.teams.some((x,i)=>i!==me&&x.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
+  g.teams[me]=n
+ }else if(m.type==='start'){
+  if(role!==-1||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when all managers have joined.'
+  startQuiz(g,now)
+ }else if(m.type==='quizGuess'){
+  const q=g.quiz
+  if(g.phase!=='quiz'||q.phase!=='guess'||now>=q.deadline||m.name!==q.id+':'+q.round||q.guesses[me]!==null||![0,1].includes(m.amount))return 'This answer is no longer available.'
+  q.guesses[me]=m.amount===1?'higher':'lower'
+  if(q.guesses.every(x=>x!==null))revealQuiz(g)
+ }else if(m.type==='quizNext'){
+  const q=g.quiz
+  if(role!==-1||g.phase!=='quiz'||q.phase!=='reveal')return 'Only the host can advance the revealed round.'
+  q.round++;q.phase='guess';q.guesses=g.teams.map(()=>null);q.deadline=now+20000
+ }else if(m.type==='reset'){
+  if(role!==-1)return 'Only the host can restart.'
+  g.phase='lobby';g.started=false;g.quiz=null;g.shootout=null
+ }else return 'This action is not part of Higher or Lower.'
+ g.revision++
+}
+function quizClock(g,now){
+ if(g.phase!=='quiz'||g.quiz.phase!=='guess'||now<g.quiz.deadline)return false
+ revealQuiz(g);g.revision++;return true
+}
+
 const formations={
  '4-3-3':[['LW','ST','RW'],['CM','CM','CM'],['LB','CB','CB','RB'],['GK']],
  '4-4-2':[['ST','ST'],['LW','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
@@ -813,6 +952,11 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  return g
 }
 function createLobby(players,budget,options={}){
+ if(options?.gameMode==='higher-lower'){
+  if(!roomSettings(players,budget))return null
+  const g=fresh(teamNames([],players),true,budget,'4-3-3',true)
+  g.gameMode='higher-lower';return g
+ }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
 }
@@ -893,6 +1037,7 @@ function teamNames(current,count){
  return result
 }
 function view(g){
+ if(g.gameMode==='higher-lower')return quizRoomView(g)
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
@@ -912,7 +1057,7 @@ function view(g){
  const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- return {teams,settings,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ return {teams,settings,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function reversePrice(g,now=Date.now()){
  const r=g.reverse
@@ -976,6 +1121,7 @@ function marketAction(g,role,m){
  nextMarketTurn(g)
 }
 function advanceClock(g,now=Date.now()){
+ if(g.gameMode==='higher-lower')return quizClock(g,now)
  if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
  const s=view(g)
  if(g.settings?.mode==='reverse'){
@@ -989,6 +1135,8 @@ function advanceClock(g,now=Date.now()){
  return !action(g,seat||-1,{type:only?'bid':'pass',seat,amount:only?1:undefined,rev:g.revision},now)
 }
 function action(g,role,m,now=Date.now()){
+ if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
+ if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
@@ -1019,7 +1167,7 @@ function action(g,role,m,now=Date.now()){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
     Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
    }
-   g.phase='auction';resetClock(g,now,true)
+   g.shootout=null;g.phase='auction';resetClock(g,now,true)
   }
   g.revision++;return
  }
@@ -1046,6 +1194,7 @@ function action(g,role,m,now=Date.now()){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
+  g.shootout=null
   Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){
@@ -1290,6 +1439,7 @@ function center(){
 function render(s){
  state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
  if(s.phase==='lobby'){renderLobby();return}
+ if(s.phase==='quiz'){renderQuiz();return}
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
@@ -1383,6 +1533,138 @@ document.addEventListener('click',e=>{
  }
 })
 
+const shotZones=['Left','Centre','Right']
+function pitchScene({id='',crossbar=false,disabled=false,verb='Shoot',message='Pick a target in the goal'}={}){
+ return `<div class="penaltyScene ${crossbar?'crossbarScene':''}" ${id?'id="'+id+'"':''}>
+ <div class="penaltySky"></div><div class="penaltyGrass"></div><div class="penaltyBox"></div>
+ <div class="penaltyGoal"><div class="goalNet"></div>${crossbar?'<div class="barTarget" aria-hidden="true"></div>':`<div class="targetRow">${shotZones.map((zone,i)=>`<button type="button" class="shotTarget" data-shot="${i}" aria-label="${verb} ${zone.toLowerCase()}" ${disabled?'disabled':''}><span></span></button>`).join('')}</div><div class="keeper" aria-hidden="true"><i class="keeperHead"></i><i class="keeperBody"></i><i class="keeperArms"></i><i class="keeperLegs"></i></div>`}</div>
+ <div class="penaltyArc"></div><div class="penaltySpot"></div><div class="penaltyBall" aria-hidden="true"><i></i></div>
+ <div class="penaltyResult" role="status">${esc(message)}</div></div>`
+}
+function warmupCard(cross=false){
+ const id=cross?'crossbar':'penalty',name=cross?'Crossbar challenge':'Penalty challenge'
+ return `<article class="welcomeVisual penaltyVisual warmCard ${cross?'rear':'front'}" id="${id}Card" ${cross?'inert aria-hidden="true"':''}>
+ <div class="penaltyHeader"><div><span class="eyebrow"><span></span> Warm-up</span><h2>${name}</h2></div><div class="penaltyScore"><strong id="${id}Score">0/5</strong><small>${cross?'Hits':'Goals'} / 5 shots</small></div></div>
+ ${pitchScene({id:id+'Scene',crossbar:cross,message:cross?'Stop the power marker in the target zone':'Pick a target in the goal'})}
+ ${cross?'<div class="powerControl"><div class="powerMeter" aria-label="Power meter"><i class="powerSweet"></i><i id="powerMarker"></i></div><button class="yellow" id="crossbarShoot">Shoot</button></div>':''}
+ <div class="penaltyFoot"><div class="attemptDots" id="${id}Dots" aria-label="Shot results">${'<i></i>'.repeat(5)}</div><button id="${id}Reset" class="plain" type="button">Restart</button></div></article>`
+}
+function warmupStack(){
+ return `<div class="warmupStack"><div class="warmTabs" role="tablist" aria-label="Warm-up games"><button role="tab" aria-selected="true" aria-controls="penaltyCard" data-warm="penalty">Penalty</button><button role="tab" aria-selected="false" aria-controls="crossbarCard" data-warm="crossbar">Crossbar</button></div><div class="warmCards">${warmupCard()}${warmupCard(true)}</div></div>`
+}
+function miniConfetti(scene){
+ const layer=document.createElement('div');layer.className='miniConfetti';layer.setAttribute('aria-hidden','true')
+ for(let i=0;i<28;i++){const conf=document.createElement('i');conf.style.setProperty('--x',((i*37)%99)+'%');conf.style.setProperty('--delay',(i%7)*.07+'s');conf.style.setProperty('--spin',(i%2?1:-1)*(210+i*11)+'deg');conf.style.setProperty('--color',['#c7f36c','#f5df86','#74d9b5','#f2f5e9'][i%4]);layer.append(conf)}
+ scene.append(layer);setTimeout(()=>layer.remove(),2300)
+}
+function bindWarmup(){
+ let active='penalty'
+ const tabs=[...document.querySelectorAll('[data-warm]')]
+ const games={}
+ const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ for(const id of ['penalty','crossbar']){
+  const cross=id==='crossbar',scene=$('#'+id+'Scene'),score=$('#'+id+'Score'),dots=$('#'+id+'Dots'),result=scene.querySelector('.penaltyResult'),buttons=cross?[$('#crossbarShoot')]:[...scene.querySelectorAll('[data-shot]')]
+  let hits=0,shots=0,busy=false,generation=0,start=Date.now(),power=0,raf=0
+  const message=cross?'Stop the marker in the green zone':'Pick a target in the goal'
+  function tick(){
+   if(active!==id||screen!=='home'||!scene.isConnected)return
+   if(!busy&&shots<5){const t=((Date.now()-start)%1500)/750;power=t<=1?t:2-t;$('#powerMarker').style.left=power*100+'%'}
+   raf=requestAnimationFrame(tick)
+  }
+  function update(){score.textContent=hits+'/5';buttons.forEach(b=>b.disabled=busy||shots>=5)}
+  function clear(){scene.classList.remove('shooting','goal','saved','barHit','barHigh','barLow');for(const k of ['--shot-x','--keeper-x'])scene.style.removeProperty(k)}
+  function reset(){
+   generation++;hits=shots=0;busy=false;start=Date.now();power=0
+   clear();scene.querySelector('.miniConfetti')?.remove();dots.innerHTML='<i></i>'.repeat(5);result.textContent=message;update()
+  }
+  function shoot(zone){
+   if(active!==id||busy||shots>=5)return
+   busy=true;update();clear()
+   const turn=++generation,dive=Math.floor(Math.random()*3),goal=cross?power>=.44&&power<=.64:zone!==dive
+   if(cross)scene.classList.add(goal?'barHit':power>.64?'barHigh':'barLow')
+   scene.style.setProperty('--shot-x',cross?0:zone-1);scene.style.setProperty('--keeper-x',dive-1);scene.classList.add('shooting');result.textContent='Shot taken…'
+   setTimeout(()=>{
+    if(turn!==generation||screen!=='home'||!scene.isConnected)return
+    shots++;if(goal)hits++;dots.children[shots-1]?.classList.add(goal?'hit':'miss');scene.classList.add(goal?'goal':'saved')
+    result.textContent=shots===5?(hits===5?'PERFECT 5/5!':hits+'/5 · Round complete'):goal?(cross?'CROSSBAR!':'GOAL!'):(cross?'MISSED!':'SAVED!')
+    if(shots===5&&hits===5)miniConfetti(scene)
+    update()
+    setTimeout(()=>{if(turn!==generation||screen!=='home'||!scene.isConnected)return;busy=false;if(shots<5){clear();result.textContent=message;start=Date.now()}update()},reduced?30:850)
+   },reduced?30:600)
+  }
+  buttons.forEach(b=>b.onclick=()=>shoot(cross?1:Number(b.dataset.shot)))
+  $('#'+id+'Reset').onclick=reset
+  games[id]={activate(){if(cross&&typeof requestAnimationFrame==='function'){start=Date.now();if(raf)cancelAnimationFrame(raf);tick()}},deactivate(){if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf)}}
+ }
+ for(const tab of tabs)tab.onclick=()=>{
+  const next=tab.dataset.warm;if(next===active)return
+  games[active].deactivate();active=next
+  for(const id of ['penalty','crossbar']){
+   const el=$('#'+id+'Card'),on=id===active;el.classList.toggle('front',on);el.classList.toggle('rear',!on);el.inert=!on;el.setAttribute('aria-hidden',String(!on))
+  }
+  tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.warm===active)))
+  games[active].activate()
+ }
+}
+function lobbyShootout(){
+ const d=state.shootout,me=role<0?0:role,host=role<0
+ const available=state.teams.map((t,i)=>({t,i})).filter(({i})=>i!==me&&(i===0?online:connected[i]))
+ let body=''
+ if(!d){
+  body=`<p>Challenge one manager to five penalties each. Everyone else can watch.</p>${available.length?`<div class="shootInviteRow"><select id="shootOpponent" aria-label="Opponent">${available.map(({t,i})=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><button class="yellow" id="shootInvite">Challenge</button></div>`:'<span class="statusPill">Waiting for another manager</span>'}`
+ }else{
+  const i=d.seats.indexOf(me),participants=d.seats.map(s=>state.teams[s].name),shooter=d.kick%2,token=d.id+':'+d.kick
+  const score=`<div class="shootScores">${participants.map((name,j)=>`<div><small>${esc(name)}</small><strong>${d.scores[j]}</strong><span>${Math.floor((d.kick+(d.phase==='reveal'||d.phase==='finished'?1:0)+(j===0?1:0))/2)} / 5 shots</span></div>`).join('')}</div>`
+  const close=(i>=0||host)?'<button class="plain" id="shootCancel">'+(d.phase==='finished'?'Close':'Cancel shootout')+'</button>':''
+  if(d.phase==='invite'){
+   body=`<p><strong>${esc(participants[0])}</strong> challenged <strong>${esc(participants[1])}</strong>.</p><div class="shootInviteRow">${i===1?'<button class="yellow" id="shootAccept">Accept challenge</button>':'<span class="statusPill">Waiting for acceptance</span>'}${close}</div>`
+  }else{
+   const picking=d.phase==='pick',canPick=i>=0&&picking&&!d.locked[i]&&online,ended=d.phase==='finished'
+   const status=ended?(d.scores[0]===d.scores[1]?'Draw!':participants[d.scores[0]>d.scores[1]?0:1]+' wins!'):d.phase==='reveal'?(d.last.goal?'GOAL!':'SAVED!'):i<0?'Watching · '+participants[shooter]+' to shoot':d.locked[i]?'Choice locked · waiting for opponent':i===shooter?'Your shot · choose a target':'Your save · choose a dive'
+   body=score+`<div class="shootStage">${pitchScene({id:'lobbyShootScene',disabled:!canPick,verb:i===shooter?'Shoot':'Dive',message:status})}</div>
+   <div class="shootMeta"><span>${ended?'Shootout complete':'Kick '+(d.kick+1)+' / 10 · '+esc(participants[shooter])+' shooting'}</span><span>${i<0?'Spectator':picking&&!d.seats.every(s=>s===0?online:connected[s])?'Opponent disconnected':picking?d.locked.filter(Boolean).length+'/2 locked':''}</span></div>
+   <div class="shootInviteRow">${d.phase==='reveal'&&i>=0?`<button class="yellow" id="shootNext" data-token="${token}">Next kick</button>`:''}${close}</div>`
+  }
+ }
+ return `<section class="lobbyPanel shootPanel"><div class="panelTitle"><h2>Penalty shootout</h2><span class="statusPill">${d?'Live warm-up':'2 players'}</span></div>${body}</section>`
+}
+let lastShootAnimation=''
+function bindLobbyShootout(){
+ const d=state.shootout
+ if($('#shootInvite'))$('#shootInvite').onclick=()=>send('shootInvite',Number($('#shootOpponent').value))
+ if($('#shootAccept'))$('#shootAccept').onclick=()=>send('shootAccept')
+ if($('#shootCancel'))$('#shootCancel').onclick=()=>send('shootCancel')
+ if(!d)return
+ const token=d.id+':'+d.kick
+ if($('#shootNext'))$('#shootNext').onclick=()=>send('shootNext',undefined,token)
+ const scene=$('#lobbyShootScene')
+ if(!scene)return
+ scene.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>send('shootPick',undefined,token,Number(b.dataset.shot)))
+ if(d.last){
+  const animate=()=>{if(!scene.isConnected)return;scene.style.setProperty('--shot-x',d.last.shot-1);scene.style.setProperty('--keeper-x',d.last.dive-1);scene.classList.add('shooting',d.last.goal?'goal':'saved')}
+  const key=code+':'+token
+  if(lastShootAnimation!==key){lastShootAnimation=key;if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(animate));else animate()}else{scene.classList.add('noKickTransition');animate()}
+ }
+}
+function renderQuiz(){
+ const q=state.quiz,me=role<0?0:role,host=role<0,live=q.phase==='guess',done=q.phase==='finished'
+ const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small>${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ showEntry(`<div class="quizWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Higher or Lower</h1><p>${done?'Final scores':q.label}</p></div><button class="plain" id="leaveQuiz">Leave room</button></div>
+ <div class="quizProgress"><span>Round ${q.round} / ${q.total}</span><b id="quizClock">${live?'20s':done?'Complete':'Revealed'}</b></div><div class="quizTrack"><i style="width:${q.round/q.total*100}%"></i></div>
+ <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h2>${esc(q.a)}</h2><strong>${q.known}</strong></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>Compare</small><h2>${esc(q.b)}</h2><strong>${live?'?':q.answer}</strong></div></div>
+ ${live?`<p>Does ${esc(q.b)} have a higher or lower number?</p><div class="quizChoices"><button class="yellow" data-guess="1" ${q.locked[me]||!online?'disabled':''}>↑ Higher</button><button class="plain" data-guess="0" ${q.locked[me]||!online?'disabled':''}>↓ Lower</button></div><p role="status">${q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`<div class="quizReveal"><strong>${done?(winners.length>1?'Draw · '+esc(winners.join(' & ')):esc(winners[0])+' wins!'):(q.guesses[me]===q.correct?'Correct!':'The answer was '+q.correct)}</strong><p>${esc(q.label)} · ${q.known} vs ${q.answer}</p></div>${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
+ $('#leaveQuiz').onclick=()=>confirmAction('Leave this game?','You can rejoin if the room is still open.','Leave room',leave)
+ document.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>send('quizGuess',undefined,q.id+':'+(q.round-1),Number(b.dataset.guess)))
+ if($('#quizNext'))$('#quizNext').onclick=()=>send(done?'reset':'quizNext')
+ updateQuizClock()
+}
+function updateQuizClock(){
+ if(screen!=='quiz'||state?.quiz?.phase!=='guess')return
+ const el=$('#quizClock');if(el)el.textContent=Math.max(0,Math.ceil((state.quiz.deadline-Date.now()-clockOffset)/1000))+'s'
+}
+if(typeof setInterval==='function')setInterval(updateQuizClock,250)
+
 const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
@@ -1394,46 +1676,32 @@ function fieldDiagram(formation,mini=false){
  const rows=formations[formation]
  return '<div class="shapePitch '+(mini?'mini':'')+'" aria-hidden="true"><div class="pitchMark"></div>'+rows.map((row,r)=>row.map((pos,c)=>'<span class="shapeDot" style="left:'+((c+1)*100/(row.length+1))+'%;top:'+([14,39,66,89][r])+'%">'+(mini?'':(['4-4-2','4-5-1','3-5-2'].includes(formation)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos))+'</span>').join('')).join('')+'</div>'
 }
-function penaltyChallenge(){
- return `<div class="penaltyHeader"><div><span class="eyebrow"><span></span> Warm-up</span><h2>Penalty challenge</h2></div><div class="penaltyScore"><strong id="penaltyScore">0/0</strong><small>Goals / shots</small></div></div>
- <div class="penaltyScene" id="penaltyScene">
-  <div class="penaltySky"></div><div class="penaltyGrass"></div><div class="penaltyBox"></div>
-  <div class="penaltyGoal"><div class="goalNet"></div><div class="targetRow">${['Left','Centre','Right'].map((zone,i)=>`<button type="button" class="shotTarget" data-shot="${i}" aria-label="Shoot ${zone.toLowerCase()}"><span></span></button>`).join('')}</div><div class="keeper" aria-hidden="true"><i class="keeperHead"></i><i class="keeperBody"></i><i class="keeperArms"></i><i class="keeperLegs"></i></div></div>
-  <div class="penaltyArc"></div><div class="penaltySpot"></div><div class="penaltyBall" aria-hidden="true"><i></i></div>
-  <div class="penaltyResult" id="penaltyResult" role="status">Pick a target in the goal</div>
- </div><div class="penaltyFoot"><span>Pick your spot. Beat the keeper.</span><button id="penaltyReset" class="plain" type="button">Reset score</button></div>`
-}
-function bindPenalty(){
- let goals=0,shots=0,busy=false,generation=0
- const scene=$('#penaltyScene'),result=$('#penaltyResult'),score=$('#penaltyScore'),targets=[...document.querySelectorAll('[data-shot]')]
- const setTargets=disabled=>targets.forEach(b=>b.disabled=disabled)
- const resetShot=()=>{scene.classList.remove('shooting','goal','saved');scene.style.removeProperty('--shot-x');scene.style.removeProperty('--keeper-x');busy=false;setTargets(false)}
- for(const button of targets)button.onclick=()=>{
-  if(busy)return
-  busy=true;setTargets(true);const turn=++generation,zone=Number(button.dataset.shot),dive=Math.floor(Math.random()*3),goal=zone!==dive
-  scene.style.setProperty('--shot-x',[-1,0,1][zone]);scene.style.setProperty('--keeper-x',[-1,0,1][dive]);scene.classList.add('shooting');result.textContent='Shot taken…'
-  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
-  setTimeout(()=>{if(turn!==generation||screen!=='home')return;shots++;if(goal)goals++;score.textContent=goals+'/'+shots;scene.classList.add(goal?'goal':'saved');result.textContent=goal?'GOAL!':'SAVED!';setTimeout(()=>{if(turn!==generation||screen!=='home')return;resetShot();result.textContent='Pick your next target'},reduced?50:850)},reduced?20:600)
- }
- $('#penaltyReset').onclick=()=>{generation++;goals=shots=0;score.textContent='0/0';resetShot();result.textContent='Pick a target in the goal'}
-}
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
- <div class="welcomeCopy"><div class="eyebrow"><span></span> Multiplayer football auction</div><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Bid on mystery footballers, outsmart your friends and assemble the strongest starting eleven.</p>
+ <div class="welcomeCopy"><div class="eyebrow"><span></span> Multiplayer football games</div><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
  <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
- </div><div class="welcomeVisual penaltyVisual">${penaltyChallenge()}</div>
+ </div>${warmupStack()}
  </div>`,'home')
- $('#hostChoice').onclick=()=>hostScreen()
+ $('#hostChoice').onclick=()=>modeScreen()
  $('#joinChoice').onclick=()=>joinScreen()
  if(typeof localPlay==='function')$('#sharedChoice').onclick=()=>localPlay()
- bindPenalty()
+ bindWarmup()
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
  return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+}
+function modeScreen(){
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker"><button class="entryChoice primary" id="auctionMode"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Blind XI auction</strong><small>Bid, build and compete for the best starting XI.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="higherMode"><span class="choiceIcon">↑↓</span><span><strong>Higher or Lower</strong><small>Compare football stats in ten rounds against your friends.</small></span><span class="chevron">→</span></button></div></div>`,'mode')
+ $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup()
+}
+function quizSetup(count=2,message=''){
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>Higher or Lower</h1><p>Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">World Cup career goals and appearances through 2022, plus Qatar 2022 goals. No auction budget needed.</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
+ $('#backHome').onclick=modeScreen
+ $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:'higher-lower'})}catch(err){quizSetup(n,err.message)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
 function hostScreen(count=2,budget=100,message='',options={}){
  const o=normalizeOptions(options)
@@ -1461,7 +1729,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <p class="fieldHint">League mode includes players who have played in that league. Filters may limit formations or room sizes.</p>
  <p id="poolStatus" class="poolStatus" role="status"></p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p>
  <button id="createSubmit" class="yellow flowSubmit" type="submit">Create lobby <span>→</span></button></form></div>`,'setup')
- $('#backHome').onclick=()=>homeScreen()
+ $('#backHome').onclick=()=>modeScreen()
  document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{$('#setupBudget').value=b.dataset.budget})
  const readRules=()=>normalizeOptions({
   mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
@@ -1509,28 +1777,29 @@ function renderLobby(force=false){
  const stamp=lobbySnapshot()
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
  lastLobby=stamp;const host=role<0,ready=lobbyReady(),n=state.teams.length,joined=1+state.teams.slice(1).filter((_,i)=>connected[i+1]).length
- const shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
- showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.'}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
- <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div><div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div></div><div class="settingsChips">${settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
+ const quiz=state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
+ showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div><button class="plain leaveLobby" id="leaveLobby">Leave room ${icon('close')}</button></div>
+ <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?'<div><small>Game mode</small><strong class="lobbyGameName">Higher or Lower</strong></div><div><small>Rounds</small><strong>10</strong></div>':`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?'<span>20s per round</span><span>1 point per correct answer</span>':settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'All connected':joined+' of '+n+' connected'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
   const mine=role<0?i===0:role===i,on=i===0?online:!!connected[i],held=!!taken[i]
   const status=i===0?'Host':on?'Connected':held?'Reconnecting':'Waiting for player'
   return `<div class="lobbySeat t${i} ${on?'present':'empty'}"><div class="seatAvatar">${on?crest(i):icon('users')}</div><div class="seatInfo"><strong>${on||held?esc(t.name):'Open seat'}${mine?' <small> (you)</small>':''}</strong><span><i></i>${status}</span></div>${mine?'<button class="plain seatEdit" data-act="name" data-i="'+i+'" aria-label="Edit team name">'+icon('edit')+'</button>':host&&held?'<button class="plain seatEdit" data-release="'+i+'">Remove</button>':''}</div>`
  }).join('')}</div><div class="inviteBlock"><label>Room code</label><div class="lobbyCode"><strong>${esc(code)}</strong><button class="plain" id="copyLobbyCode" aria-label="Copy room code">${icon('copy')}</button></div><button id="copyLobbyLink" class="entryChoice compact" ${location.protocol==='file:'?'hidden':''}><span>${icon('invite')} Copy invite link</span><span>→</span></button>${host&&!online&&typeof transportRetry==='function'?'<button id="retryLobby" class="plain">Retry connection</button>':''}<small id="lobbyConnection">${typeof lobbyConnectionHint==='function'?esc(lobbyConnectionHint()):'Share the code or link with your friends.'}</small></div>
- </section><section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
+ </section>${quiz?`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>How to play</h2><span class="statusPill">10 rounds</span></div><p>Compare the mystery statistic against the visible one. Everyone chooses Higher or Lower privately; answers reveal when everyone locks in or the timer expires.</p><p class="fieldHint">Most correct answers wins. Equal scores share first place.</p>${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start game':'Waiting for players'} →</button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}</section>`:`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(ready?'Choose the same formation for every manager.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
  <div class="formationGrid">${Object.keys(formations).map(f=>{
   let allowed=enabled.includes(f),selected=!randomShape&&f===shape
   return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&ready&&allowed&&!randomShape?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough eligible players for this formation'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'Unavailable'}</small></span>${selected?'<i>✓</i>':''}</button>`
  }).join('')}</div>
  <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':!online?'Connecting…':'Waiting for '+(n-joined)+' manager'+(n-joined===1?'':'s')} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
- </section></div></div>`,'lobby')
+ </section>`}${lobbyShootout()}</div></div>`,'lobby')
  $('#leaveLobby').onclick=()=>confirmAction('Leave this room?',host?'If you close this room, your friends may disconnect.':'You can rejoin with the same room code.','Leave room',leave)
  $('#copyLobbyCode').onclick=()=>copy(code)
  $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
  document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))
  document.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>transportDrop(Number(b.dataset.release)))
+ bindLobbyShootout()
  if(host)$('#startRound').onclick=()=>send('start')
  if(host&&!online&&typeof transportRetry==='function'&&$('#retryLobby'))$('#retryLobby').onclick=()=>transportRetry()
 }
@@ -1580,7 +1849,7 @@ function updateSeats(){
  let i=+b.dataset.drop
  if(lan){api({type:'drop',seat:i}).then(accept).catch(err=>setRoomStatus(err.message));return}
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  if(game.duel){game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()}
  updateSeats()
  })
@@ -1604,7 +1873,7 @@ function bindGuest(c){
   if(links[seat]!==c)return
   if(m.type==='leave'){transportDrop(seat);return}
   if(advanceClock(game))notifyGuests()
-  const err=action(game,seat,{...m,ready:false});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
+  const err=action(game,seat,{...m,ready:false,present:connected.map((v,i)=>i===0?online:v)});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
  const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
  c.on('close',closed);c.on('error',closed)
@@ -1730,7 +1999,7 @@ async function transportDrop(i){
  if(lan){try{accept(await api({type:'drop',seat:i}))}catch(e){notice(e.message)}return}
  if(role!==-1||!seatKeys[i])return
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()
 }
 async function send(type,seat,name,amount){
@@ -1740,7 +2009,7 @@ async function send(type,seat,name,amount){
  if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
   if(advanceClock(game))notifyGuests()
-  const err=action(game,-1,{...m,ready:lobbyReady()});if(err){notice(err);return false}
+  const err=action(game,-1,{...m,ready:lobbyReady(),present:connected.map((v,i)=>i===0?online:v)});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }
