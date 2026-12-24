@@ -43,7 +43,7 @@ function homeScreen(){
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
- return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' forced-buy passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(){
  const art=[
@@ -77,7 +77,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
 
  <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length-1-Number(o.passLimit===3)>0?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
- <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Passes per manager</strong><small>Total passes for the entire classic auction</small></span><select id="passLimit" aria-label="Passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+ <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
@@ -115,7 +115,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
   const selected=readRules()
   if(!checkPool())return
-  if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 passes per manager.');return}
+  if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 forced-buy passes per manager.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
   try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}

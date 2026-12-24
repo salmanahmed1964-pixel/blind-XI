@@ -117,6 +117,49 @@ const play=async (p,type,seat,amount)=>{
  return p.run("request(code,{...move,rev:state.rev}).then(d=>{accept(d);return d.state})")
 }
 const fails=async(p,type,seat,amount)=>assert.rejects(()=>play(p,type,seat,amount))
+// Verify the forced-buy rule in a real hosted room, including the two clients'
+// pass buttons, replacement clues and a zero-allowance competitive pass.
+const fhost=await open('',false)
+await fhost.run("transportHost(2,100,{passLimit:2})")
+const fcode=fhost.run('code'),fguest=await open('?room='+fcode,false)
+await fguest.run("transportJoin('"+fcode+"')")
+await sync(fhost)
+for(const p of [fhost,fguest])assert.equal(await p.run("send('lobbyReady',undefined,String(state.lobby.epoch),1)"),true)
+await sync(fhost);await play(fhost,'start');await sync(fguest)
+const fp=JSON.parse(sql.prepare('SELECT payload FROM rooms WHERE code=?').get(fcode).payload)
+fp.g.order=[...fp.g.order.filter(x=>x==='ST'),...fp.g.order.filter(x=>x!=='ST')]
+fp.g.revision++
+sql.prepare('UPDATE rooms SET payload=? WHERE code=?').run(JSON.stringify(fp),fcode)
+await sync(fhost);await sync(fguest)
+assert.equal(fhost.run('state.pos'),'ST')
+assert.ok(!fhost.nodes['#arena'].innerHTML.includes('forcedPass'))
+await play(fhost,'bid',0,1);await sync(fguest)
+await play(fguest,'pass',1);await sync(fhost)
+assert.equal(fguest.run('state.teams[1].passesLeft'),2)
+await play(fhost,'next');await sync(fguest)
+assert.equal(fguest.run('state.forcedBuy'),true)
+assert.ok(fguest.nodes['#arena'].innerHTML.includes('Pass player · 2 left'))
+assert.ok(fguest.nodes['#arena'].innerHTML.includes('Sign for €1M'))
+for(let i=1;i>=0;i--){
+ const before=JSON.parse(sql.prepare('SELECT payload FROM rooms WHERE code=?').get(fcode).payload).g.bags.ST[0][1]
+ await play(fguest,'pass',1);await sync(fhost)
+ const after=JSON.parse(sql.prepare('SELECT payload FROM rooms WHERE code=?').get(fcode).payload).g.bags.ST[0][1]
+ assert.notEqual(before,after)
+ assert.equal(fhost.run('state.lot'),2);assert.equal(fguest.run('state.turn'),1)
+ assert.equal(fguest.run('state.teams[1].money'),100)
+ assert.equal(fguest.run('state.teams[1].passesLeft'),i)
+ assert.equal(fhost.run('JSON.stringify(state.hints)'),fguest.run('JSON.stringify(state.hints)'))
+}
+assert.match(fguest.nodes['#arena'].innerHTML,/data-act="pass"[^>]*disabled[^>]*>Pass player · 0 left/)
+await fails(fguest,'pass',1)
+await play(fguest,'bid',1,1);await sync(fhost)
+await play(fhost,'next');await sync(fguest)
+assert.equal(fhost.run('state.forcedBuy'),false)
+await play(fhost,'pass',0);await sync(fguest)
+assert.match(fguest.nodes['#arena'].innerHTML,/data-act="pass" data-i="1" >Pass<\/button>/)
+await play(fguest,'pass',1);await sync(fhost)
+assert.equal(fguest.run('state.teams[1].passesLeft'),0)
+console.log('PASS: synchronized forced-buy redraws, per-manager counters, exhausted-token enforcement, free ordinary passes')
 await play(a,'reset');await sync(b)
 await fails(b,'budget',1,500)
 for(const invalid of [10,1.5,10000,'120',null])await fails(a,'budget',0,invalid)

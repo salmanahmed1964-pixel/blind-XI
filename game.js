@@ -106,7 +106,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,passUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -226,19 +226,22 @@ function view(g,role,now=Date.now()){
   const wildcardTargets=!g.sold&&g.phase!=='lobby'&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
   const open=naturalOpen||wildcardTargets.length>0
   const limit=normalizeOptions(g.settings).passLimit
-  const passesUsed=g.passUsed?.[i]||0
+  // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
+  const passesUsed=g.forcedPassUsed?.[i]||0
   return {name,players,money,open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
  const turn=!g.duel||g.sold||g.settings?.mode==='reverse'?null:nextBidder(teams,passed,lead,bid,start)
+ const forcedBuy=g.duel&&!g.sold&&(g.phase||'auction')==='auction'&&g.settings?.mode!=='reverse'&&!bid&&turn!==null&&teams.filter(t=>t.open&&t.max>=1).length===1
+ const canForcedRedraw=!!forcedBuy&&g.bags[pos].length>1
  const settings=normalizeOptions(g.settings),mystery=!g.sold&&g.mysteryLots?.includes(index)
  const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g,now))
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={teams,settings,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -321,8 +324,9 @@ function advanceClock(g,now=Date.now()){
  }
  const seat=s.turn;if(seat===null)return false
  const t=s.teams[seat]
- const only=!s.bid&&s.teams.filter(x=>x.open).length===1
- const mustBid=only||t.passesLeft===0
+ // A timer expiry never spends a forced-buy pass. Sign at €1M if obligated;
+ // otherwise withdraw from the competitive lot as before.
+ const mustBid=s.forcedBuy
  // Internal clock actions use the active manager's seat, including wildcard-only slots.
  return !action(g,seat||-1,{type:mustBid?'bid':'pass',seat,amount:mustBid?s.bid+1:undefined,name:mustBid&&!t.naturalOpen?t.wildcardTargets[0]:undefined,rev:g.revision},now)
 }
@@ -428,17 +432,25 @@ function action(g,role,m,now=Date.now()){
   return s.mystery?'Mystery cards have no hints until sold.':'Hints reveal automatically at the price thresholds.'
  }
  else if(m.type==='pass'){
-  if(!s.bid&&s.teams.filter(team=>team.open).length===1)return 'Only your team needs this position.'
-  if(t.passesLeft===0)return 'No passes remaining. You must bid.'
-  g.passUsed=g.passUsed||g.teams.map(()=>0)
-  g.passUsed[m.seat]=(g.passUsed[m.seat]||0)+1
-  g.passed=[...s.passed,m.seat]
-  g.cursor=(m.seat+1)%g.teams.length
-  if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
-   if(s.bid)settle(g,s.pos)
-   else{
-    redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
-    g.opener=(g.opener+1)%g.teams.length
+  if(s.forcedBuy){
+   if(t.passesLeft===0)return 'No forced-buy passes remaining. Sign this player for €1M.'
+   if(!s.canForcedRedraw)return 'No replacement player is available for this position.'
+   // Only the sole eligible manager spends a token. Stay on the same lot,
+   // replace its hidden player, and keep the same manager responsible for it.
+   redraw(g,s.pos)
+   g.forcedPassUsed=g.forcedPassUsed||g.teams.map(()=>0)
+   g.forcedPassUsed[m.seat]=(g.forcedPassUsed[m.seat]||0)+1
+   g.revealed=1;g.passed=null;g.cursor=null;g.opener=m.seat
+  }else{
+   // Competitive withdrawals are always free, including an all-pass redraw.
+   g.passed=[...s.passed,m.seat]
+   g.cursor=(m.seat+1)%g.teams.length
+   if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
+    if(s.bid)settle(g,s.pos)
+    else{
+     redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
+     g.opener=(g.opener+1)%g.teams.length
+    }
    }
   }
  }

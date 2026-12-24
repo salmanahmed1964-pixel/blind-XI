@@ -9,11 +9,13 @@ Once everyone has joined, the host chooses a formation and starts the auction.
 All managers use that formation. Hints unlock automatically.
 
 Bid or pass on your turn. Passing withdraws you from the current lot.
-The host chooses 0–3 passes per manager per auction in Advanced settings (default: 3).
-You must bid if you run out of passes. Timer passes also count.
+Normal passes are unlimited. The host chooses 0–3 forced-buy passes per manager
+per auction in Advanced settings (default: 3). When only your team can sign,
+you can spend one to draw another player of that position instead of signing
+for €1M. Timer expiry signs for €1M without spending a forced-buy pass.
 The leading bidder wins when all other eligible managers have passed or
 cannot raise. If everyone passes before a bid, a new player comes up.
-If only one team needs the position, it signs the player for €1M.
+If only one team needs the position, it signs for €1M unless it uses a forced-buy pass.
 Tap Next player after the sale. No timer or auctioneer is needed.
 
 AUCTIONEER MODE
