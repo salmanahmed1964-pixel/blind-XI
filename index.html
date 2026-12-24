@@ -654,10 +654,11 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .advancedBody{padding:15px;border-top:1px solid #35483a}.advancedBody .fieldHint{margin-bottom:0}
 .team.current{border-color:rgba(var(--rgb),.85);box-shadow:inset 0 0 23px rgba(var(--rgb),.065),0 0 17px rgba(var(--rgb),.15)}
 .turnBadge{display:inline-flex;align-items:center;gap:5px;color:var(--team);font-size:.66rem;font-weight:700;margin-top:4px;letter-spacing:.035em;line-height:1.3}
+.turnBadge[hidden]{display:inline-flex!important;visibility:hidden}
 .turnBadge i{width:6px;height:6px;border-radius:50%;background:var(--team);box-shadow:0 0 9px rgba(var(--rgb),.6)}
 .budget{position:relative}
-.budgetDelta{position:absolute;z-index:6;right:0;top:1px;pointer-events:none;display:block;border:1px solid #f2a49f60;background:#291c1b;color:#ffc3ba!important;font-size:.92rem!important;font-weight:800;line-height:1.1;padding:6px 10px;border-radius:8px;white-space:nowrap;animation:budgetFloat 1.65s cubic-bezier(.16,.75,.25,1) both;box-shadow:0 4px 16px #0005}
-@keyframes budgetFloat{0%{opacity:0;transform:translateY(14px) scale(.88)}15%{opacity:1;transform:translateY(0) scale(1)}64%{opacity:1;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-30px)}}
+.budgetDelta{position:absolute;z-index:6;right:0;top:-21px;pointer-events:none;display:block;border:1px solid #f2a49f60;background:#291c1b;color:#ffc3ba!important;font-size:.92rem!important;font-weight:800;line-height:1.1;padding:6px 10px;border-radius:8px;white-space:nowrap;animation:budgetFloat 1.65s cubic-bezier(.16,.75,.25,1) both;box-shadow:0 4px 16px #0005}
+@keyframes budgetFloat{0%{opacity:0;transform:translateY(7px) scale(.88)}15%{opacity:1;transform:translateY(0) scale(1)}64%{opacity:1;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-30px)}}
 .saleCard{width:min(100%,280px);min-width:0;perspective:850px;margin-inline:auto;isolation:isolate}
 .saleCardInner{display:grid;transform-style:preserve-3d;transform:rotateY(180deg);position:relative}
 .saleFlip .saleCardInner{animation:signingFlip .72s cubic-bezier(.2,.65,.3,1) both}
@@ -669,9 +670,9 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .saleCardMeta>b{font-size:1.35rem;line-height:1;color:var(--team);display:flex;align-items:baseline;gap:4px}.saleCardMeta small{font-size:.6rem;color:var(--muted);margin:0}
 .saleBack>strong{font-size:clamp(1.1rem,2.1vw,1.55rem);letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere;font-weight:850}
 .saleCardFoot{border-top:1px solid #a5bca431;padding-top:8px}.saleCardFoot span{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;min-width:0}.saleCardFoot b{color:var(--accent);font-size:1rem;white-space:nowrap;letter-spacing:-.025em}
-.photo{padding-top:49px;min-height:250px}.marketPanel>.saleCard{margin:12px auto 18px}
+.photo{padding-top:38px;min-height:225px;padding-bottom:49px}.marketPanel>.saleCard{margin:12px auto 18px}
 @keyframes signingFlip{0%{transform:rotateY(0deg) scale(.94)}100%{transform:rotateY(180deg) scale(1)}}
-.identity{position:relative}.identity>.teamReaction{position:absolute;right:0;top:100%;width:auto;flex:none;pointer-events:none;z-index:8}
+.identity{position:relative}.identity>.teamReaction{position:absolute;right:0;top:calc(100% + 64px);width:auto;flex:none;pointer-events:none;z-index:8}
 .reactionBubble{display:grid;place-items:center;width:45px;height:45px;background:#1a2d20;border:1px solid rgba(var(--rgb),.8);border-radius:50% 50% 50% 12px;box-shadow:0 7px 20px #0006;font-size:1.6rem;animation:reactionPop 3.6s cubic-bezier(.2,.7,.25,1) both;transform-origin:20% 95%;pointer-events:none}
 @keyframes reactionPop{0%{opacity:0;transform:translateY(6px) scale(.35)}9%{opacity:1;transform:translateY(-7px) scale(1.13)}15%,75%{opacity:1;transform:translateY(-4px) scale(1)}100%{opacity:0;transform:translateY(-24px) scale(.85)}}
 .reactionDock{display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 0 0;margin-top:13px;border-top:1px solid #35483a}
@@ -688,7 +689,7 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 @keyframes kickoffFade{0%,52%{opacity:1}100%{opacity:0}}
 @media(max-width:680px){
  .modeShell .modePicker{grid-template-columns:1fr;gap:10px}.modeCard{flex-direction:row;align-items:stretch;padding:7px;border-radius:14px}.modeIllustration{width:35%;height:112px;flex:none}.modeCardCopy{min-width:0;padding:10px 9px}.modeCardCopy strong{font-size:1.03rem}.modeCardCopy small{font-size:.73rem;min-height:0}.modeArrow{font-size:1.25rem;padding:1px 0 0}.artBid b{font-size:1.7rem}.artPitch i{width:6px;height:6px}
- .photo{min-height:229px}.reactionDock{gap:9px}.reactionButtons button{width:36px;height:36px}.advancedBody{padding:10px}.advancedRules>summary{padding:12px}
+ .photo{min-height:225px}.reactionDock{gap:9px}.reactionButtons button{width:36px;height:36px}.advancedBody{padding:10px}.advancedRules>summary{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){
  .saleFlip .saleCardInner{animation:none;transform:rotateY(180deg)}.budgetDelta{animation:budgetStill 1.65s steps(1,end) both}.reactionBubble{animation:reactionStill 3.6s steps(1,end) both}#kickoffTransition{display:none!important}.modeCard:hover:not(:disabled),.reactionButtons button:hover:not(:disabled){transform:none}
@@ -1861,7 +1862,7 @@ function side(t,i){
   const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
   return `<button class="slot ${p?'filled':''}" style="left:${x}%;top:${y}%;width:${Math.min(24,90/row.length)}%" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M'+(p.wildcard?' · Wildcard ('+p.naturalPos+')':''):names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1))+(p.wildcard?' ★':''):label}</span></button>`
  })).join('')
- return `<section data-team-seat="${i}" class="team t${i}${active?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed${state.settings?.wildcard?' · '+(t.wildcardUsed?'Wildcard used':'Wildcard available'):''}</small>${active||state.phase==='auction'&&!state.sold&&state.settings?.mode==='reverse'?'<span class="turnBadge" '+(active?'':'hidden')+'><i></i>'+ (state.phase==='market'?'Transfer turn':state.settings?.mode==='reverse'?'Ready to claim':'Bidding turn')+'</span>':''}</div><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div></div>
+ return `<section data-team-seat="${i}" class="team t${i}${active?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed${state.settings?.wildcard?' · '+(t.wildcardUsed?'Wildcard used':'Wildcard available'):''}</small>${state.phase==='market'||state.phase==='auction'&&state.duel&&!state.sold?'<span class="turnBadge" '+(active?'':'hidden')+'><i></i>'+ (state.phase==='market'?'Transfer turn':state.settings?.mode==='reverse'?'Ready to claim':'Bidding turn')+'</span>':''}</div><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div></div>
  <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b>${sale?`<span class="budgetDelta" aria-hidden="true">−€${sale.price}M</span>`:''}</div>
  <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
  <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} ${shape} <span>View squad</span></button></section>`
