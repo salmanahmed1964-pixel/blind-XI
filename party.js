@@ -133,3 +133,71 @@ function quizClock(g,now){
  if(g.phase!=='quiz'||g.quiz.phase!=='guess'||now<g.quiz.deadline)return false
  revealQuiz(g);g.revision++;return true
 }
+
+// Career Journey: the host is authoritative about the clock and first correct
+// submission. All guesses, future clues and answers are private until reveal.
+function journeyKey(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function journeyQuestions(){
+ const list=journeys.map(([name,nation,position,clubs,aliases])=>({name,nation,position,clubs:clubs.split('|'),aliases:aliases.split('|')}))
+ const long=shuffled(list.filter(p=>p.clubs.length>=4)).slice(0,7),short=shuffled(list.filter(p=>p.clubs.length<=3)).slice(0,3)
+ return long.concat(short)
+}
+const JOURNEY_STEP=6500,JOURNEY_LAST=12000
+function journeyRound(g,now){
+ const j=g.journey
+ j.phase='guess';j.shown=1;j.hintShown=false;j.winner=null;j.lastAttempts=g.teams.map(()=>0);j.wrong=g.teams.map(()=>0)
+ j.deadline=now+(j.questions[j.round].clubs.length===1&&!journeyHardHints[j.questions[j.round].name]?JOURNEY_LAST:JOURNEY_STEP)
+}
+function startJourney(g,now){
+ g.phase='journey';g.started=true;g.shootout=null
+ g.journey={id:partyId(g),questions:journeyQuestions(),round:0,scores:g.teams.map(()=>0)}
+ journeyRound(g,now)
+}
+function endJourneyRound(g,winner=null){
+ const j=g.journey;j.winner=winner;j.deadline=0
+ if(winner!==null)j.scores[winner]++
+ j.phase=j.round===j.questions.length-1?'finished':'reveal'
+}
+function journeyClock(g,now){
+ const j=g.journey
+ if(g.phase!=='journey'||!j||j.phase!=='guess'||now<j.deadline)return false
+ const p=j.questions[j.round]
+ while(j.phase==='guess'&&now>=j.deadline){
+  if(j.shown<p.clubs.length){j.shown++;j.deadline+=j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP}
+  else if(!j.hintShown&&p.clubs.length<=3&&journeyHardHints[p.name]){j.hintShown=true;j.deadline+=JOURNEY_LAST-JOURNEY_STEP}
+  else endJourneyRound(g)
+ }
+ g.revision++;return true
+}
+function journeyRoomView(g,role){
+ const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
+ return {gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
+}
+function journeyAction(g,role,m,now){
+ const me=partySeat(role),j=g.journey
+ if(me<0||me>=g.teams.length)return 'Invalid manager.'
+ if(m.type!=='journeyGuess'&&m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(m.type==='name'){
+  if(g.phase!=='lobby'||m.seat!==me)return 'Change your own name in the lobby.'
+  const n=String(m.name||'').trim().replace(/\s+/g,' ')
+  if(!n||n.length>18||g.teams.some((x,i)=>i!==me&&x.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
+  g.teams[me]=n
+ }else if(m.type==='start'){
+  if(role!==-1||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when everyone joins.'
+  startJourney(g,now)
+ }else if(m.type==='journeyGuess'){
+  if(g.phase!=='journey'||!j||j.phase!=='guess'||m.amount!==j.id+':'+j.round||now>=j.deadline)return 'This round is no longer open.'
+  if(typeof m.name!=='string'||m.name.length>80||!journeyKey(m.name))return 'Enter a player name.'
+  if(j.lastAttempts[me]&&now-j.lastAttempts[me]<1800)return 'Wait a moment before guessing again.'
+  const p=j.questions[j.round],guess=journeyKey(m.name)
+  if([p.name,...p.aliases].some(n=>journeyKey(n)===guess)){endJourneyRound(g,me)}
+  else{j.lastAttempts[me]=now||1;j.wrong[me]++}
+ }else if(m.type==='journeyNext'){
+  if(role!==-1||g.phase!=='journey'||j?.phase!=='reveal')return 'Only the host can advance a completed round.'
+  j.round++;journeyRound(g,now)
+ }else if(m.type==='reset'){
+  if(role!==-1)return 'Only the host can restart.'
+  g.phase='lobby';g.started=false;g.journey=null;g.shootout=null
+ }else return 'This action is not part of Career Journey.'
+ g.revision++
+}

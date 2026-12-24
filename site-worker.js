@@ -18,7 +18,7 @@ async function transact(db,m){
    const payload={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)}
    const created=await db.prepare('INSERT OR IGNORE INTO rooms(code,payload,version,updated) VALUES(?,?,0,?)').bind(code,JSON.stringify(payload),now).run()
    if(!created.meta.changes)continue
-   return {role:-1,code,state:view(payload.g),connected:g.teams.map(()=>false),taken:g.teams.map(()=>false)}
+   return {role:-1,code,state:view(payload.g,-1),connected:g.teams.map(()=>false),taken:g.teams.map(()=>false)}
   }
   const r=JSON.parse(row.payload),g=r.g
   let role=key===r.host?-1:r.keys.indexOf(key),dirty=false
@@ -33,8 +33,9 @@ async function transact(db,m){
   if(advanceClock(g,now)){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
+   if(type==='journeyGuess')continue
    if(!['host','sync','join'].includes(type))return {error:'The timer expired. Check the latest state.'}
-   return {code,role,state:view(g),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
+   return {code,role,state:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
   }
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
   if(type==='leave'&&role>=0){cancelShootout(g,role);r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
@@ -55,7 +56,7 @@ async function transact(db,m){
    if(!saved.meta.changes)continue
   }
   const unchanged=type==='sync'&&m.rev===g.revision
-  return {code,role,state:unchanged?null:view(g),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
+  return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
  }
  return {error:'Another bid arrived. Try again.'}
 }

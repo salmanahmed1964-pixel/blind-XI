@@ -1,8 +1,8 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync as mkdir} from 'node:fs'
 const get=f=>read(f,'utf8')
 let data=''
-for(let f of ['defenders','midfield','forwards','extra'])data+=get('lib/'+f+'.ts').replaceAll('export const','const')+'\n'
-data+='const pool=[...defenders,...midfield,...forwards,...extra];\n'
+for(let f of ['defenders','midfield','forwards','extra','expansion','journeys'])data+=get('lib/'+f+'.ts').replaceAll('export const','const')+'\n'
+data+='const pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'
 const engine=data+get('party.js')+'\n'+get('game.js')+'\n'
 const client=engine+['draw.js','controls.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
 new Function(client)

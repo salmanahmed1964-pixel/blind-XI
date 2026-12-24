@@ -33,7 +33,7 @@ assert.ok(page.includes('Auction room')&&!page.includes('Gianluigi Buffon'))
 const script=page.split('<script>')[1].split('</script>')[0]
 async function open(search,legacy=true){
  const nodes={},requests=[]
- const doc={querySelector(s){return nodes[s]??={innerHTML:'',classList:{add(){},remove(){}},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(){}}
+ const doc={querySelector(s){return nodes[s]??={innerHTML:'',style:{},value:'',classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(){}}
  const ctx={document:doc,window:{},location:{origin:base,pathname:'/',search},URLSearchParams,crypto,console,history:{replaceState(){}},localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},AbortController,fetch(path,params){requests.push(JSON.parse(params.body));return request(path,params)}}
  vm.createContext(ctx)
  const run=src=>vm.runInContext(src,ctx)
@@ -220,6 +220,63 @@ await play(lobbyOwner,'reset')
 await Promise.all(lobbyClients.map(sync))
 assert.ok(lobbyClients.every(c=>c.run("state.phase==='lobby'")))
 console.log('PASS: hosted landing and setup, join form, ready lobby, guest restrictions, formation synchronization, seat replacement, start and rematch')
+// Test the hosted transport's actual role-specific responses and UI renderers.
+const raceHost=await open('',false)
+raceHost.run('modeScreen()');assert.ok(raceHost.nodes['#entry'].innerHTML.includes('Career Journey'))
+raceHost.run('journeySetup()');assert.ok(raceHost.nodes['#entry'].innerHTML.includes('Seven longer careers'))
+await raceHost.run("transportHost(2,100,{gameMode:'career-journey'})")
+const raceCode=raceHost.run('code'),raceGuest=await open('?room='+raceCode,false)
+await raceGuest.run("transportJoin('"+raceCode+"')")
+await sync(raceHost);await play(raceHost,'start');await sync(raceGuest)
+assert.ok(raceHost.nodes['#entry'].innerHTML.includes('Who is this footballer?'))
+assert.ok(raceGuest.nodes['#entry'].innerHTML.includes('journeyAnswer'))
+assert.equal(raceHost.run("'answer' in state.journey"),false)
+const authority=JSON.parse(sql.prepare('SELECT payload FROM rooms WHERE code=?').get(raceCode).payload).g.journey
+raceGuest.context.guess=authority.questions[0].name
+raceGuest.context.token=authority.id+':0'
+assert.equal(await raceGuest.run("send('journeyGuess',undefined,guess,token)"),true)
+await sync(raceHost)
+assert.equal(raceHost.run('state.journey.winner'),1)
+assert.equal(raceHost.run('state.journey.scores[1]'),1)
+assert.ok(raceHost.nodes['#entry'].innerHTML.includes('guessed first'))
+await play(raceHost,'reset');await sync(raceGuest)
+assert.equal(raceGuest.run('state.phase'),'lobby')
+
+const powerHost=await open('',false)
+await powerHost.run("transportHost(2,100,{power:true,market:true})")
+const powerCode=powerHost.run('code'),powerGuest=await open('?room='+powerCode,false)
+await powerGuest.run("transportJoin('"+powerCode+"')")
+await sync(powerHost);await play(powerHost,'start');await sync(powerGuest)
+assert.ok(powerHost.nodes['#arena'].innerHTML.includes('PRIVATE POWER'))
+assert.ok(powerGuest.nodes['#arena'].innerHTML.includes('PRIVATE POWER'))
+assert.notEqual(powerHost.run('state.power.kind'),powerGuest.run('state.power.kind'))
+const authorityP=JSON.parse(sql.prepare('SELECT payload FROM rooms WHERE code=?').get(powerCode).payload)
+authorityP.g.powerCards[0]={kind:'scout',used:false,hint:null,protected:null}
+authorityP.g.revision++
+sql.prepare('UPDATE rooms SET payload=? WHERE code=?').run(JSON.stringify(authorityP),powerCode)
+await sync(powerHost);await sync(powerGuest)
+assert.equal(await powerHost.run("send('power',0,undefined,state.lot)"),true)
+await sync(powerGuest)
+assert.ok(powerHost.run('state.power.hint'))
+assert.equal(powerGuest.run('state.power.hint'),null)
+assert.ok(powerHost.nodes['#arena'].innerHTML.includes('Your private clue'))
+// Finish the room without bypassing the game rules; only the host may simulate.
+for(let i=0;i<22;i++){
+ const first=powerHost.run('state.turn')===0?powerHost:powerGuest,second=first===powerHost?powerGuest:powerHost
+ await first.run("send('bid',state.turn,undefined,1)");await sync(second)
+ if(!second.run('state.sold')){await second.run("send('pass',state.turn)");await sync(first)}
+ if(i<21){await powerHost.run("send('next')");await sync(powerGuest)}
+}
+while(powerHost.run("state.phase==='market'")){
+ const p=powerHost.run('state.marketTurn')===0?powerHost:powerGuest
+ await p.run("send('marketPass',state.marketTurn)");await sync(powerHost);await sync(powerGuest)
+}
+assert.ok(powerHost.nodes['#arena'].innerHTML.includes('Simulate match'))
+assert.equal(await powerGuest.run("send('simulate')"),false)
+assert.equal(await powerHost.run("send('simulate')"),true);await sync(powerGuest)
+assert.ok(powerHost.nodes['#entry'].innerHTML.includes('What decided the match'))
+assert.equal(powerHost.run('JSON.stringify(state.simulation)'),powerGuest.run('JSON.stringify(state.simulation)'))
+console.log('PASS: hosted Career Journey UI/first correct guess, role-specific power-card views/private clue, full auction and shared simulation UI')
 if(process.argv.includes('--serve')){
  createServer(async(req,res)=>{
  let body='';for await(const chunk of req)body+=chunk

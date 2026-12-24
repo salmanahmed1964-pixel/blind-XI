@@ -26,10 +26,10 @@ function setRoomStatus(msg){roomMessage=msg;if($('#status'))$('#status').textCon
 function lobbyConnectionHint(){return roomMessage||(local?'Share the room code and this HTML file. Keep this tab open.':lan?'Share the link on your local network.':'Share the link. Keep this tab open while hosting.')}
 function inviteURL(c){return local?c:base+'?room='+c}
 function setURL(c){try{if(!local)history.replaceState(null,'',c?inviteURL(c):location.pathname)}catch{}}
-function guestPacket(i){return {state,seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
+function guestPacket(i){return {state:view(game,i),seat:i,code,connected:connected.slice(),taken:seatKeys.map(Boolean)}}
 function syncPresence(){taken=seatKeys.map(Boolean);connected[0]=online;updateSeats();links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})}
 function notifyGuests(){
- save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game));updateSeats()
+ save('threeHints',game);taken=seatKeys.map(Boolean);render(view(game,-1));updateSeats()
  links.forEach((w,i)=>{if(w?.open)w.send(guestPacket(i))})
 }
 function updateSeats(){
@@ -174,7 +174,7 @@ function localPlay(){
  transportCancel();sharedScreen=true;role=-1;code=home
  if(game.lobbyEnabled)game=fresh(undefined,true)
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice();game.linked=false
- render(view(game))
+ render(view(game,-1))
 }
 async function transportHost(n,b,options={}){
  transportCancel();roomMessage='';sharedScreen=false;role=-1;home=random();code=home
@@ -182,7 +182,7 @@ async function transportHost(n,b,options={}){
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
  save('keys',seatKeys);save('threeHints',game)
  if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true,options})
- else{render(view(game));setURL(code);await startPeer()}
+ else{render(view(game,-1));setURL(code);await startPeer()}
 }
 async function transportJoin(v){
  if(v===home)throw Error('That is your own room code. Share it with a friend or host a new room.')
@@ -214,6 +214,6 @@ document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.repl
 if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
  if(urlCode===home&&game.lobbyEnabled){
   code=home;role=-1
-  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game));startPeer()}
+  if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game,-1));startPeer()}
  }else joinScreen(urlCode)
 }else homeScreen()

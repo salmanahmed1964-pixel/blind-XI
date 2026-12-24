@@ -16,7 +16,7 @@ const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true}
+ return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true}
 }
 // Prices are opening-auction fees; OVR improvement carries a cash premium.
 function stealFee(give,want){
@@ -35,7 +35,7 @@ const byName=new Map(pool.map(p=>[p[1],p]))
 const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
 function poolFor(options){
  const o=normalizeOptions(options)
- const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|'))
+ const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|').concat(expansionLeagues[o.league]||[]))
  return pool.filter(p=>(o.era==='all'||p[6]===o.era)&&(!o.legends||p[7]==='legend')&&(!league||league.has(p[1])))
 }
 function filtered(o){return o&&(o.era!=='all'||o.legends||o.league!=='all')}
@@ -69,7 +69,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  const candidates=poolFor(settings)
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[]}
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(available[pos])
@@ -92,10 +92,10 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  return g
 }
 function createLobby(players,budget,options={}){
- if(options?.gameMode==='higher-lower'){
+ if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
   const g=fresh(teamNames([],players),true,budget,'4-3-3',true)
-  g.gameMode='higher-lower';return g
+  g.gameMode=options.gameMode;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
@@ -176,13 +176,14 @@ function teamNames(current,count){
  }
  return result
 }
-function view(g){
+function view(g,role){
  if(g.gameMode==='higher-lower')return quizRoomView(g)
+ if(g.gameMode==='career-journey')return journeyRoomView(g,role)
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
   const players=(g.marketPlayers||g.log).filter(x=>x.seat===i)
-  const money=g.budget-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
+  const money=teamBudget(g,i)-g.log.filter(x=>x.seat===i).reduce((t,x)=>t+x.price,0)+(g.marketCash?.[i]||0)
   const naturalOpen=players.filter(x=>x.pos===pos).length<shape.filter(y=>y===pos).length
   const wildcardTargets=!g.sold&&g.phase!=='lobby'&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
   const open=naturalOpen||wildcardTargets.length>0
@@ -197,7 +198,9 @@ function view(g){
  const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- return {teams,settings,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const power=privatePower(g,result,role);if(power)result.power=power
+ return result
 }
 function reversePrice(g,now=Date.now()){
  const r=g.reverse
@@ -229,12 +232,12 @@ function settle(g,pos){
 }
 function openMarket(g){
  g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
- g.marketAllowance=g.teams.map((_,i)=>g.budget-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
+ g.marketAllowance=g.teams.map((_,i)=>teamBudget(g,i)-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
  g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b)
- g.marketLocked=[];g.marketTurn=null;nextMarketTurn(g)
+ g.marketLocked=(g.protectedPlayers||[]).slice();g.marketTurn=null;nextMarketTurn(g)
 }
 function marketMoves(g,seat){
- const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,g.budget-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
+ const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,teamBudget(g,seat)-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
  if(cash<=0)return []
  return g.marketPlayers.filter(p=>p.seat===seat&&!locked.has(p.name)).flatMap(give=>g.marketPlayers.filter(p=>p.seat!==seat&&!locked.has(p.name)).map(want=>({give,want,fee:stealFee(give,want)})).filter(x=>x.fee!==null&&x.fee<=cash))
 }
@@ -262,6 +265,7 @@ function marketAction(g,role,m){
 }
 function advanceClock(g,now=Date.now()){
  if(g.gameMode==='higher-lower')return quizClock(g,now)
+ if(g.gameMode==='career-journey')return journeyClock(g,now)
  if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
  const s=view(g)
  if(g.settings?.mode==='reverse'){
@@ -277,7 +281,8 @@ function advanceClock(g,now=Date.now()){
 function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type))return 'Unknown action'
+ if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -288,6 +293,13 @@ function action(g,role,m,now=Date.now()){
   if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
+ if(m.type==='power')return powerAction(g,role,m)
+ if(m.type==='simulate'){
+  if(role!==-1||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
+  g.simulation=simulateMatches(g);g.phase='simulation';g.revision++;return
+ }
+ if(g.phase==='simulation'&&m.type!=='reset')return 'Restart the game for another auction.'
+
  if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type)){
   if(g.phase!=='market')return 'The transfer market is not open.'
   const error=marketAction(g,role,m);if(error)return error
@@ -307,7 +319,7 @@ function action(g,role,m,now=Date.now()){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
     Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
    }
-   g.shootout=null;g.phase='auction';resetClock(g,now,true)
+   g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
   g.revision++;return
  }
@@ -398,4 +410,93 @@ function action(g,role,m,now=Date.now()){
  }
  if(m.type==='bid'||m.type==='pass'){g.started=true;resetClock(g,now)}
  g.revision++
+}
+
+// Optional one-use power cards. Private card identity and scouting clue never
+// appear in an unscoped view. Only their public game effects are visible.
+const powerKinds={scout:'Private scout',budget:'Budget boost',shield:'Transfer shield',refund:'Signing cashback'}
+function dealPowerCards(g){
+ if(!g.settings?.power)return
+ const types=['scout','budget','refund',...(g.settings.market?['shield']:[])]
+ let deck=[]
+ g.powerCards=g.teams.map(()=>{if(!deck.length)deck=shuffled(types);return {kind:deck.pop(),used:false,hint:null,protected:null}})
+ g.powerBonus=g.teams.map(()=>0)
+ g.protectedPlayers=[]
+}
+function teamBudget(g,i){return g.budget+(g.powerBonus?.[i]||0)}
+function privatePower(g,s,role){
+ if(role===undefined||!g.powerCards)return null
+ const i=partySeat(role),card=g.powerCards[i]
+ if(!card)return null
+ const owned=s.teams[i]?.players||[]
+ const available=g.phase==='auction'&&!card.used&&(card.kind==='scout'?!s.sold&&s.hintLimit<3:card.kind==='budget'?!s.done:card.kind==='refund'?owned.length>0&&!s.done:owned.length>0&&!s.done&&g.settings.market)
+ const hint=card.hint&&g.phase==='auction'&&!s.sold&&card.hint.lot===s.lot&&card.hint.player===g.bags[s.pos][0][1]?card.hint.text:null
+ return {kind:card.kind,used:card.used,available,hint,protected:card.protected,bonus:card.kind==='budget'?Math.max(3,Math.min(10,Math.round(g.budget*.08))):null}
+}
+function powerAction(g,role,m){
+ const seat=partySeat(role),card=g.powerCards?.[seat]
+ if(!card||card.used||g.phase!=='auction')return 'Your power card is not available.'
+ const s=view(g),p=privatePower(g,s,role)
+ if(!p?.available)return 'Your power card cannot be used right now.'
+ if(card.kind==='scout'){
+  if(m.amount!==s.lot||s.hintLimit>=3||s.sold)return 'The lot changed or all clues are unlocked.'
+  const player=g.bags[s.pos][0]
+  card.hint={lot:s.lot,player:player[1],text:player[3+s.hintLimit]}
+ }else if(card.kind==='budget'){
+  g.powerBonus[seat]+=p.bonus
+ }else{
+  const player=g.log.find(x=>x.seat===seat&&x.name===m.name)
+  if(!player)return 'Choose a signed player from your own XI.'
+  if(card.kind==='refund')g.powerBonus[seat]+=Math.max(1,Math.min(8,Math.round(player.price*.25)))
+  else if(card.kind==='shield'){g.protectedPlayers.push(player.name);card.protected=player.name}
+ }
+ card.used=true;g.revision++
+}
+
+// Match model: line-specific squad ratings, shape and shared league
+// experience affect expected goals. This is a game simulation, not a forecast.
+function matchProfiles(g){
+ const shape=formations[g.formation],players=g.marketPlayers||g.log
+ const leagueSets=Object.fromEntries(Object.keys(leaguePlayers).map(k=>[k,new Set(leaguePlayers[k].split('|').concat(expansionLeagues[k]||[]))]))
+ return g.teams.map((name,i)=>{
+  const xi=players.filter(p=>p.seat===i),used=new Set(),rows=shape.map(row=>row.map(pos=>{
+   const p=xi.find((x,k)=>x.pos===pos&&!used.has(k));if(p)used.add(xi.indexOf(p));return p
+  }).filter(Boolean))
+  const mean=list=>list.reduce((n,p)=>n+p.rating-(p.wildcard?3:0),0)/Math.max(1,list.length)
+  const attack=mean(rows[0]),midfield=mean(rows[1]),defense=(mean(rows[2])*rows[2].length+mean(rows[3])*1.4)/(rows[2].length+1.4)
+  let links=0,total=0
+  for(let a=0;a<xi.length;a++)for(let b=a+1;b<xi.length;b++){
+   total++
+   if(Object.values(leagueSets).some(set=>set.has(xi[a].name)&&set.has(xi[b].name)))links++
+  }
+  const chemistry=total?Math.round(100*links/total):0
+  const round=n=>Math.round(n*10)/10
+  return {seat:i,name,formation:g.formation,attack:round(attack),midfield:round(midfield),defense:round(defense),chemistry,overall:round(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length}
+ })
+}
+function simulateMatches(g){
+ const profiles=matchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]
+ const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
+ const rate=(a,b)=>clamp(1.4+(a.attack-b.defense)*.075+(a.midfield-b.midfield)*.045+(a.chemistry-b.chemistry)*.008+(a.front-b.back+1)*.08,.25,4.3)
+ function goals(lambda){let n=0,v=1,cut=Math.exp(-lambda);while(n<8&&v>cut){v*=Math.random();n++}return Math.max(0,n-1)}
+ function reasons(a,b,x,y,xa,xb){
+  const fields=[['Attack',a.attack-b.attack],['Midfield',a.midfield-b.midfield],['Defence',a.defense-b.defense],['Chemistry',a.chemistry-b.chemistry]]
+  const score=x-y
+  const winner=score===0?null:score>0?a:b,loser=score===0?null:score>0?b:a
+  if(!winner)return ['Neither team secured a decisive edge on the scoreboard.', 'Expected goals: '+xa.toFixed(2)+' vs '+xb.toFixed(2)+'.']
+  const advantages=fields.map(([label,delta])=>[label,score>0?delta:-delta]).filter(([,d])=>d>0).sort((u,v)=>v[1]/(v[0]==='Chemistry'?5:1)-u[1]/(u[0]==='Chemistry'?5:1))
+  const explanation=advantages.slice(0,2).map(([label])=>{const key={Attack:'attack',Midfield:'midfield',Defence:'defense',Chemistry:'chemistry'}[label];return label+' advantage: '+winner.name+' '+winner[key]+(key==='chemistry'?'%':'')+' vs '+loser[key]+(key==='chemistry'?'%':'')+'.'})
+  const wx=score>0?xa:xb,lx=score>0?xb:xa
+  if(wx<=lx)explanation.unshift('The winner converted its chances more effectively despite no expected-goals advantage.')
+  else explanation.push('Created the stronger modeled chances ('+wx.toFixed(2)+' vs '+lx.toFixed(2)+' expected goals).')
+  return explanation
+ }
+ for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++){
+  const A=profiles[a],B=profiles[b],xa=rate(A,B),xb=rate(B,A),x=goals(xa),y=goals(xb)
+  fixtures.push({a,b,x,y,xa:Number(xa.toFixed(2)),xb:Number(xb.toFixed(2)),reasons:reasons(A,B,x,y,xa,xb)})
+  for(const [i,f,ag] of [[a,x,y],[b,y,x]]){const t=table[i];t.played++;t.gf+=f;t.ga+=ag;if(f>ag){t.w++;t.pts+=3}else if(f===ag){t.d++;t.pts++}else t.l++}
+ }
+ table.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)
+ const top=table[0],winners=table.filter(t=>t.pts===top.pts&&t.gf-t.ga===top.gf-top.ga&&t.gf===top.gf).map(t=>t.seat)
+ return {profiles,fixtures,table,winners}
 }

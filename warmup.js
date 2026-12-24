@@ -136,3 +136,47 @@ function updateQuizClock(){
  timer?.classList.toggle('critical',sec<=5)
 }
 if(typeof setInterval==='function')setInterval(updateQuizClock,100)
+
+// Race mode. Preserve the draft when a rival guesses or the next club appears.
+let journeyDraft='',journeyToken='',journeyFocus=false
+function renderJourney(){
+ const q=state.journey,me=role<0?0:role,host=role<0,live=q.phase==='guess',done=q.phase==='finished'
+ const token=q.id+':'+(q.round-1),key=code+':'+token
+ if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
+ else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
+ const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me?' <small>(you)</small>':''}</strong><small>${!live&&q.winner===i?'Winner this round':live?'In the race':'Round complete'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ showEntry(`<div class="quizWrap journeyWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> Room ${esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
+ ${live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
+ <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span><h2 class="quizQuestion">${live?'Who is this footballer?':esc(q.answer)}</h2><p class="quizContext">${esc(q.nation)} · ${esc(q.position)} · ${q.clubCount} distinct club${q.clubCount===1?'':'s'}</p></div>
+ <div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'}"><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>
+ ${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}
+ ${live?`<form id="journeyForm" class="journeyForm"><label for="journeyAnswer">Your guess</label><div><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div><p id="journeyStatus" role="status">${q.wrong?'Not quite. Keep guessing!':'First correct answer wins this round.'}</p></form>`:`<div class="quizReveal"><strong>${q.winner===null?'Time expired · no point':esc(state.teams[q.winner].name)+' guessed first! +1'}</strong>${done?`<p>${winners.length===1?esc(winners[0])+' wins the game!':'Draw · '+esc(winners.join(' & '))}</p>`:''}</div>${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p>Waiting for the host…</p>'}`}
+ </section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">First to answer</span></div>${scoreRows}</section></div><p class="journeyFoot">Permanent first-team clubs through December 2024; loan-only spells and repeats excluded.</p></div>`,'journey')
+ if(live){
+  const input=$('#journeyAnswer'),form=$('#journeyForm')
+  if(input&&journeyFocus){input.focus?.();input.setSelectionRange?.(input.value.length,input.value.length)}
+  if(form)form.onsubmit=e=>{e.preventDefault();if(!online||Date.now()+clockOffset<q.retryAt)return;const answer=input.value.trim();if(!answer)return;journeyDraft='';input.value='';send('journeyGuess',undefined,answer,token)}
+ }
+ if($('#journeyNext'))$('#journeyNext').onclick=()=>send(done?'reset':'journeyNext')
+ updateJourneyClock()
+}
+function updateJourneyClock(){
+ if(screen!=='journey'||state?.journey?.phase!=='guess')return
+ const q=state.journey,now=Date.now()+clockOffset,remaining=Math.max(0,Math.min(q.duration,q.deadline-now)),el=$('#journeyClock'),fill=$('#journeyFill'),button=$('#journeySubmit')
+ if(el)el.innerHTML=Math.ceil(remaining/1000)+'<small>s</small>'
+ if(fill)fill.style.width=remaining/q.duration*100+'%'
+ $('#journeyTrack')?.setAttribute?.('aria-valuenow',String(Math.round(remaining/100)/10))
+ $('#journeyTimer')?.classList.toggle('critical',remaining<=2500)
+ if(button)button.disabled=!online||remaining<=0||now<q.retryAt
+}
+if(typeof setInterval==='function')setInterval(updateJourneyClock,100)
+
+function renderSimulation(){
+ const m=state.simulation,teams=state.teams,host=role<0,league=teams.length>2
+ const winners=m.winners.map(i=>teams[i].name)
+ const title=winners.length===1?winners[0]+' wins '+(league?'the league':'the match')+'!':'Shared result · '+winners.join(' & ')
+ const profileCards=m.profiles.map(p=>`<article class="simProfile t${p.seat}"><div class="simTeam">${crest(p.seat)}<div><h3>${esc(p.name)}</h3><small>${p.formation} · XI ${p.overall} avg.</small></div></div>${[['Attack',p.attack],['Midfield',p.midfield],['Defence',p.defense],['Chemistry',p.chemistry]].map(([label,v])=>`<div class="simMetric"><span>${label}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${v}${label==='Chemistry'?'%':''}</b></div>`).join('')}<details><summary>View starting XI</summary><div class="simRoster">${teams[p.seat].players.map(x=>`<div><small>${x.pos}</small><span>${esc(x.name)}</span><b>${x.rating}</b></div>`).join('')}</div></details></article>`).join('')
+ const fixtures=m.fixtures.map(f=>`<article class="simFixture"><div class="simScore"><div class="t${f.a}">${crest(f.a)}<strong>${esc(teams[f.a].name)}</strong></div><b>${f.x}<span>:</span>${f.y}</b><div class="t${f.b}">${crest(f.b)}<strong>${esc(teams[f.b].name)}</strong></div></div><div class="simXg"><span>Expected goals</span><b>${f.xa.toFixed(2)} – ${f.xb.toFixed(2)}</b></div><div class="simReasons"><h3>What decided the match</h3><ul>${f.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul></div></article>`).join('')
+ showEntry(`<div class="simWrap"><div class="simHero"><div class="eyebrow"><span></span> ${league?'Mini-league':'Full time'}</div><h1>${esc(title)}</h1><p>${league?'Every squad played every other squad once.':'Your assembled XIs faced each other in a simulated match.'}</p></div>${league?`<section class="lobbyPanel simTable"><div class="panelTitle"><h2>League table</h2><span class="statusPill">3 pts win · 1 pt draw</span></div><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${m.table.map(t=>`<tr class="t${t.seat}"><th>${esc(teams[t.seat].name)}</th><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><strong>${t.pts}</strong></td></tr>`).join('')}</tbody></table></section>`:''}<div class="simFixtures">${fixtures}</div><h2 class="simSectionTitle">Squad analysis</h2><div class="simProfiles">${profileCards}</div><p class="simDisclaimer">Ratings are estimated peak ability. Chemistry measures shared league experience; shape determines the positional lines. Results include chance and are not real-match predictions. ${league?'League ties are decided by goal difference, then goals scored; exact ties share first place.':''}</p>${host?'<button class="yellow flowSubmit" data-act="reset">Return to lobby →</button>':'<p class="wait">Waiting for the host to restart.</p>'}</div>`,'simulation')
+}

@@ -42,7 +42,7 @@ function run(m,local){
   const error=action(room.g,role,{...m,ready:room.keys.slice(1).every((k,i)=>k&&Date.now()-room.seen[i+1]<9000),present:room.seen.map((t,i)=>i===0||!!room.keys[i]&&Date.now()-t<9000)});if(error)return {error}
   if(['mode','configure'].includes(type)){room.keys=room.g.teams.map(()=>null);room.seen=room.g.teams.map(()=>0)}
  }
- return {code,state:view(room.g),role,connected:room.seen.map(t=>Date.now()-t<9000),taken:room.keys.map(Boolean)}
+ return {code,state:view(room.g,role),role,connected:room.seen.map(t=>Date.now()-t<9000),taken:room.keys.map(Boolean)}
 }
 createServer(async(req,res)=>{
  res.setHeader('cache-control','no-store')
