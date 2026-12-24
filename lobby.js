@@ -115,7 +115,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
   const selected=readRules()
   if(!checkPool())return
-  if(!$('#passLimit').disabled&&!$('#passLimit').validity.valid){setFlowStatus('Choose 0–99 passes or leave blank for unlimited.');return}
+  if(!$('#passLimit').disabled&&($('#passLimit').validity?.valid===false||($('#passLimit').value?.trim()&&(selected.passLimit===null)))){setFlowStatus('Choose 0–99 passes or leave blank for unlimited.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
   try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
