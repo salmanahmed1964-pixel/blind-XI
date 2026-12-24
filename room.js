@@ -135,7 +135,7 @@ async function api(m){
 function accept(d){
  if(d.code!==code)return
  connected=d.connected;taken=d.taken||d.connected
- if(!online||d.role!==role||!state||d.state.rev>state.rev){role=d.role;online=true;render(d.state)}
+ if(!online||d.role!==role||!state||d.state.rev>state.rev||d.state.rev===state.rev&&(d.state.reactionSeq||0)>(state.reactionSeq||0)){role=d.role;online=true;render(d.state)}
  updateSeats()
 }
 async function connectLan(target,settings){

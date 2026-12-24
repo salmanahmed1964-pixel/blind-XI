@@ -77,6 +77,8 @@ function updateClock(){
  if(!state||screen!=='auction'||state.sold)return
  const t=$('[data-countdown]');if(t)t.textContent=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000))+'s'
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
+ if(state.settings?.mode==='reverse')document.querySelectorAll('[data-team-seat]').forEach(el=>{const active=activeManager(Number(el.dataset.teamSeat));el.classList.toggle('current',active);const badge=el.querySelector('.turnBadge');if(badge)badge.hidden=!active})
+ refreshReactionButtons()
  document.querySelectorAll('[data-hint-index]').forEach(b=>{const i=Number(b.dataset.hintIndex),ready=(role<0||state.duel)&&i===state.hints.length&&i<clueLimit();b.disabled=!ready;const label=b.querySelector('b');if(label)label.textContent=ready?'Reveal':i>=clueLimit()?clueRequirement(i):i!==state.hints.length?'Previous hint first':'Host reveals'})
  document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=!ownsTeam(Number(b.dataset.i))||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
 }
@@ -115,7 +117,7 @@ function marketOffer(){
 function marketCenter(){
  const seat=marketSeat(),turn=state.marketTurn,mine=seat===turn,team=state.teams[turn]
  const cash=team?Math.min(state.marketAllowance[turn],team.money):0
- return `<section class="lot marketPanel"><div class="marketHeading"><span class="eyebrow">Post-auction</span><h2>Transfer market</h2><p>One steal per manager with leftover auction cash. Exchange a player for a higher-rated player in the same position, and pay the opponent the transfer fee.</p></div><div class="marketTurn"><small>${mine?'Your turn':'Waiting for manager'}</small><strong>${esc(team?.name||'Transfer market')}</strong><span>€${cash}M available for one upgrade</span></div>${mine?'<button class="yellow wide" data-act="marketOffer">Find an upgrade</button><button class="plain wide marketPass" data-act="marketPass">Pass turn</button>':'<p class="wait">Only the current manager can make a move.</p>'}<details class="marketRules"><summary>How fees are calculated</summary><p>At least €1M for the difference in the original auction prices, plus €2M for each rating point gained. The managers with the most unused cash go first. Fees received during the market do not increase your opening allowance. Both transferred players are then locked.</p></details><h3>Completed transfers · ${state.trades.length}</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(state.teams[o.from].name)} → ${esc(state.teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No transfers yet.</p>'}</section>`
+ return `<section class="lot marketPanel"><div class="marketHeading"><span class="eyebrow">Post-auction</span><h2>Transfer market</h2><p>One steal per manager with leftover auction cash. Exchange a player for a higher-rated player in the same position, and pay the opponent the transfer fee.</p></div>${finalSigning()}<div class="marketTurn"><small>${mine?'Your turn':'Waiting for manager'}</small><strong>${esc(team?.name||'Transfer market')}</strong><span>€${cash}M available for one upgrade</span></div>${mine?'<button class="yellow wide" data-act="marketOffer">Find an upgrade</button><button class="plain wide marketPass" data-act="marketPass">Pass turn</button>':'<p class="wait">Only the current manager can make a move.</p>'}<details class="marketRules"><summary>How fees are calculated</summary><p>At least €1M for the difference in the original auction prices, plus €2M for each rating point gained. The managers with the most unused cash go first. Fees received during the market do not increase your opening allowance. Both transferred players are then locked.</p></details><h3>Completed transfers · ${state.trades.length}</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(state.teams[o.from].name)} → ${esc(state.teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No transfers yet.</p>'}</section>`
 }
 function simulationButton(){return role<0?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
 const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing, between €1M and €8M.'],shield:['Transfer shield','Lock one of your signed players before the market opens.']}
@@ -134,26 +136,77 @@ function usePower(){
  popup(title,`<p>${powerLabels[p.kind][1]} This uses your only card.</p><form id="powerForm"><label for="powerPlayer">Choose a signed player</label><select id="powerPlayer">${players.map(x=>'<option value="'+esc(x.name)+'">'+esc(x.name)+' · '+x.pos+' · €'+x.price+'M</option>').join('')}</select><button class="yellow" type="submit">Use card</button></form>`)
  $('#powerForm').onsubmit=e=>{e.preventDefault();const name=$('#powerPlayer').value;modal.close();send('power',seat,name)}
 }
+// A sold lot is animated only when a new signing arrives, not on sync packets.
+let recentSale=null,auctionVisual=null,kickoffTimer
+function saleCard(win,animate=false){
+ if(!win)return ''
+ return `<div class="saleCard ${animate?'saleFlip':''} t${win.seat}" aria-label="${esc(win.name)} · ${win.rating} overall · sold for €${win.price}M"><div class="saleCardInner"><div class="saleFace saleFront" aria-hidden="true"><span>?</span></div><div class="saleFace saleBack"><div class="saleCardMeta"><span>SOLD</span><b>${win.rating} <small>OVR</small></b></div><strong>${esc(win.name)}</strong><div class="saleCardFoot"><span>${esc(state.teams[win.seat].name)}</span><b>€${win.price}M</b></div></div></div></div>`
+}
+function finalSigning(){return state.sold&&state.done&&recentSale?saleCard(recentSale,true):''}
+const reactionLabels={fire:'Fire',clap:'Applause',goal:'Goal',shock:'Surprised',save:'Great save'}
+function reactionSeat(){return role>=0?role:state?.linked?0:state?.turn??0}
+function currentReaction(i){return state?.reactions?.find(r=>r.seat===i&&r.lot===state.lot)}
+function reactionAge(r){return Math.max(0,Date.now()+clockOffset-r.at)}
+function reactionBubble(i){
+ const r=currentReaction(i),emoji=r&&reactionChoices[r.kind]
+ if(!emoji||reactionAge(r)>=3600)return ''
+ return `<span class="reactionBubble" style="animation-delay:-${Math.round(reactionAge(r))}ms" aria-label="${esc(state.teams[i].name)}: ${reactionLabels[r.kind]}">${emoji}</span>`
+}
+let sentReactionAt=0
+function reactionEnabled(){
+ const r=currentReaction(reactionSeat())
+ return !!state?.duel&&state.phase==='auction'&&!state.sold&&(online||(!state.linked&&role<0))&&(!r||reactionAge(r)>=1800)&&Date.now()-sentReactionAt>=1800
+}
+function reactionsDock(){
+ if(!state.duel||state.sold||state.phase!=='auction')return ''
+ return `<div class="reactionDock"><span>React</span><div class="reactionButtons">${Object.entries(reactionChoices).map(([key,emoji])=>`<button type="button" data-act="react" data-reaction="${key}" aria-label="React: ${reactionLabels[key]}" title="${reactionLabels[key]}" ${reactionEnabled()?'':'disabled'}>${emoji}</button>`).join('')}</div></div>`
+}
+function refreshReactionButtons(){document.querySelectorAll('[data-reaction]').forEach(b=>{b.disabled=!reactionEnabled()})}
+function refreshReactions(){
+ document.querySelectorAll('[data-reaction-seat]').forEach(el=>{
+  const i=Number(el.dataset.reactionSeat),r=currentReaction(i),key=r?String(r.id):''
+  if(el.dataset.reactionId===key)return
+  el.dataset.reactionId=key;el.innerHTML=reactionBubble(i)
+ })
+ refreshReactionButtons()
+}
+function sendReaction(kind){
+ if(!reactionEnabled()||!Object.hasOwn(reactionChoices,kind))return
+ sentReactionAt=Date.now();refreshReactionButtons()
+ send('react',reactionSeat(),kind,state.lot)
+}
+function showKickoff(){
+ const el=$('#kickoffTransition')
+ if(!el||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ clearTimeout(kickoffTimer);el.hidden=false
+ kickoffTimer=setTimeout(()=>{el.hidden=true},850)
+}
 function center(){
  if(state.phase==='market')return marketCenter()
  let {teams,sold,lot,pos,hints,bid,lead,log,done}=state,win=log.at(-1),host=role<0
  const reverse=state.settings?.mode==='reverse'
  const best=Math.max(...teams.map(t=>t.score)),winners=teams.filter(t=>t.score===best)
  let result=done?`<div class="result">${icon('cup')}<strong>${winners.length===1?esc(winners[0].name)+' wins!':winners.length===teams.length?'A draw!':'Draw: '+winners.map(t=>esc(t.name)).join(' &amp; ')}</strong><div>${teams.map((t,i)=>`<p class="t${i}">${esc(t.name)} <b>${t.score} pts</b></p>`).join('')}</div></div>`:''
- if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${result}<h3>Transfer summary</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(teams[o.from].name)} → ${esc(teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No paid upgrades were made.</p>'}${simulationButton()}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
+ if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${finalSigning()}${result}<h3>Transfer summary</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(teams[o.from].name)} → ${esc(teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No paid upgrades were made.</p>'}${simulationButton()}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
  return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
  ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
- ${sold?`<div class="reveal"><label>SOLD · ${win.rating} OVR</label><strong>${esc(win.name)}</strong></div>`:'<div class="mystery">?</div>'}
+ ${sold?saleCard(win,!!recentSale):'<div class="saleCard mysteryCard" aria-label="Unrevealed player"><div class="saleFace saleFront"><span>?</span></div></div>' }
  <div class="position">${names[pos]}${sold&&win.wildcard?' · Wildcard → '+win.pos:''}</div><div class="lotProgress" aria-hidden="true"><span style="width:${100*(lot-1+Number(sold))/(teams.length*layout.length)}%"></span></div></div>
  <div class="deck">${done?result+simulationButton():clues(hints,host||state.duel)+powerMarkup()}${clockMarkup()}
  <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):reverse?'Current asking price':bid?'Current bid':'Opening bid'}</label><strong ${reverse&&!sold?'data-live-price':''}>€${reverse&&!sold?livePrice():bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
  ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
  ${!sold&&!state.duel?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
  ${state.duel?(reverse?reverseControls():duelControls()):host?`<div class="sell"><button class="square" title="${sold?'Reverse sale':'Undo last bid'}" aria-label="${sold?'Reverse sale':'Undo last bid'}" data-act="undo" ${bid?'':'disabled'}>${icon('undo')}</button><button class="yellow" data-act="${done?'reset':sold?'next':'sell'}" ${bid?'':'disabled'}>${icon(done?'cup':sold?'next':'gavel')}${done?'Play again':sold?'Next player':'Sell player'}</button></div>`:`<p class="wait">${done?'Auction complete':online?'Waiting for the auctioneer':'Reconnecting…'}</p>`}
- </div></section>`
+ ${reactionsDock()}</div></section>`
 }
 function render(s){
+ const fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
+ const reactionOnly=screen==='auction'&&auctionVisual?.code===code&&state&&state.rev===s.rev&&(state.reactionSeq||0)!==(s.reactionSeq||0)
  state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
+ if(reactionOnly){refreshReactions();return}
+ recentSale=screen==='auction'&&auctionVisual?.code===code&&s.log?.length>auctionVisual.count?s.log.at(-1):null
+ auctionVisual={code,count:s.log?.length||0}
+ if(fromLobby)showKickoff()
  if(s.phase==='lobby'){renderLobby();return}
  if(s.phase==='quiz'){renderQuiz();return}
  if(s.phase==='journey'){renderJourney();return}
@@ -167,6 +220,7 @@ function render(s){
  $('.join').hidden=role!==-1||s.lobbyEnabled
  $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
  $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
+ refreshReactions()
  $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>`
 }
 function hostSetup(){
@@ -267,6 +321,7 @@ document.addEventListener('click',e=>{
  case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
  case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','simulation'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
 
+ case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
  case 'simulate':confirmAction('Simulate the final XIs?','The squads are locked. This generates one shared match or mini-league using rating, formation and chemistry.','Simulate',()=>send('simulate'));break
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break

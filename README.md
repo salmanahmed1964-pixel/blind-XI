@@ -26,6 +26,12 @@ Run `node make.mjs` and open `dist/BlindXI.html` and choose **Play on one screen
 
 The static deployment uses the generated gh-pages branch; regenerate and publish it when changing source. No live rooms, credentials or player sessions are included.
 
+### Interface polish
+
+Each game mode has its own minimalist illustrated card. Advanced auction rules and filters are initially collapsed; the count of active options remains visible. Lobby-to-game transitions use a brief spinning football. Sales flip the mystery card to show the player, rating, winning team and fee, with a floating deduction above the winning budget. The active manager is highlighted (in reverse mode, all managers who can claim are highlighted). During bidding, players can send five preset emoji reactions; reactions are synchronized to teammates, expire after a few seconds, and have a short per-seat anti-spam cooldown. They do not change the auction's bid revision. Motion effects respect the browser's reduced-motion preference.
+
+Run `node make.mjs && node polish-test.mjs` to test reaction authorization, cooldowns, both auction modes and revision isolation. The hosted tests also verify reaction polling and sale feedback.
+
 ### Optional rules (host setup)
 
 Choose **Classic auction** (turn-based rising bids) or **Reverse auction** (all lots start at 30% of the room's original budget, rounded up; the price falls every two seconds toward €1M, and the first eligible claim wins). All managers still reserve €1M for every other unfilled slot.

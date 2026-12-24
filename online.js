@@ -34,7 +34,7 @@ function accept(d){
  if(d.code!==code||d.state&&state&&d.state.rev<state.rev)return
  const wasOffline=!online
  online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false)
- if(d.state&&(!state||state.rev!==d.state.rev||wasOffline))render(d.state)
+ if(d.state&&(!state||state.rev!==d.state.rev||(state.reactionSeq||0)!==(d.state.reactionSeq||0)||wasOffline))render(d.state)
  if(state?.phase==='lobby')renderLobby();if($('#seats'))updateSeats()
 }
 function poll(){
@@ -44,7 +44,7 @@ function poll(){
   if(epoch!==session)return
   if(!busy&&!loading&&!document.hidden){
    try{
-    const d=await request(code,{type:'sync',rev:online?state.rev:-1})
+    const d=await request(code,{type:'sync',rev:online?state.rev:-1,reactionSeq:state?.reactionSeq||0})
     if(epoch===session)accept(d)
    }catch(e){
     if(epoch!==session)return

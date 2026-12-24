@@ -33,7 +33,7 @@ async function transact(db,m){
   if(advanceClock(g,now)){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
-   if(type==='journeyGuess')continue
+   if(type==='journeyGuess'||type==='react')continue
    if(!['host','sync','join'].includes(type))return {error:'The timer expired. Check the latest state.'}
    return {code,role,state:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
   }
@@ -55,7 +55,7 @@ async function transact(db,m){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
   }
-  const unchanged=type==='sync'&&m.rev===g.revision
+  const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)
   return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
  }
  return {error:'Another bid arrived. Try again.'}

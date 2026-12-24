@@ -277,6 +277,31 @@ assert.equal(await powerHost.run("send('simulate')"),true);await sync(powerGuest
 assert.ok(powerHost.nodes['#entry'].innerHTML.includes('What decided the match'))
 assert.equal(powerHost.run('JSON.stringify(state.simulation)'),powerGuest.run('JSON.stringify(state.simulation)'))
 console.log('PASS: hosted Career Journey UI/first correct guess, role-specific power-card views/private clue, full auction and shared simulation UI')
+// Cosmetic events use a separate counter, so a guest's reaction does not
+// invalidate a bid drawn up at the previous auction revision.
+const polishHost=await open('',false)
+await polishHost.run("transportHost(2,100,{})")
+const polishCode=polishHost.run('code'),polishGuest=await open('?room='+polishCode,false)
+await polishGuest.run("transportJoin('"+polishCode+"')")
+await sync(polishHost);await play(polishHost,'start');await sync(polishGuest)
+assert.ok(polishHost.nodes['#arena'].innerHTML.includes('Bidding turn'))
+assert.ok(polishHost.nodes['#arena'].innerHTML.includes('React: Fire'))
+const revBeforeReaction=polishHost.run('state.rev')
+const firstMarkup=polishHost.nodes['#arena'].innerHTML
+assert.equal(await polishGuest.run("send('react',1,'fire',state.lot)"),true)
+await polishHost.run("request(code,{type:'sync',rev:state.rev,reactionSeq:state.reactionSeq}).then(accept)")
+assert.equal(polishHost.run('state.rev'),revBeforeReaction)
+assert.equal(polishHost.run('state.reactions[0].kind'),'fire')
+assert.equal(polishHost.nodes['#arena'].innerHTML,firstMarkup)
+assert.equal(polishHost.run("reactionBubble(1).includes('🔥')"),true)
+assert.equal((await polishHost.run("request(code,{type:'sync',rev:state.rev,reactionSeq:state.reactionSeq})")).state,null)
+await play(polishHost,'bid',0,15);await sync(polishGuest)
+await play(polishGuest,'pass',1);await sync(polishHost)
+assert.ok(polishHost.nodes['#arena'].innerHTML.includes('saleFlip'))
+assert.ok(polishGuest.nodes['#arena'].innerHTML.includes('−€15M'))
+assert.ok(polishHost.nodes['#arena'].innerHTML.includes('€15M'))
+assert.equal(polishHost.run('state.teams[0].money'),85)
+console.log('PASS: hosted cosmetic reaction polling and unchanged auction revision; sale flip and budget deduction on both clients')
 if(process.argv.includes('--serve')){
  createServer(async(req,res)=>{
  let body='';for await(const chunk of req)body+=chunk

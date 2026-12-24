@@ -26,6 +26,7 @@ function stealFee(give,want){
 function unlockedHints(bid,mode='classic',price=1){
  return mode==='reverse'?(price<=5?3:price<=10?2:1):bid>=10?3:bid>=5?2:1
 }
+const reactionChoices={fire:'🔥',clap:'👏',goal:'⚽',shock:'😮',save:'🧤'}
 function shuffled(a){
  a=a.slice()
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -69,7 +70,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  const candidates=poolFor(settings)
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null}
+ const g={teams,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
   for(let pos in names)g.bags[pos]=shuffled(available[pos])
@@ -198,7 +199,7 @@ function view(g,role){
  const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={teams,settings,simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -278,7 +279,20 @@ function advanceClock(g,now=Date.now()){
  const only=!s.bid&&s.teams.filter(x=>x.open).length===1
  return !action(g,seat||-1,{type:only?'bid':'pass',seat,amount:only?1:undefined,rev:g.revision},now)
 }
+// Reactions are cosmetic events, independent of the auction revision.
+function reactToBid(g,role,m,now){
+ if(g.gameMode||g.phase!=='auction'||g.sold||!g.duel)return 'Reactions are available during bidding.'
+ if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length))return 'Join the auction first.'
+ const seat=role<0?(g.linked?0:m.seat):role
+ if(!Number.isInteger(seat)||seat<0||seat>=g.teams.length||m.seat!==seat)return 'React as your own team.'
+ if(!Object.hasOwn(reactionChoices,m.name)||m.amount!==g.log.length+1)return 'Choose a reaction for the current lot.'
+ g.reactions=g.reactions||[]
+ if(g.reactions[seat]&&now-g.reactions[seat].at<1800)return 'Give your last reaction a moment.'
+ g.reactionSeq=(g.reactionSeq||0)+1
+ g.reactions[seat]={seat,kind:m.name,at:now,lot:m.amount,id:g.reactionSeq}
+}
 function action(g,role,m,now=Date.now()){
+ if(m?.type==='react')return reactToBid(g,role,m,now)
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)

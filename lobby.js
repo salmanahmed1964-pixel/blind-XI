@@ -28,7 +28,13 @@ function settingsSummary(o){
  return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker"><button class="entryChoice primary" id="auctionMode"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Blind XI auction</strong><small>Bid, build and compete for the best starting XI.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="higherMode"><span class="choiceIcon">↑↓</span><span><strong>Higher or Lower</strong><small>Compare football stats in ten rounds against your friends.</small></span><span class="chevron">→</span></button><button class="entryChoice" id="journeyMode"><span class="choiceIcon">↝</span><span><strong>Career Journey</strong><small>Race to identify famous footballers as their club history unfolds.</small></span><span class="chevron">→</span></button></div></div>`,'mode')
+ const art=[
+  '<div class="modeArt auctionArt"><div class="artPitch">'+[14,39,66,89].map((y,r)=>Array.from({length:[3,3,4,1][r]},(_,c)=>`<i style="--x:${(c+1)*100/([3,3,4,1][r]+1)}%;--y:${y}%"></i>`).join('')).join('')+'</div><div class="artBid"><b>€</b><i></i><i></i></div></div>',
+  '<div class="modeArt higherArt"><div class="artStat low"><span>↓</span><i></i></div><div class="artStat high"><span>↑</span><i></i></div></div>',
+  '<div class="modeArt journeyArt"><div class="artRoute"><i></i><i></i><i></i><i></i></div><div class="artClub firstClub">★</div><div class="artClub secondClub">⚑</div><div class="artClub mysteryClub">?</div></div>'
+ ]
+ const modes=[['auctionMode','Blind XI auction','Bid, build and compete for the best starting XI.'],['higherMode','Higher or Lower','Compare football stats in ten rounds against your friends.'],['journeyMode','Career Journey','Race to identify famous footballers as their club history unfolds.']]
+ showEntry(`<div class="flowShell modeShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker">${modes.map(([id,title,desc],i)=>`<button class="modeCard" id="${id}"><div class="modeIllustration" aria-hidden="true">${art[i]}</div><div class="modeCardCopy"><strong>${title}</strong><small>${desc}</small><span class="modeArrow" aria-hidden="true">→</span></div></button>`).join('')}</div></div>`,'mode')
  $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup();$('#journeyMode').onclick=()=>journeySetup()
 }
 function journeySetup(count=2,message=''){quizSetup(count,message,true)}
@@ -42,7 +48,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  const toggle=(id,title,desc)=>`<label class="ruleToggle"><span><strong>${title}</strong><small>${desc}</small></span><input type="checkbox" id="rule-${id}" ${o[id]?'checked':''}></label>`
  const select=(id,title,values)=>`<label class="ruleSelect"><span>${title}</span><select id="rule-${id}">${Object.entries(values).map(([v,t])=>`<option value="${v}" ${String(o[id])===v?'selected':''}>${t}</option>`).join('')}</select></label>`
 
- showEntry(`<div class="flowShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Host a game</h1><p>Choose how many managers will compete and their starting budget.</p></div>
+ showEntry(`<div class="flowShell"><button id="backHome" class="backAction">← Choose another game</button><div class="flowHeading"><h1>Host a game</h1><p>Choose how many managers will compete and their starting budget.</p></div>
  <form id="createRoom" class="setupPanel"><div class="fieldTitle"><label>Number of managers</label><span>Including you</span></div><div class="countOptions">
  ${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${count===n?'checked':''}><span><strong>${n}</strong> managers<small>${n-1} friend${n===2?'':'s'} to invite</small></span></label>`).join('')}</div>
  <div class="fieldTitle budgetTitle"><label for="setupBudget">Starting budget</label><span>Per manager</span></div>
@@ -50,7 +56,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
  <p class="fieldHint">Enter any whole amount from €11M to €9,999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
- <div class="fieldTitle budgetTitle"><label>Optional rules</label><span>Mix and match</span></div>
+ <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length>1?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Off</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
  <div class="ruleList">${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
@@ -61,7 +67,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="ruleList">${select('era','Era mode',{all:'All eras',classic:'Classic era',modern:'Modern era'})}
  ${toggle('legends','Legends mode','Only players in the legend tier.')}
  ${select('league','League mode',leagueNames)}</div>
- <p class="fieldHint">League mode includes players who have played in that league. Filters may limit formations or room sizes.</p>
+ <p class="fieldHint">League mode includes players who have played in that league. Filters may limit formations or room sizes.</p></div></details>
  <p id="poolStatus" class="poolStatus" role="status"></p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p>
  <button id="createSubmit" class="yellow flowSubmit" type="submit">Create lobby <span>→</span></button></form></div>`,'setup')
  $('#backHome').onclick=()=>modeScreen()
@@ -72,6 +78,8 @@ function hostScreen(count=2,budget=100,message='',options={}){
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
  })
  const checkPool=()=>{
+  const active=settingsSummary(readRules()).length-1
+  $('#advancedCount').textContent=active?active+' active':'Off'
   if(typeof eligibleFormations!=='function')return true
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count)
   const f=eligibleFormations(n,readRules())
