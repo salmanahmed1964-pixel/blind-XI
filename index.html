@@ -1828,7 +1828,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,passUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -1948,19 +1948,22 @@ function view(g,role,now=Date.now()){
   const wildcardTargets=!g.sold&&g.phase!=='lobby'&&g.settings?.wildcard&&!g.wildcards?.[i]&&g.bags[pos].length>g.order.slice(count).filter(p=>p===pos).length?[...new Set(shape)].filter(p=>p!==pos&&players.filter(x=>x.pos===p).length<shape.filter(y=>y===p).length&&g.order.slice(count+1).includes(p)):[]
   const open=naturalOpen||wildcardTargets.length>0
   const limit=normalizeOptions(g.settings).passLimit
-  const passesUsed=g.passUsed?.[i]||0
+  // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
+  const passesUsed=g.forcedPassUsed?.[i]||0
   return {name,players,money,open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
  const start=g.cursor??(lead!==undefined?(lead+1)%teams.length:passed.length?(passed.at(-1)+1)%teams.length:g.opener)
  const turn=!g.duel||g.sold||g.settings?.mode==='reverse'?null:nextBidder(teams,passed,lead,bid,start)
+ const forcedBuy=g.duel&&!g.sold&&(g.phase||'auction')==='auction'&&g.settings?.mode!=='reverse'&&!bid&&turn!==null&&teams.filter(t=>t.open&&t.max>=1).length===1
+ const canForcedRedraw=!!forcedBuy&&g.bags[pos].length>1
  const settings=normalizeOptions(g.settings),mystery=!g.sold&&g.mysteryLots?.includes(index)
  const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g,now))
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={teams,settings,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -2043,8 +2046,9 @@ function advanceClock(g,now=Date.now()){
  }
  const seat=s.turn;if(seat===null)return false
  const t=s.teams[seat]
- const only=!s.bid&&s.teams.filter(x=>x.open).length===1
- const mustBid=only||t.passesLeft===0
+ // A timer expiry never spends a forced-buy pass. Sign at €1M if obligated;
+ // otherwise withdraw from the competitive lot as before.
+ const mustBid=s.forcedBuy
  // Internal clock actions use the active manager's seat, including wildcard-only slots.
  return !action(g,seat||-1,{type:mustBid?'bid':'pass',seat,amount:mustBid?s.bid+1:undefined,name:mustBid&&!t.naturalOpen?t.wildcardTargets[0]:undefined,rev:g.revision},now)
 }
@@ -2150,17 +2154,25 @@ function action(g,role,m,now=Date.now()){
   return s.mystery?'Mystery cards have no hints until sold.':'Hints reveal automatically at the price thresholds.'
  }
  else if(m.type==='pass'){
-  if(!s.bid&&s.teams.filter(team=>team.open).length===1)return 'Only your team needs this position.'
-  if(t.passesLeft===0)return 'No passes remaining. You must bid.'
-  g.passUsed=g.passUsed||g.teams.map(()=>0)
-  g.passUsed[m.seat]=(g.passUsed[m.seat]||0)+1
-  g.passed=[...s.passed,m.seat]
-  g.cursor=(m.seat+1)%g.teams.length
-  if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
-   if(s.bid)settle(g,s.pos)
-   else{
-    redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
-    g.opener=(g.opener+1)%g.teams.length
+  if(s.forcedBuy){
+   if(t.passesLeft===0)return 'No forced-buy passes remaining. Sign this player for €1M.'
+   if(!s.canForcedRedraw)return 'No replacement player is available for this position.'
+   // Only the sole eligible manager spends a token. Stay on the same lot,
+   // replace its hidden player, and keep the same manager responsible for it.
+   redraw(g,s.pos)
+   g.forcedPassUsed=g.forcedPassUsed||g.teams.map(()=>0)
+   g.forcedPassUsed[m.seat]=(g.forcedPassUsed[m.seat]||0)+1
+   g.revealed=1;g.passed=null;g.cursor=null;g.opener=m.seat
+  }else{
+   // Competitive withdrawals are always free, including an all-pass redraw.
+   g.passed=[...s.passed,m.seat]
+   g.cursor=(m.seat+1)%g.teams.length
+   if(nextBidder(s.teams,g.passed,s.lead,s.bid,g.cursor)===null){
+    if(s.bid)settle(g,s.pos)
+    else{
+     redraw(g,s.pos);g.revealed=1;g.passed=null;g.cursor=null
+     g.opener=(g.opener+1)%g.teams.length
+    }
    }
   }
  }
@@ -2328,7 +2340,7 @@ function side(t,i){
  })).join('')
  return `<section data-team-seat="${i}" class="team t${i}${active?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed${state.settings?.wildcard?' · '+(t.wildcardUsed?'Wildcard used':'Wildcard available'):''}</small>${state.phase==='market'||state.phase==='auction'&&state.duel&&!state.sold?'<span class="turnBadge" '+(active?'':'hidden')+'><i></i>'+ (state.phase==='market'?'Transfer turn':state.settings?.mode==='reverse'?'Ready to claim':'Bidding turn')+'</span>':''}</div><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div></div>
  <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b>${sale?`<span class="budgetDelta" aria-hidden="true">−€${sale.price}M</span>`:''}</div>
- ${!state.duel||t.passesLeft==null?'':`<div class="teamPasses"><span>Passes left</span><b>${t.passesLeft} / ${state.settings.passLimit}</b></div>`}
+ ${!state.duel||t.passesLeft==null?'':`<div class="teamPasses"><span>Forced-buy passes left</span><b>${t.passesLeft} / ${state.settings.passLimit}</b></div>`}
  <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
  <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} ${shape} <span>View squad</span></button></section>`
 }
@@ -2391,17 +2403,20 @@ function duelControls(){
  if(done)return role===-1?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'
  if(sold)return '<button class="yellow wide" data-act="next">'+icon('next')+'Next player</button>'
  if(turn===null)return '<p class="wait">Waiting for a manager…</p>'
- const team=esc(teams[turn].name),solo=teams.filter(t=>t.open).length===1
+ const team=esc(teams[turn].name),forced=state.forcedBuy===true
  const passes=Array.isArray(passed)?passed:passed==null?[]:[passed]
  const uncontested=!bid&&!teams.some((t,i)=>i!==turn&&t.open&&!passes.includes(i))
  const mine=ownsTeam(turn)
  const message=mine?(linked?'Your turn · '+team:team+' to bid'):'Waiting for '+team
  const remaining=teams[turn].passesLeft
- const note=remaining===0&&!solo?'No passes left — place a bid.':!teams[turn].naturalOpen?'Choose an open slot using your wildcard.':solo?'Only '+team+' needs this position.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.'
+ const canPass=!forced||remaining>0&&state.canForcedRedraw
+ const note=forced
+  ?'Only '+team+' can sign this player. '+(!state.canForcedRedraw?'No replacement is available — sign for €1M.':remaining>0?'Sign for €1M or use a forced-buy pass to draw another player in this position.':'No forced-buy passes left — sign for €1M.')
+  :!teams[turn].naturalOpen?'Choose an open slot using your wildcard. Passing is free.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.' 
  return `<div class="duel t${turn}"><div role="status">${message}</div>
  <div class="offers classicOffers"><div class="bidActions ${uncontested||!teams[turn].naturalOpen?'single':''}"><button class="yellow" data-act="bid" data-i="${turn}" ${mine?'':'disabled'}>${!teams[turn].naturalOpen?'Wildcard bid':(uncontested?'Sign for':bid?'Raise to':'Bid')+' €'+(bid+1)+'M'}</button>
  ${uncontested||!teams[turn].naturalOpen?'':customButton(turn,!mine||teams[turn].max<=bid+1)}</div>${teams[turn].wildcardTargets?.length&&teams[turn].naturalOpen?`<button class="plain wildcardBtn" data-act="wildcard" data-i="${turn}" ${mine?'':'disabled'}>Use wildcard</button>`:''}
- ${solo?'':`<button class="pass" data-act="pass" data-i="${turn}" ${mine&&remaining!==0?'':'disabled'}>Pass${remaining==null?'':' · '+remaining+' left'}</button>`}</div><p>${note}</p></div>`
+ <button class="pass${forced?' forcedPass':''}" data-act="pass" data-i="${turn}" ${mine&&canPass?'':'disabled'}>${forced?'Pass player · '+remaining+' left':'Pass'}</button></div><p>${note}</p></div>`
 }
 let clockOffset=0
 function livePrice(){const r=state?.reverse;return r?Math.max(1,r.opening-r.step*Math.max(0,Math.floor((Date.now()+clockOffset-r.startedAt)/r.interval))):1}
@@ -2685,10 +2700,10 @@ document.addEventListener('click',e=>{
   break
  }
  case 'help':popup('How to play',`<p><b>2–4 managers.</b> Host a room, select its size and budget, then invite your friends. Once everyone joins, the host chooses a formation and starts the auction. The owner manages the first team and guests take the remaining seats. The first clue is visible; additional clues unlock as the price changes.</p>
- <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If just one side needs this position, it signs the player for €1M. If you can’t afford a raise, the other team wins the bid.</p>
+ <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If only one manager can sign a player, they sign for €1M or spend a forced-buy pass to draw another player in that position. If you can’t afford a raise, the other team wins the bid.</p>
  <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls sales.</p>
  <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool.</p>
- <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €11M–€999M per manager. In Classic Auction, each manager gets 0–3 total passes (3 by default); timer passes count toward the limit.</p>
+ <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €11M–€999M per manager. In Classic Auction, the host selects 0–3 forced-buy passes per manager (default 3). Ordinary bidding passes are unlimited. Only skipping a player you alone can sign spends a forced-buy pass. On a timer expiry, a forced purchase signs for €1M without spending a pass.</p>
  <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. Hint two appears automatically at €5M and hint three at €10M. In reverse auction they unlock when the price drops to €10M and €5M. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
@@ -2984,7 +2999,7 @@ function homeScreen(){
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
- return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' forced-buy passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(){
  const art=[
@@ -3018,7 +3033,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
 
  <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length-1-Number(o.passLimit===3)>0?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
- <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Passes per manager</strong><small>Total passes for the entire classic auction</small></span><select id="passLimit" aria-label="Passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+ <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
@@ -3056,7 +3071,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
   const selected=readRules()
   if(!checkPool())return
-  if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 passes per manager.');return}
+  if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 forced-buy passes per manager.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
   try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}
