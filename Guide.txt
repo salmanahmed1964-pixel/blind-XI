@@ -6,9 +6,11 @@ The home screen offers Host a game or Join a game. Choose Host, select
 Choose Create lobby and share the same code or link with your friends.
 The room owner gets the first team; guests take the other teams as they join.
 Once everyone has joined, the host chooses a formation and starts the auction.
-All managers use that formation. Any manager can reveal hints.
+All managers use that formation. Hints unlock automatically.
 
 Bid or pass on your turn. Passing withdraws you from the current lot.
+The host may limit each manager to 0–99 passes per auction (blank = unlimited).
+You must bid if you run out of passes. Timer passes also count.
 The leading bidder wins when all other eligible managers have passed or
 cannot raise. If everyone passes before a bid, a new player comes up.
 If only one team needs the position, it signs the player for €1M.
@@ -43,7 +45,7 @@ rooms in memory. Close it when the game ends.
 
 RULES
 There are 179 players rated 81 or higher from older and newer generations.
-Hint 1 is a difficult fact. Tap Reveal for hint 2 when bids reach €5M
+Hint 1 is a difficult fact. Hint 2 appears automatically at €5M
 and hint 3 at €10M. Reverse auction unlocks them at €10M and €5M or below.
 You can bid at any stage. A sale reveals the player and any hidden clues.
 All squads start with €100M by default. Set a custom budget in Host a game
@@ -59,3 +61,5 @@ The site uses room codes and invite links when served over HTTPS.
 
 OPTIONAL RULES
 Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction transfer market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. The transfer market gives managers with unused auction cash one ordered turn to steal a higher-rated player in the same lineup position. Swap your player and pay the opponent max(€1M, target price minus your player's price) plus €2M for each rating point gained. Both players are locked; received fees do not increase your opening allowance. Keep the host tab open.
+
+Higher or Lower and Career Journey can both be played solo: select Solo on the setup screen.

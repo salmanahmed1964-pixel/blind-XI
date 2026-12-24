@@ -72,8 +72,8 @@ for(let k=0;k<200;k++){
   assert.deepEqual(view(g).hints,g.bags[s.pos][0].slice(3,4))
   assert.equal(view(g).bid,1)
  }
- if(view(g).bid===5){assert.ok(!play('hint'));assert.equal(view(g).hints.length,2);assert.ok(play('hint'))}
- if(view(g).bid===10){assert.ok(!play('hint'));assert.equal(view(g).hints.length,3)}
+ if(view(g).bid===5){assert.ok(play('hint'));assert.equal(view(g).hints.length,2);assert.ok(play('hint'))}
+ if(view(g).bid===10){assert.ok(play('hint'));assert.equal(view(g).hints.length,3)}
  assert.ok(play('bid',seat,seat));assert.ok(play('bid',1-seat,1-seat,before))
  seat=1-seat;s=view(g)
  if(!s.teams[seat].open||s.teams[seat].max<=s.bid)break
@@ -113,15 +113,13 @@ assert.equal(p.nodes['#arena'].innerHTML.match(/class="shirt"/g).length,22)
 assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 1 · Hard'))
 assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 2 · Football'))
 assert.ok(p.nodes['#arena'].innerHTML.includes('Hint 3 · Decisive'))
-assert.ok(p.nodes['#arena'].innerHTML.includes('data-act="hint"'))
+assert.ok(!p.nodes['#arena'].innerHTML.includes('data-act="hint"'));assert.ok(p.nodes['#arena'].innerHTML.includes('lockedHint'))
 await p.run("send('hint')")
 assert.equal(p.run('state.hints.length'),1)
 assert.ok(p.nodes['#arena'].innerHTML.includes('€5M bid'))
 await p.run("send('bid',0,undefined,5)")
-await p.run("send('hint')")
 assert.equal(p.run('state.hints.length'),2)
 await p.run("send('bid',1,undefined,10)")
-await p.run("send('hint')")
 assert.equal(p.run('state.hints.length'),3)
 await p.run("send('reset')")
 for(let a of ['help','roster','history','name','reset']){
@@ -150,10 +148,8 @@ assert.equal(clients[1].run('state.hints.length'),1)
 await host.run("send('hint')")
 assert.equal(clients[0].run('state.hints.length'),1)
 clients[0].run("toHost({type:'bid',seat:role,amount:5,rev:state.rev})")
-await host.run("send('hint')")
 assert.equal(clients[0].run('state.hints.length'),2)
 clients[1].run("toHost({type:'bid',seat:role,amount:10,rev:state.rev})")
-await host.run("send('hint')")
 assert.equal(clients[1].run('state.hints.length'),3)
 clients[0].run("toHost({type:'sell',seat:role,rev:state.rev})")
 assert.ok(!host.run('state.sold'))

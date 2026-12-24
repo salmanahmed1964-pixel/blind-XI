@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {fresh,action,view,createLobby,reversePrice,formationLayout,stealFee} from './dist/engine.mjs'
+import {fresh,action,view,createLobby,reversePrice,advanceClock,formationLayout,stealFee} from './dist/engine.mjs'
 const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const move=(g,type,seat,extra={},role=seat||-1,now=Date.now())=>action(g,role,{type,seat,rev:g.revision,...extra},now)
 const start=(options,n=2,budget=100)=>{const g=createLobby(n,budget,options);g.linked=true;readyAll(g);assert.equal(move(g,'start',0,{ready:true}),undefined);return g}
@@ -34,17 +34,17 @@ while(!view(g).done){
 }
 for(const t of view(g).teams)assert.deepEqual(t.players.map(p=>p.pos).sort(),formationLayout(g.formation).slice().sort())
 assert.equal(new Set(g.log.map(p=>p.name)).size,22)
-// Manual hint unlocks at exactly €5M and €10M; unopened clues never leave host.
+// Automatic hint unlocks at exactly €5M and €10M; unopened clues never leave host.
 g=start({})
 assert.ok(move(g,'hint',0))
 assert.equal(move(g,'bid',0,{amount:4}),undefined)
 assert.ok(move(g,'hint',1))
 assert.equal(move(g,'bid',1,{amount:5}),undefined)
-assert.equal(move(g,'hint',0),undefined)
+assert.ok(move(g,'hint',0))
 assert.equal(view(g).hints.length,2)
 assert.ok(move(g,'hint',0))
 assert.equal(move(g,'bid',0,{amount:10}),undefined)
-assert.equal(move(g,'hint',1),undefined)
+assert.ok(move(g,'hint',1))
 assert.equal(view(g).hints.length,3)
 assert.equal(move(g,'pass',1),undefined)
 assert.equal(move(g,'next',0),undefined)
@@ -53,10 +53,12 @@ g=start({mode:'reverse'})
 const r=g.reverse,t=r.startedAt
 assert.ok(move(g,'hint',0,{},-1,t))
 const at10=t+Math.ceil((r.opening-10)/r.step)*r.interval
-assert.equal(move(g,'hint',0,{},-1,at10),undefined)
+assert.equal(advanceClock(g,at10),true)
+assert.equal(view(g,-1,at10).hints.length,2)
 assert.ok(move(g,'hint',0,{},-1,at10))
 const at5=t+Math.ceil((r.opening-5)/r.step)*r.interval
-assert.equal(move(g,'hint',0,{},-1,at5),undefined)
+assert.equal(advanceClock(g,at5),true)
+assert.equal(view(g,-1,at5).hints.length,3)
 assert.equal(g.revealed,3)
 assert.ok(reversePrice(g,at5)<=5)
 assert.equal(stealFee({pos:'CB',rating:84,price:5},{pos:'CB',rating:89,price:13}),18)

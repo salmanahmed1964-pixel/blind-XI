@@ -19,7 +19,7 @@ assert.equal(view(g).hints.length,1);assert.ok(!Object.hasOwn(view(g),'hintPlan'
 const original=g.bags.GK[0].slice(3,6)
 for(let i=0;i<10;i++){
  assert.ok(!action(g,-1,{type:'bid',seat:i%2,rev:g.revision}))
- if(i===4||i===9){assert.ok(!action(g,-1,{type:'hint',rev:g.revision}));assert.deepEqual(view(g).hints,original.slice(0,i===4?2:3))}
+ if(i===4||i===9){assert.ok(action(g,-1,{type:'hint',rev:g.revision}));assert.deepEqual(view(g).hints,original.slice(0,i===4?2:3))}
 }
 assert.ok(!action(g,-1,{type:'reset',rev:g.revision}))
 for(const p of pool){assert.equal(g.hintPlan[p[1]].length,3);assert.ok(g.hintPlan[p[1]].every(x=>!before[p[1]].includes(x)),p[1])}

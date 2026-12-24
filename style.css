@@ -768,3 +768,32 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .finalSalePanel h2{margin:0 0 14px}
 .finalSalePanel .saleCard{max-width:320px;margin:0 auto}
 .finalSalePanel .saleFlip .saleCardInner{animation-delay:.8s}
+
+/* Auction options and quiz readability */
+.passSetting{display:flex;align-items:center;gap:16px;justify-content:space-between;margin:18px 0;padding:16px;border:1px solid #3a5141;border-radius:12px;background:#17281e}
+.passSetting span{min-width:0;display:grid;gap:5px}.passSetting strong{font-size:1rem}.passSetting small{font-size:.86rem;color:#b6c9bc;line-height:1.4}
+.passSetting input{width:130px;min-width:0;padding:12px 9px;text-align:center;font-weight:700;background:#101e16;border:1px solid #506451;border-radius:9px;color:var(--text)}
+.passSetting input:disabled{opacity:.45}
+.covered.lockedHint{color:#a7bbac;background:#131d19;border-color:#314237;cursor:default}
+.covered.lockedHint b,.covered.lockedHint .ico{color:#a7bbac}
+.covered.lockedHint:hover{background:#131d19;border-color:#314237}
+.duel .classicOffers{display:flex;flex-direction:column;align-items:center;gap:10px}
+.duel .bidActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.duel .bidActions.single{grid-template-columns:1fr}
+.duel .classicOffers button{height:auto;min-height:52px;font-size:.94rem;line-height:1.2;white-space:normal}
+.duel .classicOffers .pass{width:min(100%,220px);min-height:46px;flex:none;border:1px solid #4a5c51;background:#17241c}
+.duel .classicOffers .pass:not(:disabled):hover{background:#273a2b}
+.duel .classicOffers .wildcardBtn{width:100%;min-height:44px}
+.quizCountOptions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.quizCategory{font-size:clamp(1rem,1.4vw,1.15rem)}
+.quizBoard .quizContext{font-size:clamp(1rem,1.3vw,1.12rem);line-height:1.5;color:#d0e0d3}
+.quizCard small,.quizCard .statUnit{font-size:clamp(.95rem,1.15vw,1.05rem);line-height:1.4;color:#c9d9cd}
+.quizCard h3{font-size:clamp(1.12rem,2vw,1.65rem)}
+.quizManager small,.quizBoard .answerStatus,.journeyFoot,.journeyForm label,.journeyForm p{font-size:1rem;line-height:1.45}
+.journeyFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 6px;text-align:left}
+.journeyFacts>span{display:grid;gap:5px;padding:12px;border:1px solid #38513f;border-radius:10px;background:#1c3023;overflow-wrap:anywhere}
+.journeyFacts small{font-size:.86rem;color:#b6cbbd}.journeyFacts strong{font-size:clamp(1.05rem,1.6vw,1.22rem);line-height:1.3;color:#f2f8f2}
+.journeyClub strong{font-size:1.08rem;line-height:1.35}.journeyClub small{font-size:.93rem;color:#b5c7bb}
+@media(max-width:550px){.quizCountOptions{grid-template-columns:repeat(2,minmax(0,1fr))}.passSetting{padding:12px;gap:10px}.passSetting input{width:112px}.journeyFacts>span{padding:9px 7px}.journeyFacts small{font-size:.78rem}.duel .classicOffers button{font-size:.88rem}}
+
+.teamPasses{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin:0 0 8px;color:#c1d0c3;font-size:.93rem;background:#15261c;border-radius:8px}.teamPasses b{color:var(--accent);font-variant-numeric:tabular-nums}

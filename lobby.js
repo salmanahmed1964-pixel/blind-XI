@@ -9,11 +9,29 @@ function fieldDiagram(formation,mini=false){
  const rows=formations[formation]
  return '<div class="shapePitch '+(mini?'mini':'')+'" aria-hidden="true"><div class="pitchMark"></div>'+rows.map((row,r)=>row.map((pos,c)=>'<span class="shapeDot" style="left:'+((c+1)*100/(row.length+1))+'%;top:'+([14,39,66,89][r])+'%">'+(mini?'':(['4-4-2','4-5-1','3-5-2'].includes(formation)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos))+'</span>').join('')).join('')+'</div>'
 }
+// Solo rounds run entirely on this device; they never create a room or save over a multiplayer session.
+let soloGame=null
+function soloView(g){return g.gameMode==='higher-lower'?quizRoomView(g):journeyRoomView(g,-1)}
+function soloClock(g,now=Date.now()){return g.gameMode==='higher-lower'?quizClock(g,now):journeyClock(g,now)}
+function startSolo(mode){
+ transportCancel();sharedScreen=false;role=-1;code=undefined;online=true;connected=[true];taken=[false]
+ soloGame=createSoloQuiz(mode);state=null
+ showKickoff('Kick-off');render(soloView(soloGame))
+}
+function sendSolo(type,seat,name,amount){
+ if(!soloGame)return false
+ if(soloClock(soloGame))render(soloView(soloGame))
+ const act=soloGame.gameMode==='higher-lower'?quizAction:journeyAction
+ const err=act(soloGame,-1,{type,seat,name,amount,rev:state.rev},Date.now())
+ if(err){notice(err);return false}
+ render(soloView(soloGame));return true
+}
+if(typeof setInterval==='function')setInterval(()=>{if(soloGame&&soloClock(soloGame))render(soloView(soloGame))},100)
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
  <div class="welcomeCopy"><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
- <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Set up a private room for 2–4 managers</small></span><span class="chevron">→</span></button>
+ <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Play solo or host a room for friends</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
  </div>${warmupStack()}
@@ -25,7 +43,7 @@ function homeScreen(){
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
- return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Transfer market':'',o.power?'Power cards':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(){
  const art=[
@@ -33,15 +51,16 @@ function modeScreen(){
   '<div class="modeArt higherArt"><div class="artStat low"><span>↓</span><i></i></div><div class="artStat high"><span>↑</span><i></i></div></div>',
   '<div class="modeArt journeyArt"><div class="artRoute"><i></i><i></i><i></i><i></i></div><div class="artClub firstClub">★</div><div class="artClub secondClub">⚑</div><div class="artClub mysteryClub">?</div></div>'
  ]
- const modes=[['auctionMode','Blind XI auction','Bid, build and compete for the best starting XI.'],['higherMode','Higher or Lower','Compare football stats in ten rounds against your friends.'],['journeyMode','Career Journey','Race to identify famous footballers as their club history unfolds.']]
- showEntry(`<div class="flowShell modeShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play with 2–4 players including yourself.</p></div><div class="modePicker">${modes.map(([id,title,desc],i)=>`<button class="modeCard" id="${id}"><div class="modeIllustration" aria-hidden="true">${art[i]}</div><div class="modeCardCopy"><strong>${title}</strong><small>${desc}</small><span class="modeArrow" aria-hidden="true">→</span></div></button>`).join('')}</div></div>`,'mode')
+ const modes=[['auctionMode','Blind XI auction','Bid, build and compete for the best starting XI.'],['higherMode','Higher or Lower','Compare football stats in ten rounds, solo or with friends.'],['journeyMode','Career Journey','Race to identify famous footballers as their club history unfolds.']]
+ showEntry(`<div class="flowShell modeShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play solo in quiz modes or invite up to three friends.</p></div><div class="modePicker">${modes.map(([id,title,desc],i)=>`<button class="modeCard" id="${id}"><div class="modeIllustration" aria-hidden="true">${art[i]}</div><div class="modeCardCopy"><strong>${title}</strong><small>${desc}</small><span class="modeArrow" aria-hidden="true">→</span></div></button>`).join('')}</div></div>`,'mode')
  $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup();$('#journeyMode').onclick=()=>journeySetup()
 }
 function journeySetup(count=2,message=''){quizSetup(count,message,true)}
 function quizSetup(count=2,message='',journey=false){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player before your friends as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n}</strong> players<small>${n-1} to invite</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">Create lobby →</button></form></div>`,'setup')
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions quizCountOptions">${[1,2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n===1?'Solo':n}</strong>${n===1?'':' players'}<small>${n===1?'Play on your own':(n-1)+' to invite'}</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">${count===1?'Play solo':'Create lobby'} →</button></form></div>`,'setup')
  $('#backHome').onclick=modeScreen
- $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower'})}catch(err){quizSetup(n,err.message,journey)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
+ $('#createQuiz').onchange=()=>{$('#quizSubmit').textContent=Number(document.querySelector('input[name="players"]:checked')?.value)===1?'Play solo →':'Create lobby →'}
+ $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);if(n===1){startSolo(journey?'career-journey':'higher-lower');return}flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower'})}catch(err){quizSetup(n,err.message,journey)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
 function hostScreen(count=2,budget=100,message='',options={}){
  const o=normalizeOptions(options)
@@ -52,10 +71,11 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <form id="createRoom" class="setupPanel"><div class="fieldTitle"><label>Number of managers</label><span>Including you</span></div><div class="countOptions">
  ${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${count===n?'checked':''}><span><strong>${n}</strong> managers<small>${n-1} friend${n===2?'':'s'} to invite</small></span></label>`).join('')}</div>
  <div class="fieldTitle budgetTitle"><label for="setupBudget">Starting budget</label><span>Per manager</span></div>
- <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="11" max="9999" step="1" value="${esc(budget)}"><span>M</span></div>
+ <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="11" max="999" step="1" value="${esc(budget)}"><span>M</span></div>
  <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
- <p class="fieldHint">Enter any whole amount from €11M to €9,999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
+ <p class="fieldHint">Enter any whole amount from €11M to €999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
+ <label class="passSetting" for="passLimit"><span><strong>Passes per manager</strong><small>For the entire auction. Leave blank for unlimited.</small></span><input type="number" id="passLimit" min="0" max="99" step="1" inputmode="numeric" placeholder="Unlimited" value="${o.passLimit??''}"></label>
  <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length>1?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Off</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
  <div class="ruleList">${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
@@ -75,10 +95,12 @@ function hostScreen(count=2,budget=100,message='',options={}){
  const readRules=()=>normalizeOptions({
   mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
   ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  passLimit:$('#passLimit')?.value?.trim()?Number($('#passLimit').value):null,
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
  })
  const checkPool=()=>{
-  const active=settingsSummary(readRules()).length-1
+  const rules=readRules();$('#passLimit').disabled=rules.mode==='reverse'
+  const active=settingsSummary(rules).length-1-Number(rules.passLimit!==null)
   $('#advancedCount').textContent=active?active+' active':'Off'
   if(typeof eligibleFormations!=='function')return true
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count)
@@ -93,6 +115,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
   const selected=readRules()
   if(!checkPool())return
+  if(!$('#passLimit').disabled&&!$('#passLimit').validity.valid){setFlowStatus('Choose 0–99 passes or leave blank for unlimited.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
   try{await transportHost(n,b,selected)}catch(err){hostScreen(n,b,err.message,selected)}finally{flowBusy=false;if(screen==='setup'){$('#createSubmit').disabled=false;$('#backHome').disabled=false}}

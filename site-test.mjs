@@ -29,7 +29,7 @@ for(let i=0;i<250;i++){
  assert.ok(!legacy.upgradeAuction(migrated))
 }
 console.log('PASS: 250 legacy rooms with an existing signing and unsold bids')
-assert.ok(page.includes('Auction room')&&!page.includes('Gianluigi Buffon'))
+assert.ok(page.includes('Auction room')&&!page.includes('const hintBank=')&&!page.includes('const pool='))
 const script=page.split('<script>')[1].split('</script>')[0]
 async function open(search,legacy=true){
  const nodes={},requests=[]
@@ -42,6 +42,23 @@ async function open(search,legacy=true){
  await new Promise(resolve=>setImmediate(resolve))
  return {run,nodes,requests,context:ctx}
 }
+for(const mode of ['higher-lower','career-journey']){
+ const solo=await open('',false)
+ solo.run(`startSolo('${mode}')`)
+ assert.equal(solo.run('state.solo'),true)
+ assert.equal(solo.run('state.teams.length'),1)
+ assert.equal(solo.run('screen'),mode==='higher-lower'?'quiz':'journey')
+ assert.equal(solo.requests.length,0)
+ assert.ok(solo.nodes['#entry'].innerHTML.includes('Solo practice'))
+ if(mode==='higher-lower')await solo.run("send('quizGuess',undefined,state.quiz.id+':0',1)")
+ else await solo.run("send('journeyGuess',undefined,soloGame.journey.questions[0].name,state.journey.id+':0')")
+ assert.equal(solo.run('state.quiz?.phase||state.journey?.phase'),'reveal')
+ await solo.run("send('reset')")
+ assert.equal(solo.run('state.quiz?.round||state.journey?.round'),1)
+ solo.run('leave()');assert.equal(solo.run('soloGame'),null)
+ assert.equal(solo.requests.length,0)
+}
+console.log('PASS: hosted solo games work without room requests')
 const a=await open(''), code=a.run('code')
 assert.equal(a.run('role'),-1)
 assert.ok(a.nodes['#arena'].innerHTML.includes('Bid €1M'))

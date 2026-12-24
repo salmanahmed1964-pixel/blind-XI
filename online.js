@@ -84,6 +84,7 @@ async function enter(room,owner=false,settings={},interactive=false){
  }finally{loading=false}
 }
 async function send(type,seat,name,amount){
+ if(soloGame)return sendSolo(type,seat,name,amount)
  if(!state||busy||loading)return false
  const epoch=session
  busy=true
@@ -131,7 +132,7 @@ function joinBox(room='',msg=''){
   enter(v,v===home)
  }
 }
-function transportCancel(){session++;clearTimeout(clock);online=false;state=null}
+function transportCancel(){soloGame=null;session++;clearTimeout(clock);online=false;state=null}
 async function transportHost(n,b,options={}){
  home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }
@@ -142,5 +143,5 @@ function leave(){
  if(role>=0&&code)request(code,{type:'leave'}).catch(()=>{})
  transportCancel();role=-1;code=undefined;modal.close();try{history.replaceState(null,'',location.pathname)}catch{}homeScreen()
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state)poll()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&!soloGame)poll()})
 if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^[A-HJ-NP-Z2-9]{7}$/.test(target))joinScreen(target);else homeScreen()

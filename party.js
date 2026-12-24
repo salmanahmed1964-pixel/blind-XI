@@ -118,6 +118,12 @@ function shootoutAction(g,role,m){
  }
  g.revision++
 }
+function createSoloQuiz(mode,now=Date.now()){
+ if(!['higher-lower','career-journey'].includes(mode))return null
+ const g={teams:['You'],solo:true,gameMode:mode,revision:0,budget:100,started:false,lobbyEnabled:false,linked:false,partySerial:Math.floor(Math.random()*1000000000)}
+ if(mode==='higher-lower')startQuiz(g,now);else startJourney(g,now)
+ return g
+}
 function startQuiz(g,now){
  g.shootout=null;g.phase='quiz';g.started=true
  g.quiz={id:partyId(g),questions:makeQuestions(),round:0,phase:'guess',scores:g.teams.map(()=>0),guesses:g.teams.map(()=>null),deadline:now+20000}
@@ -134,7 +140,7 @@ function quizView(g){
  return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,metric,context,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
 }
 function quizRoomView(g){
- return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
+ return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
 }
 function quizAction(g,role,m,now){
  const me=partySeat(role)
@@ -159,7 +165,7 @@ function quizAction(g,role,m,now){
   q.round++;q.phase='guess';q.guesses=g.teams.map(()=>null);q.deadline=now+20000
  }else if(m.type==='reset'){
   if(role!==-1)return 'Only the host can restart.'
-  g.phase='lobby';g.started=false;g.quiz=null;g.shootout=null;resetLobbyRound(g)
+  if(g.solo)startQuiz(g,now);else{g.phase='lobby';g.started=false;g.quiz=null;g.shootout=null;resetLobbyRound(g)}
  }else return 'This action is not part of Higher or Lower.'
  g.revision++
 }
@@ -205,7 +211,7 @@ function journeyClock(g,now){
 }
 function journeyRoomView(g,role){
  const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
- return {gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,lobbyEnabled:true,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
+ return {gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
 }
 function journeyAction(g,role,m,now){
  const me=partySeat(role),j=g.journey
@@ -231,7 +237,7 @@ function journeyAction(g,role,m,now){
   j.round++;journeyRound(g,now)
  }else if(m.type==='reset'){
   if(role!==-1)return 'Only the host can restart.'
-  g.phase='lobby';g.started=false;g.journey=null;g.shootout=null;resetLobbyRound(g)
+  if(g.solo)startJourney(g,now);else{g.phase='lobby';g.started=false;g.journey=null;g.shootout=null;resetLobbyRound(g)}
  }else return 'This action is not part of Career Journey.'
  g.revision++
 }

@@ -5,7 +5,7 @@ function customButton(i,disabled=false){
  return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
 }
 function editMoney(budget,i,slot){
- const team=state.teams[i],min=budget?11:state.bid+1,max=budget?9999:team.max
+ const team=state.teams[i],min=budget?11:state.bid+1,max=budget?999:team.max
  const heading=budget?'Edit budget':'Custom bid'
  const help=budget?'Set the starting budget for every team. It locks after the first bid or pass.':`<b>${esc(team.name)}</b> · ${state.bid?'Current bid €'+state.bid+'M':'Opening bid €1M'}<br>Enter your total bid in millions. €1M stays reserved for each other open spot.`
  const revision=state.rev
@@ -44,8 +44,7 @@ function clues(hints,host){
  const titles=['Hard','Football','Decisive']
  const cards=titles.map((title,i)=>{
   if(i<hints.length)return `<div class="hint"><div class="bulb">${icon(['bulb','pitch','cup'][i])}</div><div><label>Hint ${i+1} · ${title}</label><p>${esc(hints[i])}</p></div></div>`
-  const ready=i===hints.length&&host&&i<clueLimit()
-  return `<button class="covered" data-act="hint" data-hint-index="${i}" ${ready?'':'disabled'}>${icon(i===1?'pitch':'cup')}<span>Hint ${i+1} · ${title}</span><b>${ready?'Reveal':i>=clueLimit()?clueRequirement(i):i!==hints.length?'Previous hint first':'Host reveals'}</b></button>`
+  return `<div class="covered lockedHint">${icon(i===1?'pitch':'cup')}<span>Hint ${i+1} · ${title}</span><b>${clueRequirement(i)}</b></div>`
  }).join('')
  return '<div class="hints" aria-live="polite">'+cards+'</div>'
 }
@@ -62,11 +61,12 @@ function duelControls(){
  const uncontested=!bid&&!teams.some((t,i)=>i!==turn&&t.open&&!passes.includes(i))
  const mine=ownsTeam(turn)
  const message=mine?(linked?'Your turn · '+team:team+' to bid'):'Waiting for '+team
- const note=!teams[turn].naturalOpen?'Choose an open slot using your wildcard.':solo?'Only '+team+' needs this position.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.'
+ const remaining=teams[turn].passesLeft
+ const note=remaining===0&&!solo?'No passes left — place a bid.':!teams[turn].naturalOpen?'Choose an open slot using your wildcard.':solo?'Only '+team+' needs this position.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.'
  return `<div class="duel t${turn}"><div role="status">${message}</div>
- <div class="offers"><button class="yellow" data-act="bid" data-i="${turn}" ${mine?'':'disabled'}>${!teams[turn].naturalOpen?'Wildcard bid':(uncontested?'Sign for':bid?'Raise to':'Bid')+' €'+(bid+1)+'M'}</button>
- ${uncontested||!teams[turn].naturalOpen?'':customButton(turn,!mine||teams[turn].max<=bid+1)}${teams[turn].wildcardTargets?.length&&teams[turn].naturalOpen?`<button class="plain wildcardBtn" data-act="wildcard" data-i="${turn}" ${mine?'':'disabled'}>Use wildcard</button>`:''}
- ${solo?'':`<button class="pass" data-act="pass" data-i="${turn}" ${mine?'':'disabled'}>Pass</button>`}</div><p>${note}</p></div>`
+ <div class="offers classicOffers"><div class="bidActions ${uncontested||!teams[turn].naturalOpen?'single':''}"><button class="yellow" data-act="bid" data-i="${turn}" ${mine?'':'disabled'}>${!teams[turn].naturalOpen?'Wildcard bid':(uncontested?'Sign for':bid?'Raise to':'Bid')+' €'+(bid+1)+'M'}</button>
+ ${uncontested||!teams[turn].naturalOpen?'':customButton(turn,!mine||teams[turn].max<=bid+1)}</div>${teams[turn].wildcardTargets?.length&&teams[turn].naturalOpen?`<button class="plain wildcardBtn" data-act="wildcard" data-i="${turn}" ${mine?'':'disabled'}>Use wildcard</button>`:''}
+ ${solo?'':`<button class="pass" data-act="pass" data-i="${turn}" ${mine&&remaining!==0?'':'disabled'}>Pass${remaining==null?'':' · '+remaining+' left'}</button>`}</div><p>${note}</p></div>`
 }
 let clockOffset=0
 function livePrice(){const r=state?.reverse;return r?Math.max(1,r.opening-r.step*Math.max(0,Math.floor((Date.now()+clockOffset-r.startedAt)/r.interval))):1}
@@ -79,7 +79,6 @@ function updateClock(){
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
  if(state.settings?.mode==='reverse')document.querySelectorAll('[data-team-seat]').forEach(el=>{const active=activeManager(Number(el.dataset.teamSeat));el.classList.toggle('current',active);const badge=el.querySelector('.turnBadge');if(badge)badge.hidden=!active})
  refreshReactionButtons()
- document.querySelectorAll('[data-hint-index]').forEach(b=>{const i=Number(b.dataset.hintIndex),ready=(role<0||state.duel)&&i===state.hints.length&&i<clueLimit();b.disabled=!ready;const label=b.querySelector('b');if(label)label.textContent=ready?'Reveal':i>=clueLimit()?clueRequirement(i):i!==state.hints.length?'Previous hint first':'Host reveals'})
  document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=!ownsTeam(Number(b.dataset.i))||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
 }
 if(typeof setInterval==='function')setInterval(updateClock,200)
@@ -231,12 +230,12 @@ function hostSetup(){
  <form id="hostForm"><label for="playerCount">Players</label>
  <select id="playerCount" name="players">${[2,3,4].map(n=>`<option value="${n}" ${state.teams.length===n?'selected':''}>${n} players · invite ${n-1}</option>`).join('')}</select>
  <label for="hostBudget">Budget per team · € millions</label>
- <div class="amountField"><span>€</span><input id="hostBudget" name="budget" required type="number" inputmode="numeric" min="11" max="9999" step="1" value="${state.budget}"><span>M</span></div>
+ <div class="amountField"><span>€</span><input id="hostBudget" name="budget" required type="number" inputmode="numeric" min="11" max="999" step="1" value="${state.budget}"><span>M</span></div>
  <button class="yellow" id="hostSubmit" type="submit">Save &amp; invite</button></form>`)
  $('#hostForm').onsubmit=async e=>{
   e.preventDefault()
   const count=Number($('#playerCount').value),budget=$('#hostBudget').valueAsNumber
-  if(![2,3,4].includes(count)||!Number.isSafeInteger(budget)||budget<11||budget>9999)return notice('Choose 2–4 players and a whole budget from €11M to €9,999M.')
+  if(![2,3,4].includes(count)||!Number.isSafeInteger(budget)||budget<11||budget>999)return notice('Choose 2–4 players and a whole budget from €11M to €999M.')
   const button=$('#hostSubmit');button.disabled=true
   try{if(await send('configure',count,undefined,budget))invite()}
   finally{button.disabled=false}
@@ -283,7 +282,7 @@ function syncHeader(){
  const note=$('#restartNote');if(note)note.textContent=restart.disabled?'Host only':''
  const label=restart.querySelector?.('span');if(label)label.textContent=home?'Restart warm-up':'Restart game'
  leaveItem.hidden=home
- const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom?'Leave room':'Back to home'
+ const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom&&!state?.solo?'Leave room':'Back to home'
 }
 function bindHeaderBall(field){
  const ball=$('#headerKick')
@@ -320,8 +319,8 @@ document.addEventListener('click',e=>{
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
  case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
- case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
- case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','results','simulation'].includes(screen)){confirmAction('Leave this room?',role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.','Leave room',leave)}else{transportCancel();homeScreen()}break}
+ case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',state.solo?'Scores will be cleared and a new solo game will start.':['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','results','simulation'].includes(screen)){confirmAction(state?.solo?'End solo game?':'Leave this room?',state?.solo?'Return to the homepage. Your current score will be lost.':role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.',state?.solo?'Back to home':'Leave room',leave)}else{transportCancel();homeScreen()}break}
 
  case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
@@ -340,16 +339,16 @@ document.addEventListener('click',e=>{
  case 'setBudget':editMoney(true);break
  case 'mode':{
   const target=state.duel?'Auctioneer':'1v1'
-  const explanation=state.duel?'Run the auction for two other managers. You control hints and sales.':'Play against one friend. Take turns bidding or passing. The game handles sales.'
+  const explanation=state.duel?'Run the auction for two other managers. You control bids and sales.':'Play against one friend. Take turns bidding or passing. The game handles sales.'
   confirmAction('Switch to '+target+'?',explanation+' This starts a fresh auction with €'+state.budget+'M per team.','Switch to '+target,()=>send('mode'))
   break
  }
  case 'help':popup('How to play',`<p><b>2–4 managers.</b> Host a room, select its size and budget, then invite your friends. Once everyone joins, the host chooses a formation and starts the auction. The owner manages the first team and guests take the remaining seats. The first clue is visible; additional clues unlock as the price changes.</p>
  <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If just one side needs this position, it signs the player for €1M. If you can’t afford a raise, the other team wins the bid.</p>
- <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls hints and sales.</p>
+ <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls sales.</p>
  <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool.</p>
- <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. All teams start with €${state?.budget??100}M each.</p>
- <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. Unlock hint two at €5M and hint three at €10M. In reverse auction they unlock when the price drops to €10M and €5M. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
+ <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €11M–€999M per manager. In Classic Auction, the host may also limit the total passes per manager; timer passes count toward the limit.</p>
+ <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. Hint two appears automatically at €5M and hint three at €10M. In reverse auction they unlock when the price drops to €10M and €5M. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
  <p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap any shirt to see a squad.</p>`);break
