@@ -138,6 +138,7 @@ function center(){
 function render(s){
  state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
  if(s.phase==='lobby'){renderLobby();return}
+ if(s.phase==='quiz'){renderQuiz();return}
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code

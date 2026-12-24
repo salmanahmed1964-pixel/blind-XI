@@ -43,7 +43,7 @@ function updateSeats(){
  let i=+b.dataset.drop
  if(lan){api({type:'drop',seat:i}).then(accept).catch(err=>setRoomStatus(err.message));return}
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  if(game.duel){game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()}
  updateSeats()
  })
@@ -67,7 +67,7 @@ function bindGuest(c){
   if(links[seat]!==c)return
   if(m.type==='leave'){transportDrop(seat);return}
   if(advanceClock(game))notifyGuests()
-  const err=action(game,seat,{...m,ready:false});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
+  const err=action(game,seat,{...m,ready:false,present:connected.map((v,i)=>i===0?online:v)});if(err)c.send({...guestPacket(seat),error:err});else notifyGuests()
  })
  const closed=()=>{if(seat>=0&&links[seat]===c){links[seat]=null;connected[seat]=false;syncPresence()}}
  c.on('close',closed);c.on('error',closed)
@@ -193,7 +193,7 @@ async function transportDrop(i){
  if(lan){try{accept(await api({type:'drop',seat:i}))}catch(e){notice(e.message)}return}
  if(role!==-1||!seatKeys[i])return
  if(links[i]?.open)links[i].send({error:'The host released your seat.',removed:true})
- seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
+ cancelShootout(game,i);seatKeys[i]=null;save('keys',seatKeys);links[i]=null;connected[i]=false
  game.linked=seatKeys.some(Boolean);game.revision++;notifyGuests()
 }
 async function send(type,seat,name,amount){
@@ -203,7 +203,7 @@ async function send(type,seat,name,amount){
  if(lan&&!sharedScreen){if(pending)return false;pending=true;try{accept(await api(m));return true}catch(e){notice(e.message);return false}finally{pending=false}}
  if(role===-1){
   if(advanceClock(game))notifyGuests()
-  const err=action(game,-1,{...m,ready:lobbyReady()});if(err){notice(err);return false}
+  const err=action(game,-1,{...m,ready:lobbyReady(),present:connected.map((v,i)=>i===0?online:v)});if(err){notice(err);return false}
   if(['mode','configure'].includes(type)){seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);save('keys',seatKeys)}
   notifyGuests();return true
  }

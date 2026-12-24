@@ -92,6 +92,11 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  return g
 }
 function createLobby(players,budget,options={}){
+ if(options?.gameMode==='higher-lower'){
+  if(!roomSettings(players,budget))return null
+  const g=fresh(teamNames([],players),true,budget,'4-3-3',true)
+  g.gameMode='higher-lower';return g
+ }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options)
 }
@@ -172,6 +177,7 @@ function teamNames(current,count){
  return result
 }
 function view(g){
+ if(g.gameMode==='higher-lower')return quizRoomView(g)
  const count=g.log.length, index=count-Number(g.sold),pos=g.order[index],shape=formationLayout(g.formation)
  const p=g.bags[pos][0]
  let teams=g.teams.map((name,i)=>{
@@ -191,7 +197,7 @@ function view(g){
  const shown=g.sold?3:Math.min(g.revealed||1,hintLimit)
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- return {teams,settings,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ return {teams,settings,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:Date.now(),deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
 }
 function reversePrice(g,now=Date.now()){
  const r=g.reverse
@@ -255,6 +261,7 @@ function marketAction(g,role,m){
  nextMarketTurn(g)
 }
 function advanceClock(g,now=Date.now()){
+ if(g.gameMode==='higher-lower')return quizClock(g,now)
  if(g.phase!=='auction'||g.sold||!g.deadline||now<g.deadline)return false
  const s=view(g)
  if(g.settings?.mode==='reverse'){
@@ -268,6 +275,8 @@ function advanceClock(g,now=Date.now()){
  return !action(g,seat||-1,{type:only?'bid':'pass',seat,amount:only?1:undefined,rev:g.revision},now)
 }
 function action(g,role,m,now=Date.now()){
+ if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
+ if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
@@ -298,7 +307,7 @@ function action(g,role,m,now=Date.now()){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
     Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings),{linked:g.linked,revision:g.revision})
    }
-   g.phase='auction';resetClock(g,now,true)
+   g.shootout=null;g.phase='auction';resetClock(g,now,true)
   }
   g.revision++;return
  }
@@ -325,6 +334,7 @@ function action(g,role,m,now=Date.now()){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode'
+  g.shootout=null
   Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings),{revision:g.revision,linked:!change&&!!g.linked})
  }else if(m.type==='undo'){
   if(g.sold){

@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs'
-import {action,view,fresh,createLobby,advanceClock} from './dist/engine.mjs'
+import {action,view,fresh,createLobby,advanceClock,cancelShootout} from './dist/engine.mjs'
 import assert from 'node:assert/strict'
 const code=readFileSync('host.mjs','utf8')
-const run=new Function('action','view','fresh','createLobby','advanceClock',code.slice(code.indexOf('const rooms='),code.indexOf('createServer(async'))+';return run')(action,view,fresh,createLobby,advanceClock)
+const run=new Function('action','view','fresh','createLobby','advanceClock','cancelShootout',code.slice(code.indexOf('const rooms='),code.indexOf('createServer(async'))+';return run')(action,view,fresh,createLobby,advanceClock,cancelShootout)
 const call=(i,type,props={})=>run({type,key:'ABCD'[i].repeat(26),code:'ABCDEF2',...props,rev:props.rev===undefined?undefined:props.rev+1},i===0)
 assert.ok(call(1,'host').error)
 assert.equal(call(0,'host').role,-1)
