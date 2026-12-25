@@ -79,7 +79,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
 
  <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length-1-Number(o.passLimit===3)>0?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
- <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label>${toggle('scaledHints','Budget-scaled hints','Unlock clues at 5% and 10% of the starting budget (rounded to whole millions).')}<p id="hintPreview" class="fieldHint"></p>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+ <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label><div class="hintRuleGroup">${toggle('scaledHints','Budget-scaled hints','Unlock clues at 5% and 10% of the starting budget (rounded to whole millions).')}<div id="hintPreview" class="hintThresholds" role="status" aria-live="polite" aria-label="Hint unlock prices"><div><span>Hint 2</span><b id="hint2Price">—</b></div><div><span>Hint 3</span><b id="hint3Price">—</b></div></div></div>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager, where reserves allow.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Transfer market','Spend leftover cash on one same-position steal after the auction.')}
@@ -102,7 +102,9 @@ function hostScreen(count=2,budget=100,message='',options={}){
  })
  const checkPool=()=>{
   const rules=readRules();$('#passLimit').disabled=rules.mode==='reverse'
-  const b=Number($('#setupBudget').value)||budget,[lo,hi]=hintPrices(b,rules);$('#hintPreview').textContent=rules.mode==='reverse'?'Hint 2 ≤ €'+hi+'M · hint 3 ≤ €'+lo+'M':'Hint 2 at €'+lo+'M · hint 3 at €'+hi+'M'
+  const rawBudget=Number($('#setupBudget').value),b=Number.isInteger(rawBudget)&&rawBudget>=11&&rawBudget<=999?rawBudget:budget,[lo,hi]=hintPrices(b,rules)
+  $('#hint2Price').textContent=(rules.mode==='reverse'?'≤ €'+hi:'€'+lo)+'M'
+  $('#hint3Price').textContent=(rules.mode==='reverse'?'≤ €'+lo:'€'+hi)+'M'
   const active=settingsSummary(rules).length-1-Number(rules.passLimit===3)
   $('#advancedCount').textContent=active?active+' active':'Default'
   if(typeof eligibleFormations!=='function')return true

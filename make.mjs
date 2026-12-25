@@ -1,3 +1,4 @@
+import {embedFonts} from './font-assets.mjs'
 import {readFileSync as read,writeFileSync as write,mkdirSync as mkdir} from 'node:fs'
 const get=f=>read(f,'utf8')
 let data=''
@@ -6,7 +7,7 @@ data+='const pool=[...defenders,...midfield,...forwards,...extra,...expansion];\
 const engine=data+get('party.js')+'\n'+get('game.js')+'\n'
 const client=engine+['draw.js','controls.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
 new Function(client)
-const css=get('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64'))
+const css=embedFonts(get('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64')))
 const html=get('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>client)
 mkdir('dist/server',{recursive:true});mkdir('dist/.openai',{recursive:true})
 write('dist/BlindXI.html',html)

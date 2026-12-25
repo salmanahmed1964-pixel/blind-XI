@@ -1,6 +1,7 @@
+import {embedFonts} from './font-assets.mjs'
 import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
 const src=file=>read(file,'utf8')
-const css=src('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64'))
+const css=embedFonts(src('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64')))
 const players=['defenders','midfield','forwards','extra','expansion','journeys','hint-bank','match-data'].map(f=>src('lib/'+f+'.ts').replaceAll('export const','const')).join('\n')
 const engine=players+'\nconst pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'+src('party.js')+'\n'+src('game.js')
 const soloEngine=src('game.js').split('// The original three clues')[0]+src('lib/journeys.ts').replaceAll('export const','const')+'\n'+src('party.js')+'\n'

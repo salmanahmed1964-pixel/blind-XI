@@ -1,10 +1,15 @@
 /* Blind XI — neutral surfaces, restrained team colors, and a clear auction hierarchy. */
+@font-face{font-family:"Inter UI";src:url(FONT_INTER_REGULAR) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter UI";src:url(FONT_INTER_BOLD) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Barlow Condensed UI";src:url(FONT_BARLOW_BOLD) format("woff2");font-weight:700;font-style:normal;font-display:swap}
 *{box-sizing:border-box}
 :root{
  color-scheme:dark;
  --bg:#0b1110;--panel:#111a18;--surface:#17221f;--line:#2a3934;
  --text:#f1f5f2;--muted:#a0b0a9;--accent:#c7f36c;--gold:var(--accent);
- --stadium:url(STADIUM);--radius:16px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+ --stadium:url(STADIUM);--radius:16px;--brand-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ --font:"Inter UI",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ --heading:"Barlow Condensed UI","Arial Narrow",var(--font)
 }
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
@@ -19,7 +24,7 @@ nav,main{width:min(1440px,calc(100% - 80px));margin-inline:auto}
 nav,.top,.identity,.teamname,.budget,.tools,.top>div,.formation,.dialogtop,#bottom,.budget span,.room{display:flex;align-items:center}
 nav,.top,.budget,.dialogtop,#bottom{justify-content:space-between}
 nav{height:72px}
-.brand{display:flex;align-items:center;font:800 1.5rem/1 var(--font);letter-spacing:-.065em;white-space:nowrap}
+.brand{display:flex;align-items:center;font:800 1.5rem/1 var(--brand-font);letter-spacing:-.065em;white-space:nowrap}
 .brand svg{width:39px;height:36px;margin-right:11px}
 .brand span{color:var(--accent);margin-left:3px}
 .tools{gap:12px}
@@ -943,3 +948,44 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 @keyframes deadlinePulse{0%,100%{box-shadow:0 0 0 0 #ee987d15}50%{box-shadow:0 0 0 3px #ee987d35}}
 @media(prefers-reduced-motion:reduce){.auctionClock.critical,.quizTimer.critical{animation:none}}
 @media(max-width:550px){.roomPresence{max-width:85vw;overflow:hidden;text-overflow:ellipsis;font-size:.67rem}}
+
+/* Typography: condensed display headings, readable sentence-case interface. */
+h1,.welcome h1,.flowHeading h1,.lobbyHeading h1,.quizHeading h1,.simHero h1,.resultsHero h1,.top .auctionHeading h1,.penaltyHeader h2{
+ font-family:var(--heading);font-weight:700;letter-spacing:-.015em;line-height:1.04
+}
+h2:not(.penaltyHeader h2){font-weight:700;letter-spacing:-.025em}
+button,input,select,textarea{font-family:var(--font)}
+.fieldTitle label{letter-spacing:0;text-transform:none}
+.advancedRules summary strong{font-size:1rem;font-weight:700;letter-spacing:0}
+.advancedRules summary small{font-size:.84rem;font-weight:400;line-height:1.45}
+.advancedBody .ruleToggle,.advancedBody .ruleSelect{
+ font-size:.94rem;line-height:1.45;letter-spacing:0;text-transform:none;align-items:center;gap:12px;padding:14px 15px
+}
+.advancedBody .ruleToggle>span,.advancedBody .ruleSelect>span{flex:1;min-width:0}
+.advancedBody .ruleToggle strong,.advancedBody .ruleSelect>span,.advancedBody .ruleSelect.passRule strong{
+ font-size:.94rem;line-height:1.35;font-weight:700;letter-spacing:0;text-transform:none;color:var(--text)
+}
+.advancedBody .ruleToggle small,.advancedBody .ruleSelect small{
+ display:block;margin-top:5px;font-size:.84rem;line-height:1.5;font-weight:400;letter-spacing:0;text-transform:none;color:#afc0b6
+}
+.advancedBody .ruleSelect select{font-size:.84rem;font-weight:700;line-height:1.4;max-width:48%;min-height:40px}
+.advancedBody .ruleToggle input{width:40px;height:24px}
+.advancedBody .ruleToggle input::after{top:3px;left:3px;width:16px;height:16px}
+.advancedBody .ruleToggle input:checked::after{transform:translateX(16px)}
+.advancedBody .fieldHint{font-size:.84rem;line-height:1.5;letter-spacing:0;text-transform:none}
+.hintRuleGroup{border-bottom:1px solid #23342a;padding-bottom:14px}
+.advancedBody .hintRuleGroup .ruleToggle{border-bottom:0;padding-bottom:10px}
+.hintThresholds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:0 15px;padding:10px 0;border:1px solid #35483a;border-radius:9px;background:#1b2a21;color:#afc0b6;font-size:.84rem;line-height:1.4;letter-spacing:0}
+.hintThresholds>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px;padding:0 10px;min-width:0}
+.hintThresholds>div+div{border-left:1px solid #35483a}
+.hintThresholds b{font-size:inherit;color:var(--accent);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ .advancedBody .ruleToggle,.advancedBody .ruleSelect{padding:14px 12px;gap:12px}
+ .hintThresholds{margin-inline:12px}
+}
+@media(max-width:370px){
+ .advancedBody .ruleSelect.passRule{flex-wrap:wrap}
+ .advancedBody .ruleSelect.passRule>span{flex-basis:100%}
+ .advancedBody .ruleSelect.passRule select{max-width:100%}
+ .hintThresholds>div{padding-inline:8px}
+}
