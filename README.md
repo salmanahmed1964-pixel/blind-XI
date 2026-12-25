@@ -70,3 +70,7 @@ The original two-manager Classic auction remains the default. Rules stay fixed d
 ### Rotating auction clues
 
 Every player has 9–10 distinct clue texts, including the three original clues. The host draws one from each difficulty tier when creating an auction. Clues stay fixed throughout that game and on reconnect. Consecutive restarts use different clues where alternatives exist, while formation changes preserve the current selection. The existing price unlocks, mystery cards and Scout power card still apply. See [clue sources](HINT_SOURCES.md) for historical data and attribution.
+
+### Auction team panels
+
+Live squad boards display budget and XI completion, forced-buy pass allowance, wildcard state, current eligibility, position-fit-adjusted signed-player line averages and occupancy. Signed cards open player details and highlight shared known club/national-team links on hover or keyboard focus; links are historical, not proof of contemporaneous teammates. Choose pitch/list independently for each board; narrow displays use a horizontally scrollable squad rail and fixed auction controls. The owner of a team can choose one of eight preset kit colors, which sync with the room. No metadata for unsigned players is newly revealed by the shared room view.

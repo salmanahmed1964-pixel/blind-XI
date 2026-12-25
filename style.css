@@ -823,3 +823,111 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .simReasons{margin-top:14px;border-top:1px solid #3c5443;padding-top:16px}.simReasons h3{font-size:1.15rem;color:#e6f3df;margin:0 0 11px}.simReasons ul{display:grid;gap:9px;padding:0;list-style:none;font-size:.94rem;line-height:1.5}.simReasons li{padding:10px 12px 10px 14px;margin:0;background:#203426;border-left:3px solid #8fbf63;border-radius:0 8px 8px 0}.simReasons li+li{margin-top:0}
 .simMetric{grid-template-columns:84px 1fr 42px;font-size:.83rem}.chemLinks{margin:11px 0 0;font-size:.8rem;color:#b8cbb8;line-height:1.45}.fitPenalty{display:block;color:#e4bd80!important;font-size:.72rem}.simProfile .simTeam small{font-size:.83rem;line-height:1.45}
 @media(max-width:520px){.matchSetup{padding:14px}.matchTacticGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.matchTactic{min-height:100px;padding:11px}.simFixture{padding:15px}.simScore>div{gap:5px}.singleFixture .simScore svg{width:40px;height:44px}.simScore strong{font-size:.92rem}.matchStat>div:first-child{grid-template-columns:43px 1fr 43px}.simTable table{min-width:430px}.matchStatsBody{gap:12px}}
+
+/* Matchday squad boards — auction only. */
+#arena.squadArena{gap:16px;align-items:start}
+.squadRail{display:contents}.squadNavigation{display:none}
+#arena.squadArena .squadTeam{padding:15px;gap:0;background:linear-gradient(165deg,#17271f,#111d17);border-color:#3c5142;min-width:0;isolation:isolate;transition:opacity .2s,border-color .2s,box-shadow .2s}
+#arena.squadArena .squadTeam.current{border-color:rgba(var(--rgb),.85);box-shadow:0 0 22px rgba(var(--rgb),.12),inset 0 0 18px rgba(var(--rgb),.04)}
+#arena.squadArena .squadTeam.ineligibleSquad{border-color:#34443a;background:#131e18}
+.squadTeam.ineligibleSquad .squadPitch,.squadTeam.ineligibleSquad .squadList,.squadTeam.ineligibleSquad .squadStrength{opacity:.64;filter:saturate(.7);transition:opacity .2s,filter .2s}
+.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadPitch,.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadList,.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadStrength{opacity:1;filter:none}
+.squadIdentity{padding:0 0 10px;border:0;gap:10px;align-items:center}
+.squadIdentity>.teamBadge{display:grid;place-items:center;width:44px;height:48px;flex:none;position:relative}
+.teamBadge .crest{width:43px;height:46px;filter:drop-shadow(0 4px 6px #0005)}
+.teamBadge.badgeSigned>.crest{animation:badgeSign .8s cubic-bezier(.2,.75,.25,1) both}
+.teamBadge.badgeSigned:after{content:"";position:absolute;inset:0;border:1px solid var(--team);border-radius:50%;animation:badgeWave .8s ease-out both;pointer-events:none}
+@keyframes badgeSign{0%{transform:scale(.82) rotate(-7deg)}35%{transform:scale(1.2) rotate(4deg);filter:drop-shadow(0 0 12px var(--team))}100%{transform:scale(1) rotate(0)}}
+@keyframes badgeWave{0%{opacity:.75;transform:scale(.7)}100%{opacity:0;transform:scale(1.65)}}
+.squadIdentity .teamIdentityText{flex:1;min-width:0}.squadIdentity .teamname{font-size:clamp(1.05rem,1.5vw,1.25rem);font-weight:800;line-height:1.15;display:flex;gap:5px;align-items:center;overflow-wrap:anywhere}
+.squadIdentity .teamSub{font-size:.82rem;color:#aec3b2;margin-top:5px;display:block}.squadIdentity .youMarker{font-size:.58rem;letter-spacing:.05em;color:var(--team);background:rgba(var(--rgb),.11);padding:3px 5px;border-radius:4px;flex:none;margin:0}
+.squadIdentity>.teamEditTools{display:flex;gap:3px;flex:none}.teamEditTools .edit{width:30px;height:32px;color:#b6cabb;font-size:1.1rem;background:#203127;border-color:#395043}.teamEditTools .edit:hover{color:var(--team);border-color:var(--team)}
+.teamStatusLine{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:25px;margin-bottom:8px}
+.squadStatus{display:flex;align-items:center;gap:5px;min-width:0;font-size:.73rem;font-weight:750;color:#b8cbbd;line-height:1.2}
+.squadStatus>i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.current .squadStatus{color:var(--team)}.current .squadStatus>i{box-shadow:0 0 10px var(--team)}.squadStatus.notEligible{color:#b1b9ad}
+.signedTrack{display:flex;gap:3px;align-items:center;flex:0 1 41%;max-width:125px}.signedTrack i{height:5px;flex:1;background:#3c5143;border-radius:3px}.signedTrack i.signed{background:var(--team)}
+.teamStatusLine .teamReaction{position:absolute;right:4px;top:15px;z-index:9;pointer-events:none}
+#arena.squadArena .squadTeam .squadBudget{padding:2px 0 6px;gap:4px}.squadBudget span{font-size:.85rem;color:#b4c8b9}.squadBudget b{font-size:clamp(1.4rem,2.2vw,1.8rem);color:#e7f9d3;line-height:1;font-weight:850}
+.budgetGauge{height:5px;border-radius:10px;overflow:hidden;background:#344a3a}.budgetGauge i{display:block;height:100%;border-radius:8px;background:#b9e86e;transition:width .35s ease}.budgetGauge.budgetLow i{background:#e4b66f}.budgetGauge.budgetCritical i{background:#e88078}
+.squadFacts{display:flex;gap:5px;margin:11px 0 10px;align-items:stretch}.squadFacts>div{flex:1;background:#192b20;border:1px solid #344b3a;border-radius:8px;padding:7px 8px;min-width:0}.squadFacts small{font-size:.69rem;line-height:1.2;margin:0 0 4px;white-space:nowrap;display:block;color:#b2c6b7}.squadFacts b{font-size:.97rem;color:#eff6ec;line-height:1.2;font-variant-numeric:tabular-nums}.squadFacts .readyWildcard{color:#c5eb86}.squadFacts .usedWildcard{color:#b5bdb5}
+.squadViewBar{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:3px 0 9px}.squadViewBar>span{font-size:.85rem;font-weight:750;color:#d5e4d7}.squadToggle{display:flex;border:1px solid #3b5142;background:#111d17;border-radius:9px;padding:3px;gap:3px}.squadToggle button{min-height:30px;min-width:47px;padding:5px 8px;gap:4px;font-size:.73rem;color:#b0c4b5}.squadToggle .ico{width:15px;height:15px}.squadToggle button[aria-pressed=true]{background:#37512d;color:#dcf8ac;border-color:#59784a}
+#arena.squadArena .squadTeam .squadPitch{min-height:355px;height:355px;flex:none;border-radius:13px;border:1px solid #4e7055;background:radial-gradient(ellipse at 50% 50%,#b9f69b10,transparent 70%),repeating-linear-gradient(0deg,#2554391c 0 12.5%,#0f281d2c 12.5% 25%),linear-gradient(155deg,#244c33,#173b29 66%,#112a20);box-shadow:inset 0 0 35px #071b1450;isolation:isolate}
+.squadPitch .lines{color:#b4d0b4;opacity:.47}.squadPitch .slot{padding:3px 2px 4px;gap:2px;min-height:45px;max-width:98px;max-height:82px;z-index:2;border-radius:8px;line-height:1.05;font-size:.73rem;transition:background .15s,border-color .15s,box-shadow .15s}
+.squadPitch .slot.filled{background:linear-gradient(150deg,#283e31f2,#12281eee);border:1px solid #74957c80;box-shadow:0 3px 9px #07191080}
+.squadPitch .slot.positionFull{border-color:rgba(var(--rgb),.63)}.squadPitch .slot.legendSlot{border-color:#d5b96cbd;box-shadow:0 0 6px #e0b34b1a,0 3px 8px #07191099}
+.squadPitch .slot .slotMeta{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;padding:0 3px;background:none;font-size:.62rem;color:#b8ccb7;line-height:1}
+.slotMeta i{font-style:normal;color:#f2c978;font-size:.72rem}
+#arena.squadArena .squadPitch .shirt{width:34px;height:29px;flex:none}
+.squadPitch .slot.filled .slotName{font-size:.7rem;padding:0 2px;background:none;font-weight:780;line-height:1.12;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#edf4e9}
+.squadPitch .slot.filled .slotPrice{font-size:.66rem;display:flex;gap:3px;justify-content:center;align-items:center;line-height:1;padding:0;background:none;color:#dcdda4;font-weight:650;white-space:nowrap}
+.linkDot{height:5px;width:5px;border-radius:50%;flex:none;background:#ade794}.squadPitch .slot.emptySlot{background:#172b215a;border:1px dashed #72907b62}
+.squadPitch .slot.currentSlot,.squadPitch .slot.wildcardTarget{background:#46662d99;border:1px solid var(--accent);box-shadow:0 0 12px #c7f36c30}
+.squadPitch .slot.wildcardTarget{border-style:dashed;border-color:#ebc17b;background:#614e2c66;box-shadow:none}
+.squadTeam.ineligibleSquad .squadPitch .slot.currentSlot,.squadTeam.ineligibleSquad .squadPitch .slot.wildcardTarget{background:#172b215a;border:1px dashed #72907b62;box-shadow:none}
+.squadPitch .slot.currentSlot .slotMeta{color:#dcf8aa}.squadPitch .slot:is(:hover,:focus-visible){z-index:4;box-shadow:0 0 15px rgba(var(--rgb),.25);border-color:var(--team);background:#294e35}
+.squadPitch .slotNew{animation:slotSign .68s cubic-bezier(.18,.75,.22,1) both}
+@keyframes slotSign{0%{transform:translate(-50%,-66%) scale(.65);opacity:0}55%{transform:translate(-50%,-48%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.chemLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.chemLine{stroke:#91d68d;stroke-width:2;stroke-linecap:round;opacity:0;transition:opacity .16s ease}
+.chemLine.nationLink{stroke:#a3c9ff;stroke-dasharray:4 3}.chemLine.doubleLink{stroke:#e0ec9a;stroke-width:2.7}
+.squadList{display:grid;gap:3px;min-height:355px;align-content:start}
+.squadListRow{width:100%;display:grid;grid-template-columns:29px minmax(0,1fr) 25px minmax(38px,auto);gap:7px;padding:5px 7px;min-height:30px;text-align:left;border:1px solid #35493a;background:#17281e;border-radius:7px;align-items:center;font-size:.78rem;text-align:left}
+.squadListRow .listPos{font-size:.72rem;color:#bdd2bd;font-weight:750}.squadListRow .listPlayer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.squadListRow b,.squadListRow .listPrice{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.squadListRow .listPrice{font-size:.73rem;color:#c6d3a8}.squadListRow .vacantText{color:#91a99a}.squadListRow.positionFull{border-left-color:var(--team);border-left-width:2px}.squadListRow.legendSlot .listPlayer{color:#f1d294}.squadListRow.currentSlot{border-color:#93be62;background:#304b28}.squadListRow.wildcardTarget{border-color:#c4a06a;border-style:dashed}.ineligibleSquad .squadListRow.currentSlot,.ineligibleSquad .squadListRow.wildcardTarget{border-color:#35493a;background:#17281e}
+.squadStrength{display:grid;gap:6px;margin:12px 0 9px}
+.squadStrengthRow{display:grid;grid-template-columns:60px minmax(0,1fr) 33px 27px;gap:6px;align-items:center;color:#b9cbbb;font-size:.73rem;line-height:1.3}
+.strengthTrack{height:5px;border-radius:6px;background:#344b3a;overflow:hidden}.strengthTrack i{display:block;height:100%;border-radius:6px;background:var(--team);transition:width .3s ease}
+.squadStrengthRow b{text-align:right;color:#e0f1d9;font-size:.8rem;font-variant-numeric:tabular-nums}
+.squadStrengthRow small{text-align:right;font-size:.67rem;margin:0;display:block;color:#a6bfaa}
+.squadFooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #324839;padding-top:9px;font-size:.74rem;color:#b4c7b5}.squadDetail{padding:6px 9px;border:1px solid #405b42;border-radius:7px;color:var(--team);font-size:.77rem}
+.playerProfile .profileHero{display:flex;align-items:center;gap:14px;margin:4px 0 17px;background:#21372a;border:1px solid #405c47;border-radius:13px;padding:14px}.profileCrest{width:62px;height:66px;display:grid;place-items:center}.profileCrest .crest{width:53px;height:58px}.profileHero strong{display:block;font-size:2rem;line-height:1.1;color:var(--team);font-weight:850;margin:5px 0}.profileHero strong span{font-size:.8rem;color:#c7d9cc}.playerTier{display:inline-flex;padding:2px 7px;border-radius:6px;color:#c2d7c4;background:#263e2b;font-size:.77rem;border:1px solid #46674c}.playerTier.legendTier{color:#f0d48b;border-color:#a28b4c}
+.profileStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0}.profileStats>div{padding:10px 7px;background:#1d3124;border:1px solid #3a5240;border-radius:9px}.profileStats small{font-size:.72rem;display:block;margin:0 0 6px;line-height:1.25}.profileStats b{font-size:1rem;color:#ebf6e8}.fitHint{font-size:.88rem;color:#e1c99c}.playerProfile h3{font-size:1.05rem;margin:18px 0 8px}.profileClubs{display:flex;flex-wrap:wrap;gap:6px}.profileClubs>span{font-size:.82rem;padding:5px 8px;background:#263a2b;border:1px solid #3e5844;border-radius:7px}
+.profileLink{border-left:2px solid #a2ce7d;background:#1d3024;border-radius:0 8px 8px 0;padding:9px 12px;margin-bottom:6px}.profileLink b{font-size:.9rem}.profileLink small{font-size:.78rem;line-height:1.4}.playerProfile>p,.playerProfile>small{font-size:.82rem;line-height:1.5}
+.kitChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kitOption{display:flex;min-height:55px;justify-content:flex-start;padding:10px 11px;border:1px solid #3d5644;background:#1a2b21;color:#e4eee1;font-size:.92rem}.kitOption i{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff55}.kitOption[aria-pressed=true]{border-color:var(--accent);background:#354b29}
+@media(min-width:1200px){
+ #arena.squadArena.players2,#arena.squadArena.players3,#arena.squadArena.players4{grid-template-columns:minmax(0,1fr) minmax(365px,1.08fr) minmax(0,1fr);grid-template-rows:auto auto}
+ #arena.squadArena .lot{grid-area:1/2/3/3;align-self:start;width:100%;position:sticky;top:90px}
+ #arena.squadArena .squadTeam.t0{grid-area:1/1/2/2}#arena.squadArena .squadTeam.t1{grid-area:1/3/2/4}
+ #arena.squadArena .squadTeam.t2{grid-area:2/1/3/2}#arena.squadArena .squadTeam.t3{grid-area:2/3/3/4}
+ #arena.squadArena.players2 .lot{grid-area:1/2/2/3}
+ #arena.squadArena .lot .mobileMoney{display:none}
+}
+@media(min-width:861px) and (max-width:1199px){
+ #arena.squadArena{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #arena.squadArena .lot{grid-area:1/1/2/3;width:min(100%,660px);justify-self:center;position:relative;top:auto}
+ #arena.squadArena .squadTeam{grid-area:auto}
+}
+@media(max-width:860px){
+ #arena.squadArena{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ #arena.squadArena .lot{grid-area:1/1/2/2;width:100%;position:static}
+ .squadNavigation{display:flex;grid-area:2/1/3/2;gap:7px;overflow-x:auto;min-width:0;padding:2px 1px 5px}
+ .squadNavigation button{flex:1 0 max(112px,23%);min-height:49px;display:flex;flex-direction:column;gap:4px;text-align:left;align-items:flex-start;padding:7px 10px;background:#1d3226;border:1px solid rgba(var(--rgb),.45);border-radius:9px}
+ .squadNavigation b{color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.82rem}.squadNavigation span{font-size:.73rem;color:#c5d8c8;white-space:nowrap}
+ .squadRail{display:flex;grid-area:3/1/4/2;gap:12px;overflow:auto;position:relative;scroll-snap-type:x mandatory;scroll-padding:0;padding:0 0 7px;min-width:0;overscroll-behavior-x:contain;scrollbar-color:#57755a #14251c;scrollbar-width:thin}
+ #arena.squadArena .squadTeam{flex:0 0 min(100%,420px);scroll-snap-align:start;min-width:0}
+ #auction:has(.auctionActions){padding-bottom:min(320px,47vh)}
+ .auctionActions{position:fixed;bottom:0;left:0;right:0;z-index:25;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#14241cfb;border-top:1px solid #4b674e;box-shadow:0 -8px 30px #0006;max-height:46vh;overflow-y:auto}
+ .auctionActions .value{margin:0 0 7px;gap:8px;text-align:left}.auctionActions .value:before,.auctionActions .value:after{display:none}.auctionActions .value>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}.auctionActions .value strong{font-size:1.68rem;line-height:1.05;margin:0}.auctionActions .value span{font-size:.8rem;margin:0}
+ .auctionActions .mobileMoney{display:none!important}.auctionActions .duel [role=status]{margin:3px 0 7px;font-size:.91rem}.auctionActions .duel p{margin-top:6px;font-size:.75rem}.auctionActions .duel .classicOffers{gap:5px}.auctionActions .duel .classicOffers button{min-height:42px;font-size:.88rem}.auctionActions .duel .classicOffers .pass{min-height:39px}.auctionActions .reverseHeadline,.auctionActions .reverseControls>p{font-size:.79rem;margin:3px 0 7px}.auctionActions .sell{margin-top:3px}
+ #toast{z-index:45;bottom:calc(min(320px,47vh) + 12px)}
+ body:not(:has(#auction:not([hidden]))) #toast{bottom:20px}
+}
+@media(max-width:390px){#arena.squadArena .squadTeam{padding:11px}#arena.squadArena .squadTeam .squadPitch{height:345px;min-height:345px}.squadFacts>div{padding:6px}.squadFacts small{font-size:.64rem}}
+@media(prefers-reduced-motion:reduce){.teamBadge.badgeSigned>.crest,.teamBadge.badgeSigned:after,.squadPitch .slotNew{animation:none!important}}
+.squadPitch:has(.slot.filled[data-slot="0"]:is(:hover,:focus-visible)) .chemLine:is([data-a="0"],[data-b="0"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="1"]:is(:hover,:focus-visible)) .chemLine:is([data-a="1"],[data-b="1"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="2"]:is(:hover,:focus-visible)) .chemLine:is([data-a="2"],[data-b="2"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="3"]:is(:hover,:focus-visible)) .chemLine:is([data-a="3"],[data-b="3"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="4"]:is(:hover,:focus-visible)) .chemLine:is([data-a="4"],[data-b="4"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="5"]:is(:hover,:focus-visible)) .chemLine:is([data-a="5"],[data-b="5"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="6"]:is(:hover,:focus-visible)) .chemLine:is([data-a="6"],[data-b="6"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="7"]:is(:hover,:focus-visible)) .chemLine:is([data-a="7"],[data-b="7"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="8"]:is(:hover,:focus-visible)) .chemLine:is([data-a="8"],[data-b="8"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="9"]:is(:hover,:focus-visible)) .chemLine:is([data-a="9"],[data-b="9"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="10"]:is(:hover,:focus-visible)) .chemLine:is([data-a="10"],[data-b="10"]){opacity:.94}
+
+/* Keep labels and the full filled-slot state legible, even for dimmed squads. */
+.squadTeam.ineligibleSquad .squadStatus{color:#c1c8bd}.squadTeam .positionFull .slotMeta b:after{content:" ✓";color:var(--team)}
+@media(max-width:860px){#arena.squadArena .squadPitch .slot{max-width:98px} .squadRail .squadTeam .squadPitch{flex-shrink:0}}
+@media(max-width:335px){.squadFacts{flex-wrap:wrap}.squadFacts>div{min-width:68px}.teamEditTools .edit{width:25px}}
+
+.kitSwatch{width:15px;height:15px;display:block;border:2px solid var(--light);background:var(--team);border-radius:50%;box-shadow:inset 0 0 0 2px var(--shade)}

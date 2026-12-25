@@ -40,6 +40,18 @@ const matchTactics={
  counter:['Counterattack','Attack the space left by aggressive sides.'],
  defensive:['Defensive block','Limit chances, at the cost of attacking threat.']
 }
+// Shared with the lightweight client. Preset kit colors are safe, readable
+// CSS values, never arbitrary user-provided styles.
+const kitPalette=[
+ ['Periwinkle','#a9b9ff','#d0d9ff','#7185c5','169,185,255'],
+ ['Jade','#69dbc9','#b3f4e9','#379589','105,219,201'],
+ ['Copper','#ffbf83','#ffdfbf','#c8804c','255,191,131'],
+ ['Rose','#ed9fc4','#f8cde0','#b76693','237,159,196'],
+ ['Scarlet','#ff8c89','#ffc8c4','#ba5755','255,140,137'],
+ ['Gold','#eddb80','#fff0b4','#a89a43','237,219,128'],
+ ['Sky','#82caff','#c6e8ff','#498ab9','130,202,255'],
+ ['Violet','#c5a2fb','#e0cbff','#8764bf','197,162,251']
+]
 // The original three clues remain part of each player's expanded bank.
 // Choose once on the host, never in view(): guests, reconnects and power
 // cards must all see the exact same clues for the current lot.
@@ -114,7 +126,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -236,7 +248,7 @@ function view(g,role,now=Date.now()){
   const limit=normalizeOptions(g.settings).passLimit
   // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
   const passesUsed=g.forcedPassUsed?.[i]||0
-  return {name,players,money,open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
+  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
@@ -357,18 +369,24 @@ function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic','kit'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
   if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
-  if(['name','bid','pass','claim'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
+  if(['name','bid','pass','claim','kit'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
-  if(role!==-1&&(!['bid','name','matchTactic'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
+  if(role!==-1&&(!['bid','name','matchTactic','kit'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
  if(m.type==='power')return powerAction(g,role,m)
+ if(m.type==='kit'){
+  const seat=m.seat,k=Number(m.amount)
+  if(g.phase==='simulation'||!Number.isInteger(seat)||seat<0||seat>=g.teams.length||!Number.isInteger(m.amount)||k<0||k>=kitPalette.length)return 'Choose a valid team and kit color.'
+  if(!g.kits)g.kits=g.teams.map((_,i)=>i)
+  g.kits[seat]=k;g.revision++;return
+ }
  if(m.type==='matchTactic'){
   if(g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length||!Object.hasOwn(matchTactics,m.name))return 'Choose a valid tactic after the final squads are complete.'
   const seat=partySeat(role)
@@ -396,11 +414,11 @@ function action(g,role,m,now=Date.now()){
    if(g.settings?.randomFormation)return 'The formation will be drawn randomly.'
    if(!eligibleFormations(g.teams.length,g.settings).includes(m.name))return 'Choose an available formation.'
    if(m.name===g.formation)return
-   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision});resetLobbyRound(g,prior)
+   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits});resetLobbyRound(g,prior)
   }else{
    if(g.settings?.randomFormation){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
-    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision})
+    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits})
    }
    g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
@@ -428,9 +446,9 @@ function action(g,role,m,now=Date.now()){
   if(!n||n.length>18||g.teams.some((name,i)=>i!==m.seat&&name.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
-  const change=m.type==='mode',prior=g.lobbyState
+  const change=m.type==='mode',prior=g.lobbyState,kits=g.kits?.slice()
   g.shootout=null
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(g.lobbyEnabled)resetLobbyRound(g,prior)
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(kits&&!change)g.kits=kits;if(g.lobbyEnabled)resetLobbyRound(g,prior)
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -556,6 +574,13 @@ function positionPenalty(natural,assigned){
  if(['LW/RW','LB/RB','CB/LB','CB/RB','LW/ST','RW/ST'].includes(pair))return 4
  if(['CM/LW','CM/RW','LB/LW','RB/RW','CB/CM','CM/ST'].includes(pair))return 7
  return 12
+}
+// Only signed players are exposed in the room view. Metadata is independently
+// derived from the fixed roster and does not expose unsold bags or clues.
+function signedPlayerInfo(p){
+ const record=byName.get(p.name),career=matchCareer.get(p.name)
+ const natural=p.naturalPos||record?.[0]||p.pos
+ return {name:p.name,naturalPos:natural,tier:record?.[7]||null,nation:career?.nation||null,clubs:career?[...career.clubs]:[],penalty:positionPenalty(natural,p.pos)}
 }
 function matchProfiles(g){
  const players=g.marketPlayers||g.log
