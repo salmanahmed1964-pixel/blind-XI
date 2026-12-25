@@ -3,7 +3,7 @@ function random(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x
 function keep(name,v){try{localStorage.setItem('blindxi-live-'+name,v)}catch{}return v}
 function stored(name,n){let v;try{v=localStorage.getItem('blindxi-live-'+name)}catch{}return v&&v.length===n?v:keep(name,random(n))}
 const key=stored('seat',26)
-let home=stored('home',7),taken=[false,false],clock,busy=false,session=0,loading=false
+let home=(()=>{let v;try{v=localStorage.getItem('blindxi-live-home')}catch{}return /^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(v||'')?v:keep('home',random(4))})(),taken=[false,false],clock,busy=false,session=0,loading=false
 const target=new URLSearchParams(location.search).get('room')?.toUpperCase()
 const link=c=>location.origin+location.pathname+'?room='+c
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
@@ -65,7 +65,7 @@ async function enter(room,owner=false,settings={},interactive=false){
  if(msg)msg.textContent='Opening room…'
  try{
   let d=await openSeat(room,owner?'host':settings.watch?'watch':'join',settings)
-  if(owner&&d.collision){room=home=keep('home',random(7));d=await openSeat(room,'host',settings)}
+  for(let retry=0;owner&&d.collision&&retry<5;retry++){room=home=keep('home',random(4));d=await openSeat(room,'host',settings)}
   if(epoch!==session)return
   if(!d.state)throw Error('Room unavailable. Please try again.')
   session++;online=false;state=null;code=d.code
@@ -124,19 +124,19 @@ function invite(){
  updateSeats()
 }
 function joinBox(room='',msg=''){
- popup('Join room',`<p>Enter your friend’s seven-character room code.</p><form id="joinform"><input required aria-label="Room code" autocomplete="off" maxlength="7" style="text-transform:uppercase" value="${esc(room)}" placeholder="Room code"><button class="yellow">Join room</button></form><p id="status" class="status">${esc(msg)}</p>${state?'':'<button class="plain" id="own">Open my room</button>'}`)
+ popup('Join room',`<p>Enter your friend’s four-character room code.</p><form id="joinform"><input required aria-label="Room code" autocomplete="off" maxlength="${room.length===7?7:4}" style="text-transform:uppercase" value="${esc(room)}" placeholder="Room code"><button class="yellow">Join room</button></form><p id="status" class="status">${esc(msg)}</p>${state?'':'<button class="plain" id="own">Open my room</button>'}`)
  if($('#own'))$('#own').onclick=()=>enter(home,true)
  $('#joinform').onsubmit=e=>{
   e.preventDefault()
   const v=$('#joinform input').value.trim().toUpperCase()
-  if(v.length!==7||[...v].some(x=>!alphabet.includes(x))){$('#status').textContent='Check the seven characters.';return}
+  if(!/^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(v)){$('#status').textContent='Check the four characters.';return}
   enter(v,v===home)
  }
 }
 function resumeHostRoom(){enter(home,true,{},true).catch(e=>joinScreen(home,e.message))}
 function transportCancel(){soloGame=null;session++;clearTimeout(clock);online=false;state=null}
 async function transportHost(n,b,options={}){
- home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
+ home=keep('home',random(4));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }
 async function transportJoin(v,watch=false){await enter(v,v===home,{watch},true)}
 function inviteURL(c){return link(c)}
@@ -146,4 +146,4 @@ function leave(){
  forgetResume();transportCancel();role=-1;code=undefined;modal.close();try{history.replaceState(null,'',location.pathname)}catch{}homeScreen()
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&!soloGame)poll()})
-if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^[A-HJ-NP-Z2-9]{7}$/.test(target)){joinScreen(target);if(loadResume()?.room===target)enter(target,false,{watch:loadResume().watch},true).catch(e=>joinScreen(target,e.message))}else homeScreen()
+if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(target)){joinScreen(target);if(loadResume()?.room===target)enter(target,false,{watch:loadResume().watch},true).catch(e=>joinScreen(target,e.message))}else homeScreen()

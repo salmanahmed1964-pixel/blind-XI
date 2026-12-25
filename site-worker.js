@@ -1,5 +1,5 @@
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}})
-const valid=/^[A-HJ-NP-Z2-9]{7}$/
+const valid=/^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/
 const expired=86400000*7
 async function transact(db,m){
  const {code,key,type}=m
@@ -8,7 +8,7 @@ async function transact(db,m){
   const now=Date.now()
   const row=await db.prepare('SELECT payload,version FROM rooms WHERE code=?').bind(code).first()
   if(!row){
-   if(type!=='host')return {error:'Room not found. Check the seven-character code.'}
+   if(type!=='host')return {error:'Room not found. Check the four-character code.'}
    let g=fresh(undefined,true)
    if(m.players!==undefined||m.budget!==undefined){
     const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})

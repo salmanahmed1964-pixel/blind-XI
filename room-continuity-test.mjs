@@ -69,9 +69,12 @@ for(const options of [{scaledHints:true,power:true,timer:15},{scaledHints:true,m
 const sql=new DatabaseSync(':memory:')
 sql.exec(readFileSync('drizzle/0000_auction_rooms.sql','utf8'))
 const env={DB:{prepare(q){const s=sql.prepare(q);return {bind(...args){return {async first(){return s.get(...args)},async run(){return {meta:s.run(...args)}}}}}}}}
-const code='NEWR234',key=i=>'ABCDEFGHJKLMNPQ'[i].repeat(26)
+const code='NW23',key=i=>'ABCDEFGHJKLMNPQ'[i].repeat(26)
+assert.match(code,/^[A-HJ-NP-Z2-9]{4}$/)
 const req=async(i,type,p={})=>(await worker.fetch(new Request('https://game.test/auction/room',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code,key:key(i),type,...p})}),env,{waitUntil(){}})).json()
 let d=await req(0,'host',{players:3,budget:999,lobby:true,options:{scaledHints:true,power:true}})
+assert.equal(d.code,code)
+assert.equal((await req(3,'host',{players:3,budget:100,lobby:true})).collision,true)
 assert.equal(d.state.settings.scaledHints,true)
 assert.equal((await req(1,'join')).role,1)
 assert.equal((await req(2,'join')).role,2)
@@ -109,7 +112,9 @@ function page(storage=new Map()){
  return {ctx,run,nodes,storage}
 }
 const host=page(),guest=page(),spectator=page()
-host.run("game=createLobby(2,999,{scaledHints:true,power:true});code='TEST234';online=true;seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);notifyGuests()")
+assert.match(host.run('random()'),/^[A-HJ-NP-Z2-9]{4}$/)
+assert.equal(host.run('client').length,26)
+host.run("game=createLobby(2,999,{scaledHints:true,power:true});code='TE23';online=true;seatKeys=game.teams.map(()=>null);links=seatKeys.slice();connected=seatKeys.map(Boolean);notifyGuests()")
 function attach(p,type='join'){
  const events={},packets=[]
  host.ctx.sock={open:true,on(k,cb){events[k]=cb},send(m){packets.push(m);if(m.state){p.ctx.packet=structuredClone(m);p.run('role=packet.seat;code=packet.code;online=true;connected=packet.connected;taken=packet.taken;setSpectators(packet.spectators);render(packet.state)')}}}
@@ -143,4 +148,21 @@ g.events.data({type:'restartVote',amount:1,rev:host.run('state.rev')})
 assert.equal(host.run('state.phase'),'lobby');assert.equal(refreshed.run('state.hostSeat'),1)
 assert.equal(spectator.run('state.phase'),'lobby')
 w.events.close();assert.equal(host.run('watchers.size'),0)
+// A real transportHost flow retries an occupied four-character PeerJS ID.
+const collisionPage=page(),attempts=[]
+let generated=0
+collisionPage.ctx.crypto={getRandomValues(bytes){bytes.fill(++generated);return bytes}}
+class MockPeer{
+ constructor(id){this.events={};attempts.push(id);queueMicrotask(()=>attempts.length===1?this.events.error({type:'unavailable-id'}):this.events.open(id))}
+ on(type,cb){this.events[type]=cb}
+ destroy(){}
+}
+collisionPage.ctx.Peer=MockPeer;collisionPage.ctx.window.Peer=MockPeer
+await collisionPage.run('transportHost(2,100,{market:true})')
+assert.equal(attempts.length,2)
+assert.notEqual(attempts[0],attempts[1])
+assert.ok(attempts.every(id=>/^blindxi6-[A-HJ-NP-Z2-9]{4}$/.test(id)))
+assert.match(collisionPage.run('code'),/^[A-HJ-NP-Z2-9]{4}$/)
+assert.equal(collisionPage.run('online'),true)
+assert.match(collisionPage.run('loadResume().room'),/^[A-HJ-NP-Z2-9]{4}$/)
 console.log('PASS: scaled hint gates and defaults; all modes; transfer authority, unanimous withdrawable restart, spectator privacy and capacity, peer reconnect with same persisted key, worker and peer rematches')

@@ -128,26 +128,35 @@ function chooseWildcard(i){
 function marketSeat(){return role===-1?(state.linked?0:state.marketTurn):role}
 function availableUpgrades(seat){
  const team=state.teams[seat];if(!team)return []
- const cash=Math.min(state.marketAllowance?.[seat]||0,team.money),locked=new Set(state.marketLocked||[])
- return team.players.filter(p=>!locked.has(p.name)).flatMap(give=>state.teams.flatMap((t,i)=>i===seat?[]:t.players.filter(p=>!locked.has(p.name)).map(want=>({give,want,to:i,fee:stealFee(give,want)})).filter(m=>m.fee!==null&&m.fee<=cash)))
+ const cash=Math.min(state.marketAllowance?.[seat]||0,team.money)
+ return team.players.flatMap(give=>(state.marketCandidates||[]).filter(want=>isFreeAgentUpgrade(give,want,cash)).map(want=>({give,want,fee:want.price})))
 }
-function marketOffer(){
- const seat=marketSeat(),t=state.teams[seat],rev=state.rev,moves=availableUpgrades(seat)
- if(seat!==state.marketTurn||!moves.length)return notice('No affordable upgrades are available on your turn.')
- const cash=Math.min(state.marketAllowance[seat],t.money),choices=[...new Set(moves.map(x=>x.give.name))]
- popup('Steal a player',`<p>Swap a player for a stronger opponent in the same position. You have €${cash}M available for this single move.</p><form id="stealForm"><label for="stealGive">Your player</label><select id="stealGive">${choices.map(n=>{const p=t.players.find(p=>p.name===n);return `<option value="${esc(n)}">${p.pos} · ${esc(n)} · ${p.rating} OVR</option>`}).join('')}</select><label for="stealWant">Upgrade target</label><select id="stealWant"></select><div id="stealSummary" class="stealSummary"></div><p class="fieldHint">The opponent receives your player and the fee. The transfer is immediate; neither player can be stolen again.</p><button type="submit" class="yellow">Confirm steal</button></form>`)
- const summary=()=>{const m=moves.find(m=>m.give.name===$('#stealGive').value&&m.want.name===$('#stealWant').value);$('#stealSummary').textContent=m?'€'+m.fee+'M fee  ·  +'+(m.want.rating-m.give.rating)+' XI points  ·  €'+(cash-m.fee)+'M left':''}
- const update=()=>{$('#stealWant').innerHTML=moves.filter(m=>m.give.name===$('#stealGive').value).sort((a,b)=>b.want.rating-a.want.rating||a.fee-b.fee).map(m=>`<option value="${esc(m.want.name)}">${esc(m.want.name)} · ${m.want.rating} OVR · ${esc(state.teams[m.to].name)} · €${m.fee}M</option>`).join('');summary()}
- $('#stealGive').onchange=update;$('#stealWant').onchange=summary;update()
- $('#stealForm').onsubmit=e=>{e.preventDefault();if(state.rev!==rev){modal.close();return notice('The market changed. Open a new upgrade.')}const give=$('#stealGive').value,want=$('#stealWant').value;if(!moves.some(m=>m.give.name===give&&m.want.name===want))return notice('Choose an affordable upgrade.');modal.close();send('steal',seat,JSON.stringify({give,want}))}
+function marketOffer(target){
+ const seat=marketSeat(),t=state.teams[seat],rev=state.rev,moves=availableUpgrades(seat).filter(m=>m.want.name===target)
+ if(seat!==state.marketTurn||!moves.length)return notice('No affordable replacement is available on your turn.')
+ const want=moves[0].want,cash=Math.min(state.marketAllowance[seat],t.money)
+ popup('Sign '+want.name,`<p>Sign this free agent for €${want.price}M and release one player in the same position. You will not receive a refund.</p><form id="freeAgentForm"><label for="freeAgentGive">Player to release</label><select id="freeAgentGive">${moves.map(m=>`<option value="${esc(m.give.name)}">${esc(m.give.name)} · ${m.give.rating} OVR · ${m.give.pos}</option>`).join('')}</select><div id="freeAgentSummary" class="stealSummary"></div><button type="submit" class="yellow wide">Confirm signing · €${want.price}M</button></form>`)
+ const summary=()=>{const m=moves.find(m=>m.give.name===$('#freeAgentGive').value);$('#freeAgentSummary').textContent=m?'+ '+(want.rating-m.give.rating)+' XI points · €'+(cash-want.price)+'M remaining':''}
+ $('#freeAgentGive').onchange=summary;summary()
+ $('#freeAgentForm').onsubmit=e=>{e.preventDefault();if(state.rev!==rev){modal.close();return notice('The market changed. Choose a free agent again.')}const give=$('#freeAgentGive').value;if(!moves.some(m=>m.give.name===give))return notice('Choose an affordable upgrade.');modal.close();send('marketSign',seat,JSON.stringify({give,want:want.name}))}
+}
+function marketSummaryMarkup(s){
+ const signings=(s.marketSignings||[]).map(o=>`<div class="tradeCard"><small>${esc(s.teams[o.seat].name)} · ${esc(o.pos)}</small><strong>${esc(o.want)} signed</strong><p>Released ${esc(o.give)} · €${o.cash}M · +${o.gain} XI points</p></div>`)
+ // Retained only for completed legacy rooms; no new steals are possible.
+ const legacy=(s.trades||[]).map(o=>`<div class="tradeCard"><small>${esc(s.teams[o.from].name)} · Previous transfer</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee</p></div>`)
+ return [...signings,...legacy].join('')||'<p class="wait">No free-agent signings were made.</p>'
 }
 function marketCenter(){
- const seat=marketSeat(),turn=state.marketTurn,mine=seat===turn,team=state.teams[turn]
+ const seat=marketSeat(),turn=state.marketTurn,mine=seat===turn&&!isSpectator(),team=state.teams[turn]
  const cash=team?Math.min(state.marketAllowance[turn],team.money):0
- return `<section class="lot marketPanel"><div class="marketHeading"><span class="eyebrow">Post-auction</span><h2>Transfer market</h2><p>One steal per manager with leftover auction cash. Exchange a player for a higher-rated player in the same position, and pay the opponent the transfer fee.</p></div>${finalSigning()}<div class="marketTurn"><small>${mine?'Your turn':'Waiting for manager'}</small><strong>${esc(team?.name||'Transfer market')}</strong><span>€${cash}M available for one upgrade</span></div>${mine?'<button class="yellow wide" data-act="marketOffer">Find an upgrade</button><button class="plain wide marketPass" data-act="marketPass">Pass turn</button>':'<p class="wait">Only the current manager can make a move.</p>'}<details class="marketRules"><summary>How fees are calculated</summary><p>At least €1M for the difference in the original auction prices, plus €2M for each rating point gained. The managers with the most unused cash go first. Fees received during the market do not increase your opening allowance. Both transferred players are then locked.</p></details><h3>Completed transfers · ${state.trades.length}</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(state.teams[o.from].name)} → ${esc(state.teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No transfers yet.</p>'}</section>`
+ const options=mine?availableUpgrades(seat):[],candidates=(state.marketCandidates||[]).slice().sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name))
+ return `<section class="lot marketPanel freeAgentMarket"><div class="marketHeading"><h2>Free Agent Market</h2><p>One optional signing per manager. Pay the listed price to upgrade your own XI. No opponent loses a player.</p></div><div class="marketTurn"><small>${mine?'Your turn':'Current manager'}</small><strong>${esc(team?.name||'Free Agent Market')}</strong><span>€${cash}M available</span></div><div class="freeAgentList">${candidates.map(p=>{
+  const canSign=mine&&options.some(m=>m.want.name===p.name),status=mine?(p.price>cash?'Above budget':canSign?'Choose replacement':'No eligible upgrade'):''
+  return `<article class="freeAgentCard${canSign?' affordable':''}"><div class="agentRating"><strong>${p.rating}</strong><small>${esc(p.pos)}</small></div><div class="agentIdentity"><strong>${esc(p.name)}</strong><span>€${p.price}M</span></div>${mine?`<button class="${canSign?'yellow':'plain'} agentAction" data-act="marketOffer" data-player="${esc(p.name)}" ${canSign&&online?'':'disabled'}>${esc(status)}</button>`:''}</article>`
+ }).join('')}</div>${mine?'<button class="plain wide marketPass" data-act="marketPass">Keep my XI · pass turn</button>':'<p class="wait">Only the current manager can sign a free agent.</p>'}<details class="marketRules"><summary>How prices work</summary><p>Premium fees use the original starting budget: 80 OVR = 10%, 90 = 25%, 95 = 45%, 98 = 60% and 99 = 65%. Prices between tiers are interpolated. Your released player earns no refund.</p></details><h3>Completed signings</h3>${marketSummaryMarkup(state)}</section>`
 }
 function simulationButton(){return isHost()?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
-const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing, between €1M and €8M.'],shield:['Transfer shield','Lock one of your signed players before the market opens.']}
+const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing, between €1M and €8M.'],shield:['Transfer shield (retired)','Previously used to protect a signed player; free agents cannot take anyone from your team.']}
 function powerMarkup(){
  const p=state.power;if(!p)return ''
  const [title,description]=powerLabels[p.kind]||['Power card','One use per auction.']
@@ -220,7 +229,7 @@ function center(){
  const reverse=state.settings?.mode==='reverse'
  const best=Math.max(...teams.map(t=>t.score)),winners=teams.filter(t=>t.score===best)
  let result=done?`<div class="result">${icon('cup')}<strong>${winners.length===1?esc(winners[0].name)+' wins!':winners.length===teams.length?'A draw!':'Draw: '+winners.map(t=>esc(t.name)).join(' &amp; ')}</strong><div>${teams.map((t,i)=>`<p class="t${i}">${esc(t.name)} <b>${t.score} pts</b></p>`).join('')}</div></div>`:''
- if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${finalSigning()}${result}<h3>Transfer summary</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(teams[o.from].name)} → ${esc(teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No paid upgrades were made.</p>'}${simulationButton()}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
+ if(state.phase==='results'&&state.settings?.market)return `<section class="lot marketPanel finalMarket"><div class="marketHeading"><span class="eyebrow">Final standings</span><h2>Full-time</h2></div>${finalSigning()}${result}<h3>Free-agent summary</h3>${marketSummaryMarkup(state)}${simulationButton()}${host?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'}</section>`
  return `<section class="lot"><div class="photo ${sold?'revealed':''}"><span class="number">LOT ${String(lot).padStart(2,'0')} <em>/ ${teams.length*layout.length}</em></span>
  ${host&&!sold&&!state.duel?`<button class="skip" data-act="skip" ${bid?'disabled':''} title="Draw a different player in this position">Skip ${icon('next')}</button>`:''}
  ${sold?saleCard(win,!!recentSale):'<div class="saleCard mysteryCard" aria-label="Unrevealed player"><div class="saleFace saleFront"><span>?</span></div></div>' }
@@ -418,10 +427,8 @@ document.addEventListener('click',e=>{
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
  case 'wildcard':chooseWildcard(i);break
- case 'marketOffer':marketOffer();break
- case 'marketPass':confirmAction('Pass your transfer turn?','You will keep your current XI. You cannot steal a player later.','Pass turn',()=>send('marketPass',marketSeat()));break
- case 'acceptTrade':case 'rejectTrade':case 'cancelTrade':send(a,undefined,undefined,i);break
- case 'finishMarket':confirmAction('Finish the transfer market?','Pending offers will expire and final XI ratings will determine the winner.','Show results',()=>send('finishMarket'));break
+ case 'marketOffer':marketOffer(b.dataset.player);break
+ case 'marketPass':confirmAction('Pass your free-agent turn?','You will keep your current XI and cannot sign a free agent later.','Pass turn',()=>send('marketPass',marketSeat()));break
  case 'setBudget':editMoney(true);break
  case 'mode':{
   const target=state.duel?'Auctioneer':'1v1'
@@ -437,7 +444,7 @@ document.addEventListener('click',e=>{
  <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. By default, hint two unlocks at €5M and hint three at €10M. Budget-scaled hints use 5% and 10% of the starting budget (rounded to whole millions). In reverse auction, they unlock as the price falls through the higher and lower thresholds. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
- <p><b>Room controls.</b> Use the menu to vote to restart, transfer host privileges, or share the room code. Spectators join using Watch game and cannot bid, vote or guess. Refreshing restores your seat while the room is available.</p><p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap a signed player to inspect their position fit, clubs and chemistry links. Switch between pitch and list views.</p>`);break
+ <p><b>Room controls.</b> Use the menu to vote to restart, transfer host privileges, or share the room code. Spectators join using Watch game and cannot bid, vote or guess. Refreshing restores your seat while the room is available.</p><p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction Free Agent Market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap a signed player to inspect their position fit, clubs and chemistry links. Switch between pitch and list views.</p>`);break
  case 'name':rename(i);break
  case 'history':list();break
  case 'roster':list(i);break

@@ -203,6 +203,7 @@ for(const n of [3,4]){
  assert.equal(owner.run('state.budget'),185)
  assert.equal(owner.run('state.teams.length'),n)
  const room=owner.run('code')
+ assert.match(room,/^[A-HJ-NP-Z2-9]{4}$/)
  const guests=[]
  for(let i=1;i<n;i++){
   const guest=await open('?room='+room)

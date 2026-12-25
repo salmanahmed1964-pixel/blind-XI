@@ -10,7 +10,7 @@ const page=readFileSync(new URL('BlindXI.html',import.meta.url),'utf8').replace(
 const rooms=new Map()
 function run(m,local){
  let {code,key,type}=m
- if(typeof code!=='string'||typeof key!=='string'||!/^[A-Z2-9]{7}$/.test(code)||!/^[A-Z2-9]{26}$/.test(key))return {error:'Invalid code or key.'}
+ if(typeof code!=='string'||typeof key!=='string'||!/^(?:[A-HJ-NP-Z2-9]{4}|[A-Z2-9]{7})$/.test(code)||!/^[A-Z2-9]{26}$/.test(key))return {error:'Invalid code or key.'}
  let room=rooms.get(code)
  if(type==='host'&&!room&&local){
   let g=fresh(undefined,true)
@@ -22,6 +22,7 @@ function run(m,local){
   room={g,host:key,keys:g.teams.map(()=>null),seen:g.teams.map(()=>0)};rooms.set(code,room)
  }
  if(!room)return {error:'Room not found. Check your code and ask the host to open the game.'}
+ if(type==='host'&&room.host!==key)return {collision:true}
  room.watchers=(room.watchers||[]).filter(w=>Date.now()-w.seen<32000)
  let role=room.host===key?-1:room.keys.indexOf(key)
  if(role===-1&&key!==room.host&&(type==='watch'||room.watchers.some(w=>w.key===key))){

@@ -35,7 +35,7 @@ function teamKitStyle(i){
 }
 function teamAuctionStatus(i){
  const t=state.teams[i]
- if(state.phase==='market')return state.marketTurn===i?{text:'Transfer turn',dim:false}:{text:'Waiting',dim:false}
+ if(state.phase==='market')return state.marketTurn===i?{text:'Free-agent turn',dim:false}:{text:'Waiting',dim:false}
  if(state.sold||state.done||state.phase!=='auction')return {text:t.players.length===11?'XI complete':'Lineup',dim:false}
  if(t.players.length===11)return {text:'XI complete',dim:true}
  const reverse=state.settings?.mode==='reverse',need=reverse?livePrice():(state.bid||0)+1

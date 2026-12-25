@@ -1,5 +1,5 @@
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-function random(n=7){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>alphabet[x%32]).join('')}
+function random(n=4){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>alphabet[x%32]).join('')}
 function load(k){try{return JSON.parse(localStorage.getItem('blxi4'+k))}catch{}}
 function save(k,v){try{localStorage.setItem('blxi4'+k,JSON.stringify(v))}catch{}}
 const local=location.protocol==='file:',lan=!!window.localArena,base=window.localArena||location.origin+location.pathname
@@ -80,7 +80,7 @@ function loadPeer(){
  })
  return peerReady
 }
-let peerEpoch=0,peerFinish
+let peerEpoch=0,peerFinish,peerFailure
 function stopPeer(){
  peerEpoch++;peerFinish?.(false);peerFinish=null;clearTimeout(reconnectTimer);watchers.clear()
  let old=peer;peer=null;wire=null;online=false;connectedCode='';connected=game.teams.map(()=>false);links=game.teams.map(()=>null);old?.destroy()
@@ -90,9 +90,9 @@ function retryGuest(target,watch){
  clearTimeout(reconnectTimer);online=false;syncHeader();renderLobby(true);setRoomStatus('Reconnecting to '+target+'…')
  reconnectTimer=setTimeout(()=>{if(joiningRoom===target)startPeer(target,watch,true)},Math.min(10000,1000*2**Math.min(retryCount++,4)))
 }
-async function startPeer(target,watch=false,auto=false){
+async function startPeer(target,watch=false,auto=false,creating=false){
  if(!target&&online&&connectedCode===code){setRoomStatus('Room open · Keep this tab open.');return true}
- stopPeer();if(target){joiningRoom=target;if(!auto)retryCount=0}if(!target&&game.phase==='lobby'){game.teams.forEach((_,i)=>clearLobbyReady(game,i));save('threeHints',game);render(view(game,-1))}const epoch=peerEpoch
+ stopPeer();peerFailure=null;if(target){joiningRoom=target;if(!auto)retryCount=0}if(!target&&game.phase==='lobby'){game.teams.forEach((_,i)=>clearLobbyReady(game,i));save('threeHints',game);render(view(game,-1))}const epoch=peerEpoch
  try{
   await loadPeer();if(epoch!==peerEpoch)return false
   const host=!target
@@ -105,8 +105,9 @@ async function startPeer(target,watch=false,auto=false){
    p.on('error',e=>{
     if(p!==peer)return
     let msg=e.type==='peer-unavailable'?'Room not found. Check the code and whether the host is online.':'Room connection failed. Please retry.'
+    peerFailure=e.type
     if(e.type==='unavailable-id')msg='Room already open in another tab. Close that tab first.'
-    setRoomStatus(msg);if(!modal.open&&!auto)notice(msg);finish(false);if(target&&auto&&!online)retryGuest(target,watch)
+    setRoomStatus(msg);if(!modal.open&&!auto&&!creating)notice(msg);finish(false);if(target&&auto&&!online)retryGuest(target,watch)
    })
    p.on('disconnected',()=>{if(p===peer&&!p.destroyed){online=false;if(host){clearLobbyReady(game,0);notifyGuests();syncPresence()}else{syncHeader();renderLobby(true)}setRoomStatus('Reconnecting…');try{p.reconnect()}catch{}}})
    if(host)p.on('connection',bindGuest)
@@ -147,6 +148,8 @@ function accept(d){
 async function connectLan(target,settings,watch=false){
  try{
  let d=await api({type:target?(watch?'watch':'join'):'host',code:target||home,...settings})
+ for(let retry=0;!target&&settings&&d.collision&&retry<5;retry++){home=random();code=home;save('home',home);d=await api({type:'host',code:home,...settings})}
+ if(!d.state)throw Error(d.collision?'Room code in use. Create another room.':'Room unavailable. Please try again.')
  clearInterval(polling);online=false;code=d.code;state=null;accept(d);modal.close();rememberResume(code,role===-2);setURL(code)
  polling=setInterval(async()=>{
   if(pending)return
@@ -165,9 +168,9 @@ function invite(){
  updateSeats();if(!lan)startPeer()
 }
 function joinBox(target='',message=''){
- popup('Join room',`<p>Enter the seven-character code your friend shared.</p><form id="joinform"><input placeholder="Room code" autocomplete="off" required maxlength="7" aria-label="Room code" style="text-transform:uppercase" value="${esc(target)}"><button class="yellow">Join room</button></form><p id="status" class="status">${esc(message)}</p>`)
+ popup('Join room',`<p>Enter the four-character code your friend shared.</p><form id="joinform"><input placeholder="Room code" autocomplete="off" required maxlength="${target.length===7?7:4}" aria-label="Room code" style="text-transform:uppercase" value="${esc(target)}"><button class="yellow">Join room</button></form><p id="status" class="status">${esc(message)}</p>`)
  $('#joinform').onsubmit=e=>{e.preventDefault();const v=$('#joinform input').value.trim().toUpperCase()
- if(v.length!==7||[...v].some(x=>!alphabet.includes(x)))return setRoomStatus('Enter the seven characters from the host.')
+ if(!/^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(v))return setRoomStatus('Enter the four characters from the host.')
  if(v===home)return setRoomStatus('That is your own room code.')
  setRoomStatus('Joining '+v+'…');if(lan)connectLan(v).catch(err=>setRoomStatus(err.message));else startPeer(v)}
 }
@@ -188,7 +191,15 @@ async function transportHost(n,b,options={}){
  seatKeys=game.teams.map(()=>null);links=seatKeys.slice();taken=seatKeys.map(Boolean);connected=taken.slice()
  save('keys',seatKeys);save('threeHints',game)
  if(lan)await connectLan(undefined,{players:n,budget:b,lobby:true,options})
- else{render(view(game,-1));setURL(code);await startPeer()}
+ else{
+  for(let retry=0;retry<6;retry++){
+   render(view(game,-1))
+   if(await startPeer(undefined,false,false,true)){setURL(code);return}
+   if(peerFailure!=='unavailable-id')throw Error(roomMessage||'Could not open the room.')
+   home=random();code=home;save('home',home)
+  }
+  throw Error('Could not find an unused room code. Please retry.')
+ }
 }
 async function transportJoin(v,watch=false){
  if(v===home)throw Error('That is your own room code. Share it with a friend or host a new room.')
@@ -225,7 +236,7 @@ async function send(type,seat,name,amount){
 }
 if(typeof setInterval==='function')setInterval(()=>{if(!soloGame&&role===-1&&state&&(sharedScreen||!lan&&online)&&advanceClock(game))notifyGuests()},250)
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
-if(urlCode&&/^[A-HJ-NP-Z2-9]{7}$/.test(urlCode)){
+if(urlCode&&/^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(urlCode)){
  if(urlCode===home&&game.lobbyEnabled){
   code=home;role=-1;sharedScreen=false
   if(lan)connectLan().catch(e=>joinScreen(urlCode,e.message));else{render(view(game,-1));startPeer()}

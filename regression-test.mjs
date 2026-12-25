@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {fresh,action,view,createLobby,reversePrice,advanceClock,formationLayout,stealFee} from './dist/engine.mjs'
+import {fresh,action,view,createLobby,reversePrice,advanceClock,formationLayout,freeAgentPrice,isFreeAgentUpgrade} from './dist/engine.mjs'
 const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const move=(g,type,seat,extra={},role=seat||-1,now=Date.now())=>action(g,role,{type,seat,rev:g.revision,...extra},now)
 const start=(options,n=2,budget=100)=>{const g=createLobby(n,budget,options);g.linked=true;readyAll(g);assert.equal(move(g,'start',0,{ready:true}),undefined);return g}
@@ -61,10 +61,13 @@ assert.equal(advanceClock(g,at5),true)
 assert.equal(view(g,-1,at5).hints.length,3)
 assert.equal(g.revealed,3)
 assert.ok(reversePrice(g,at5)<=5)
-assert.equal(stealFee({pos:'CB',rating:84,price:5},{pos:'CB',rating:89,price:13}),18)
-assert.equal(stealFee({pos:'CB',rating:84,price:5},{pos:'LW',rating:89,price:13}),null)
-assert.equal(stealFee({pos:'CB',rating:90,price:5},{pos:'CB',rating:89,price:13}),null)
-// A manager with no unspent original cash is not eligible to steal.
+for(const [rating,price] of [[80,10],[85,15],[90,25],[93,35],[95,45],[98,60],[99,65]]){assert.equal(freeAgentPrice(rating,100),price);assert.equal(freeAgentPrice(rating,200),price*2)}
+assert.equal(freeAgentPrice(99,999),649)
+assert.equal(freeAgentPrice(91,100),28)
+assert.equal(isFreeAgentUpgrade({pos:'CB',rating:84},{pos:'CB',rating:90,price:25},25),true)
+assert.equal(isFreeAgentUpgrade({pos:'CB',rating:84},{pos:'LW',rating:90,price:25},100),false)
+assert.equal(isFreeAgentUpgrade({pos:'CB',rating:90},{pos:'CB',rating:89,price:25},100),false)
+// A manager with no unspent auction cash is not eligible to sign.
 g=start({market:true},2,11)
 while(!view(g).done){
  s=view(g)
@@ -74,5 +77,5 @@ while(!view(g).done){
 }
 assert.equal(view(g).phase,'results')
 assert.deepEqual(view(g).marketAllowance,[0,0])
-assert.ok(move(g,'steal',0,{name:'{}'}))
-console.log('PASS: null peer bid, losing/winning wildcard, token/slot invariants, exact classic and reverse hint gates, fee calculation, zero-cash market exclusion')
+assert.ok(move(g,'marketSign',0,{name:'{}'}))
+console.log('PASS: null peer bid, losing/winning wildcard, token/slot invariants, exact classic and reverse hint gates, premium pricing, zero-cash market exclusion')

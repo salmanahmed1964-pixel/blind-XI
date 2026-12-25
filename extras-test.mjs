@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {action,view,createLobby,formationLayout,eligibleFormations,poolFor,advanceClock,reversePrice,pool,stealFee} from './dist/engine.mjs'
+import {action,view,createLobby,formationLayout,eligibleFormations,poolFor,advanceClock,reversePrice,pool,isFreeAgentUpgrade,freeAgentPrice} from './dist/engine.mjs'
 const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const call=(g,type,props={},now=Date.now())=>action(g,props.role??-1,{...props,type,rev:g.revision},now)
 const start=(n,options)=>{const g=createLobby(n,100,options);assert.ok(g,JSON.stringify(options));g.linked=true;readyAll(g);assert.equal(call(g,'start',{ready:true}),undefined);return g}
@@ -37,22 +37,29 @@ for(const n of [2,3,4])for(const options of [{},{era:'classic'},{era:'modern'},{
  assert.ok(['market','results'].includes(view(g).phase))
  assert.equal(new Set(g.log.map(p=>p.name)).size,n*11)
  for(const t of view(g).teams){assert.deepEqual(t.players.map(p=>p.pos).sort(),shape.slice().sort());assert.ok(t.players.filter(p=>p.wildcard).length<=1)}
- const initial=view(g).teams.reduce((sum,t)=>sum+t.money,0);let turns=new Set()
+ let totalSpent=0,turns=new Set()
+ const initial=view(g).teams.reduce((sum,t)=>sum+t.money,0),signedNames=new Set(g.log.map(p=>p.name))
+ const offered=view(g).marketCandidates
+ assert.ok(offered.length<=10&&offered.every(p=>!signedNames.has(p.name)&&eligible.some(x=>x[1]===p.name)&&p.price===freeAgentPrice(p.rating,g.budget)))
  while(g.phase==='market'){
-  const state=view(g),i=state.marketTurn,t=state.teams[i],locked=state.marketLocked,cash=Math.min(t.money,state.marketAllowance[i])
+  const state=view(g),i=state.marketTurn,t=state.teams[i],cash=Math.min(t.money,state.marketAllowance[i])
   assert.ok(!turns.has(i)&&cash>0);turns.add(i)
-  const a=t.players.filter(p=>!locked.includes(p.name)).flatMap(give=>state.teams.flatMap((team,j)=>j===i?[]:team.players.filter(want=>!locked.includes(want.name)).map(want=>({give,want,to:j,fee:stealFee(give,want)})).filter(m=>m.fee!==null&&m.fee<=cash)))[0]
+  const a=t.players.flatMap(give=>state.marketCandidates.filter(want=>isFreeAgentUpgrade(give,want,cash)).map(want=>({give,want,fee:want.price})))[0]
   assert.ok(a)
   const payload={seat:i,name:JSON.stringify({give:a.give.name,want:a.want.name})}
-  assert.ok(call(g,'steal',{...payload,role:i===0?1:-1}))
-  assert.equal(call(g,'steal',{...payload,role:i||-1}),undefined)
-  const updated=view(g)
+  assert.ok(call(g,'marketSign',{...payload,role:i===0?1:-1}))
+  assert.ok(call(g,'steal',{...payload,role:i||-1}))
+  assert.equal(call(g,'marketSign',{...payload,role:i||-1}),undefined)
+  const updated=view(g);totalSpent+=a.fee
   assert.ok(updated.teams[i].players.some(p=>p.name===a.want.name))
+  assert.ok(!updated.teams.flatMap(t=>t.players).some(p=>p.name===a.give.name))
+  assert.ok(!updated.marketCandidates.some(p=>p.name===a.want.name||p.name===a.give.name))
   assert.equal(updated.teams[i].money,t.money-a.fee)
-  assert.equal(updated.teams[a.to].money,state.teams[a.to].money+a.fee)
+  for(let k=0;k<n;k++)if(k!==i){assert.deepEqual(updated.teams[k].players,state.teams[k].players);assert.equal(updated.teams[k].money,state.teams[k].money)}
   assert.equal(updated.teams[i].score,t.score+a.want.rating-a.give.rating)
-  assert.equal(updated.teams.reduce((sum,t)=>sum+t.money,0),initial)
+  assert.equal(updated.teams.reduce((sum,t)=>sum+t.money,0),initial-totalSpent)
   assert.ok(updated.teams.every(t=>t.players.length===11))
+  assert.equal(new Set(updated.teams.flatMap(t=>t.players.map(p=>p.name))).size,n*11)
  }
  assert.equal(view(g).phase,'results')
  assert.equal(call(g,'reset'),undefined)
@@ -74,4 +81,4 @@ assert.ok(advanceClock(reverse,reverse.deadline))
 assert.equal(reverse.log[0].price,1)
 assert.ok(!createLobby(4,100,{era:'modern',legends:true,league:'bundesliga'}))
 assert.equal(new Set(pool.map(p=>p[1])).size,pool.length)
-console.log('PASS:',games,'complete optional-rules games,',sales,'sales,',wilds,'wildcard signings; filters, mystery, clock expiry, reverse claims, steal turns, money conservation, random formations, rematches')
+console.log('PASS:',games,'complete optional-rules games,',sales,'sales,',wilds,'wildcard signings; filters, mystery, clock expiry, reverse claims, free-agent turns, budget accounting, random formations, rematches')

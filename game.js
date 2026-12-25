@@ -18,10 +18,20 @@ function normalizeOptions(o={}){
  o=o||{}
  return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
 }
-// Prices are opening-auction fees; OVR improvement carries a cash premium.
-function stealFee(give,want){
- if(!give||!want||give.pos!==want.pos||want.rating<=give.rating)return null
- return Math.max(1,want.price-give.price)+2*(want.rating-give.rating)
+// Free agents are revealed before purchase, so premium prices scale with the
+// original room budget. Interpolate between the approved rating brackets.
+const freeAgentTiers=[[80,10],[85,15],[90,25],[93,35],[95,45],[98,60],[99,65]]
+function freeAgentPrice(rating,budget){
+ let percent=Math.max(3,10+rating-80)
+ for(let i=1;i<freeAgentTiers.length;i++){
+  const [lo,a]=freeAgentTiers[i-1],[hi,b]=freeAgentTiers[i]
+  if(rating>=lo&&rating<=hi){percent=a+(b-a)*(rating-lo)/(hi-lo);break}
+ }
+ if(rating>=99)percent=65+5*(rating-99)
+ return Math.max(1,Math.round(budget*percent/100))
+}
+function isFreeAgentUpgrade(give,want,cash){
+ return !!give&&!!want&&give.pos===want.pos&&want.rating>give.rating&&Number.isInteger(want.price)&&want.price>=1&&want.price<=cash
 }
 // Use the original starting budget, never the remaining balance or power bonuses.
 function hintPrices(budget=100,settings={}){
@@ -169,10 +179,17 @@ function createLobby(players,budget,options={},previousHints=null){
 // before exposing any hints, and never transfer bids to a different player.
 function upgradeAuction(g){
  if(g.budget!==undefined){
-  if(g.phase==='market'&&!Array.isArray(g.marketAllowance)){
-   const players=g.marketPlayers||g.log.map(p=>({...p})),cash=g.marketCash||g.teams.map(()=>0),trades=g.trades||[]
-   openMarket(g);g.marketPlayers=players;g.marketCash=cash;g.trades=trades;g.marketLocked=trades.flatMap(t=>[t.give,t.want]);g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0&&!trades.some(t=>t.from===i)).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b);g.phase='market';nextMarketTurn(g);g.revision++;return true
+  let changed=false
+  // Old in-progress stealing markets end without further steals. Keep already
+  // completed transactions and final ownership exactly as saved.
+  if(g.phase==='market'&&g.marketVersion!==2){
+   g.marketTurn=null;g.marketOrder=[];g.phase='results';changed=true
   }
+  for(const card of g.powerCards||[])if(card.kind==='shield'&&!card.used){
+   card.kind='refund';card.protected=null;changed=true
+  }
+  if(changed)g.revision++
+  if(changed)return true
   return false
  }
  g.budget=100
@@ -268,7 +285,7 @@ function view(g,role,now=Date.now()){
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={...roomMeta(g),teams,settings,hintPrices:hintPrices(g.budget,settings),forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={...roomMeta(g),teams,settings,hintPrices:hintPrices(g.budget,settings),forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],marketCandidates:g.marketCandidates||[],marketSignings:g.marketSignings||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -302,15 +319,31 @@ function settle(g,pos){
  }
 }
 function openMarket(g){
- g.phase='market';g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[]
+ g.phase='market';g.marketVersion=2;g.marketPlayers=g.log.map(p=>({...p}));g.marketCash=g.teams.map(()=>0);g.offers=[];g.trades=[];g.marketSignings=[]
  g.marketAllowance=g.teams.map((_,i)=>teamBudget(g,i)-g.log.filter(p=>p.seat===i).reduce((sum,p)=>sum+p.price,0))
  g.marketOrder=g.teams.map((_,i)=>i).filter(i=>g.marketAllowance[i]>0).sort((a,b)=>g.marketAllowance[b]-g.marketAllowance[a]||a-b)
- g.marketLocked=(g.protectedPlayers||[]).slice();g.marketTurn=null;nextMarketTurn(g)
+ const owned=new Set(g.log.map(p=>p.name)),positions=new Set(formationLayout(g.formation))
+ const available=shuffled(poolFor(g.settings).filter(p=>!owned.has(p[1])&&positions.has(p[0])).map(p=>({pos:p[0],name:p[1],rating:p[2],price:freeAgentPrice(p[2],g.budget)})))
+ const picked=[],chosen=new Set()
+ const add=p=>{if(p&&!chosen.has(p.name)&&picked.length<10){picked.push(p);chosen.add(p.name)}}
+ const useful=(p,seat)=>g.marketPlayers.some(give=>give.seat===seat&&isFreeAgentUpgrade(give,p,g.marketAllowance[seat]))
+ // Give every cash-eligible manager a chance at an affordable upgrade where
+ // the remaining filtered player pool permits it, then diversify positions.
+ for(const seat of g.marketOrder){
+  if(picked.some(p=>useful(p,seat)))continue
+  add(available.find(p=>!chosen.has(p.name)&&useful(p,seat)))
+ }
+ for(const pos of shuffled([...positions]))if(!picked.some(p=>p.pos===pos)){
+  add(available.find(p=>p.pos===pos&&!chosen.has(p.name)&&g.marketOrder.some(seat=>useful(p,seat)))||available.find(p=>p.pos===pos&&!chosen.has(p.name)))
+ }
+ for(const p of available.filter(p=>g.marketOrder.some(seat=>useful(p,seat))))add(p)
+ for(const p of available)add(p)
+ g.marketCandidates=shuffled(picked);g.marketLocked=[];g.marketTurn=null;nextMarketTurn(g)
 }
 function marketMoves(g,seat){
- const locked=new Set(g.marketLocked||[]),cash=Math.min(g.marketAllowance?.[seat]||0,teamBudget(g,seat)-g.log.filter(p=>p.seat===seat).reduce((sum,p)=>sum+p.price,0)+(g.marketCash?.[seat]||0))
+ const cash=g.marketAllowance?.[seat]||0
  if(cash<=0)return []
- return g.marketPlayers.filter(p=>p.seat===seat&&!locked.has(p.name)).flatMap(give=>g.marketPlayers.filter(p=>p.seat!==seat&&!locked.has(p.name)).map(want=>({give,want,fee:stealFee(give,want)})).filter(x=>x.fee!==null&&x.fee<=cash))
+ return g.marketPlayers.filter(p=>p.seat===seat).flatMap(give=>(g.marketCandidates||[]).filter(want=>isFreeAgentUpgrade(give,want,cash)).map(want=>({give,want,fee:want.price})))
 }
 function nextMarketTurn(g){
  while(g.marketOrder.length){
@@ -321,17 +354,18 @@ function nextMarketTurn(g){
 }
 function marketAction(g,role,m){
  const seat=role<0?(g.linked?0:m.seat):role
- if(m.type==='finishMarket')return 'Every eligible manager must take or pass their market turn.'
- if(!['steal','marketPass'].includes(m.type))return 'The market now uses paid upgrades. Reload the game.'
- if(seat!==g.marketTurn||!Number.isInteger(seat))return 'Wait for your transfer turn.'
+ if(g.marketVersion!==2||!['marketSign','marketPass'].includes(m.type))return 'Only free-agent signings are allowed.'
+ if(seat!==g.marketTurn||!Number.isInteger(seat)||m.seat!==seat)return 'Wait for your free-agent turn.'
  if(m.type==='marketPass'){nextMarketTurn(g);return}
- let o;try{o=JSON.parse(m.name)}catch{return 'Invalid transfer.'}
- if(!o)return 'Choose a player to upgrade.'
+ let o;try{o=JSON.parse(m.name)}catch{return 'Invalid signing.'}
+ if(!o)return 'Choose a player to replace.'
  const move=marketMoves(g,seat).find(x=>x.give.name===o.give&&x.want.name===o.want)
- if(!move)return 'Choose an affordable, unlocked player in the same position with a higher rating.'
- const {give,want,fee}=move,to=want.seat
- give.seat=to;want.seat=seat;g.marketCash[seat]-=fee;g.marketCash[to]+=fee
- g.marketLocked.push(give.name,want.name);g.trades.push({from:seat,to,give:give.name,want:want.name,cash:fee,gain:want.rating-give.rating})
+ if(!move)return 'Choose an affordable higher-rated free agent in the same position.'
+ const {give,want,fee}=move,at=g.marketPlayers.indexOf(give)
+ g.marketPlayers[at]={...want,seat,freeAgent:true}
+ g.marketCash[seat]-=fee
+ g.marketCandidates=g.marketCandidates.filter(p=>p.name!==want.name)
+ g.marketSignings.push({seat,give:give.name,want:want.name,cash:fee,gain:want.rating-give.rating,pos:want.pos})
  nextMarketTurn(g)
 }
 function advanceClock(g,now=Date.now()){
@@ -379,7 +413,7 @@ function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic','kit'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketSign','marketPass','power','simulate','matchTactic','kit'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&!roomHost(g,role))return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -410,7 +444,7 @@ function action(g,role,m,now=Date.now()){
  }
  if(g.phase==='simulation'&&m.type!=='reset')return 'Restart the game for another auction.'
 
- if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass'].includes(m.type)){
+ if(['offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketSign','marketPass'].includes(m.type)){
   if(g.phase!=='market')return 'The transfer market is not open.'
   const error=marketAction(g,role,m);if(error)return error
   g.revision++;return
@@ -536,7 +570,7 @@ function action(g,role,m,now=Date.now()){
 const powerKinds={scout:'Private scout',budget:'Budget boost',shield:'Transfer shield',refund:'Signing cashback'}
 function dealPowerCards(g){
  if(!g.settings?.power)return
- const types=['scout','budget','refund',...(g.settings.market?['shield']:[])]
+ const types=['scout','budget','refund']
  let deck=[]
  g.powerCards=g.teams.map(()=>{if(!deck.length)deck=shuffled(types);return {kind:deck.pop(),used:false,hint:null,protected:null}})
  g.powerBonus=g.teams.map(()=>0)
@@ -548,7 +582,7 @@ function privatePower(g,s,role){
  const i=partySeat(role),card=g.powerCards[i]
  if(!card)return null
  const owned=s.teams[i]?.players||[]
- const available=g.phase==='auction'&&!card.used&&(card.kind==='scout'?!s.sold&&s.hintLimit<3:card.kind==='budget'?!s.done:card.kind==='refund'?owned.length>0&&!s.done:owned.length>0&&!s.done&&g.settings.market)
+ const available=g.phase==='auction'&&!card.used&&(card.kind==='scout'?!s.sold&&s.hintLimit<3:card.kind==='budget'?!s.done:card.kind==='refund'?owned.length>0&&!s.done:false)
  const hint=card.hint&&g.phase==='auction'&&!s.sold&&card.hint.lot===s.lot&&card.hint.player===g.bags[s.pos][0][1]?card.hint.text:null
  return {kind:card.kind,used:card.used,available,hint,protected:card.protected,bonus:card.kind==='budget'?Math.max(3,Math.min(10,Math.round(g.budget*.08))):null}
 }
@@ -567,7 +601,6 @@ function powerAction(g,role,m){
   const player=g.log.find(x=>x.seat===seat&&x.name===m.name)
   if(!player)return 'Choose a signed player from your own XI.'
   if(card.kind==='refund')g.powerBonus[seat]+=Math.max(1,Math.min(8,Math.round(player.price*.25)))
-  else if(card.kind==='shield'){g.protectedPlayers.push(player.name);card.protected=player.name}
  }
  card.used=true;g.revision++
 }

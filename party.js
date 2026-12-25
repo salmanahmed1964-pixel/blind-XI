@@ -207,6 +207,33 @@ function quizClock(g,now){
 // Career Journey: the host is authoritative about the clock and first correct
 // submission. All guesses, future clues and answers are private until reveal.
 function journeyKey(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+// Adjacent transposed characters count as one edit, as do insertion, deletion
+// and substitution. Very short aliases (e.g. R9/RVP) require exact matches.
+function journeyDistance(a,b){
+ if(Math.abs(a.length-b.length)>2)return 3
+ const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)])
+ for(let j=0;j<=b.length;j++)d[0][j]=j
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+  d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+Number(a[i-1]!==b[j-1]))
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)
+ }
+ return d[a.length][b.length]
+}
+function journeyMatches(p,input){
+ const guess=journeyKey(input),targets=[p.name,...p.aliases].map(journeyKey)
+ if(!guess)return false
+ if(targets.includes(guess))return true
+ const limit=n=>n.length<=3?0:n.length<=5?1:2
+ const distances=targets.map(n=>({distance:journeyDistance(guess,n),limit:limit(n)}))
+ const best=Math.min(...distances.filter(x=>x.distance<=x.limit).map(x=>x.distance))
+ if(!Number.isFinite(best))return false
+ // Do not autocorrect a different known footballer into the answer, or
+ // award a genuinely ambiguous guess that is as close to another player.
+ return !journeys.some(([name,,,,aliases])=>journeyKey(name)!==journeyKey(p.name)&&[name,...aliases.split('|')].some(n=>{
+  const k=journeyKey(n),d=journeyDistance(guess,k)
+  return d<=best&&d<=limit(k)
+ }))
+}
 function journeyQuestions(){
  const list=journeys.map(([name,nation,position,clubs,aliases])=>({name,nation,position,clubs:clubs.split('|'),aliases:aliases.split('|')}))
  const long=shuffled(list.filter(p=>p.clubs.length>=4)).slice(0,7),short=shuffled(list.filter(p=>p.clubs.length<=3)).slice(0,3)
@@ -259,8 +286,8 @@ function journeyAction(g,role,m,now){
   if(g.phase!=='journey'||!j||j.phase!=='guess'||m.amount!==j.id+':'+j.round||now>=j.deadline)return 'This round is no longer open.'
   if(typeof m.name!=='string'||m.name.length>80||!journeyKey(m.name))return 'Enter a player name.'
   if(j.lastAttempts[me]&&now-j.lastAttempts[me]<1800)return 'Wait a moment before guessing again.'
-  const p=j.questions[j.round],guess=journeyKey(m.name)
-  if([p.name,...p.aliases].some(n=>journeyKey(n)===guess)){endJourneyRound(g,me)}
+  const p=j.questions[j.round]
+  if(journeyMatches(p,m.name)){endJourneyRound(g,me)}
   else{j.lastAttempts[me]=now||1;j.wrong[me]++}
  }else if(m.type==='journeyNext'){
   if(!roomHost(g,role)||g.phase!=='journey'||j?.phase!=='reveal')return 'Only the host can advance a completed round.'

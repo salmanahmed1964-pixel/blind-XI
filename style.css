@@ -989,3 +989,21 @@ button,input,select,textarea{font-family:var(--font)}
  .advancedBody .ruleSelect.passRule select{max-width:100%}
  .hintThresholds>div{padding-inline:8px}
 }
+
+/* The premium free-agent market is deliberately compact at four managers. */
+.freeAgentMarket .marketHeading h2{font-family:var(--heading);font-size:clamp(1.9rem,3vw,2.5rem);line-height:1.05}
+.freeAgentMarket .marketHeading p{font-size:.9rem;line-height:1.5}
+.freeAgentList{display:grid;gap:8px;margin:15px 0}
+.freeAgentCard{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:10px;padding:12px;border:1px solid #35483a;background:#17251d;border-radius:10px}
+.freeAgentCard.affordable{border-color:#627b47}
+.agentRating{display:grid;text-align:center;gap:2px;align-content:center;background:#0f1914;border-radius:8px;min-height:56px;color:var(--accent)}
+.agentRating strong{font-size:1.65rem;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
+.agentRating small{font-size:.75rem;font-weight:700;color:#afc0b6}
+.agentIdentity{display:grid;gap:5px;min-width:0}
+.agentIdentity strong{font-size:.95rem;line-height:1.3;overflow-wrap:anywhere}
+.agentIdentity span{font-size:.88rem;color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+.agentAction{grid-column:1/-1;min-height:41px;font-size:.86rem;line-height:1.3;padding:9px 12px}
+.freeAgentCard:not(.affordable) .agentAction{opacity:.6}
+.freeAgentMarket .marketPass{min-height:45px}
+.freeAgentMarket .tradeCard strong{font-size:.95rem}
+.freeAgentMarket .tradeCard p{font-size:.82rem}

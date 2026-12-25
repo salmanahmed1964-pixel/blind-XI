@@ -31,7 +31,7 @@ USING A ROOM CODE
 Each person needs the original BlindXI.html file and an internet connection.
 Download and open the file in a full browser. On the host's device choose
 Host a game, select the settings, and create the lobby. Wait for Room open and keep that tab open. Each guest
-chooses Join a game on their device and enters the seven-character code.
+chooses Join a game on their device and enters the four-character code.
 Everyone must use this version. Online rooms use PeerJS for setup.
 Some networks block direct connections. For those, use Wi-Fi or one screen.
 
@@ -62,6 +62,6 @@ For a static web host, run node pages-build.mjs and deploy dist/pages/.
 The site uses room codes and invite links when served over HTTPS.
 
 OPTIONAL RULES
-Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction transfer market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. The transfer market gives managers with unused auction cash one ordered turn to steal a higher-rated player in the same lineup position. Swap your player and pay the opponent max(€1M, target price minus your player's price) plus €2M for each rating point gained. Both players are locked; received fees do not increase your opening allowance. Keep the host tab open.
+Choose Classic or Reverse auction when hosting. Reverse prices fall every two seconds to €1M; first valid claim wins. Enable mystery cards, one wildcard per manager (when reserves allow), an optional 15/30/45/60-second timer, and a post-auction Free Agent Market. Pick era, legends-only or one league to filter the pool, and optionally draw a random compatible formation when starting. The lobby and host validation prevent combinations that cannot fill all XIs. A timed reverse auction automatically assigns an unclaimed floor-price player after the selected countdown. The optional Free Agent Market gives managers with unused cash one turn to replace a weaker player in the same position with an unsigned player at a premium rating-based price. The replaced player is released without refund. No opponents can lose their players. Keep the host tab open.
 
 Higher or Lower and Career Journey can both be played solo: select Solo on the setup screen.

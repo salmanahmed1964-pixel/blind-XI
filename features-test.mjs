@@ -46,7 +46,7 @@ for(const count of [2,3,4]){
  const g=createLobby(count,100,{power:true,market:true});g.linked=true
  assert.equal(view(g,-1).power,undefined)
  readyAll(g);assert.equal(go(g,-1,'start'),undefined)
- assert.equal(new Set(g.powerCards.map(x=>x.kind)).size,count)
+ assert.equal(new Set(g.powerCards.map(x=>x.kind)).size,Math.min(count,3))
  assert.ok(!('power' in view(g)))
  for(let i=0;i<count;i++)assert.equal(view(g,i||-1).power.kind,g.powerCards[i].kind)
  // Force each kind in isolated runs for deterministic coverage.
@@ -60,16 +60,14 @@ for(const count of [2,3,4]){
  assert.equal(go(g,-1,'power'),undefined);assert.equal(view(g).teams[0].money,old+8)
  assert.equal(view(g).teams[1].money,100)
  assert.ok(go(g,1,'simulate'))
- // Sell one signing to the opening team; cashback and shield belong to that team.
+ // Sell one signing to the opening team; cashback belongs to that team.
  sale(g);const signed=g.log.at(-1),owner=signed.seat,role=owner||-1
  g.powerCards[owner]={kind:'refund',used:false,hint:null,protected:null}
  const cash=view(g).teams[owner].money
  assert.equal(go(g,role,'power',{name:signed.name}),undefined);assert.equal(view(g).teams[owner].money,cash+1)
- g.powerCards[owner]={kind:'shield',used:false,hint:null,protected:null}
- assert.equal(go(g,role,'power',{name:signed.name}),undefined);assert.equal(view(g,role).power.protected,signed.name)
- assert.ok(!view(g).marketLocked.includes(signed.name))
+ assert.ok(g.powerCards.every(c=>c.kind!=='shield'))
  while(!view(g).done){assert.equal(go(g,-1,'next'),undefined);sale(g)}
- assert.ok(view(g).marketLocked.includes(signed.name))
+ assert.ok(view(g).marketCandidates.every(p=>!g.log.some(x=>x.name===p.name)))
  while(g.phase==='market'){const i=g.marketTurn;assert.equal(go(g,i||-1,'marketPass',{seat:i}),undefined)}
  const before=view(g).teams.map(t=>t.players.map(p=>p.name))
  assert.ok(go(g,1,'simulate'))
@@ -90,4 +88,4 @@ for(const count of [2,3,4]){
  assert.equal(go(g,-1,'reset'),undefined);assert.equal(view(g).simulation,null);assert.ok(view(g,-1).matchTacticsReady.every(x=>!x))
  assert.equal(view(g,-1).power,undefined)
 }
-console.log('PASS: 248 unique players; 2–4-player career race, progressive clues, private guesses, stale/duplicate attempts, exact first winner, timeout/rematch; private cards, bonus/refund, shield and market, shared match/league simulations, host-only and reset')
+console.log('PASS: 248 unique players; 2–4-player career race, progressive clues, private guesses, stale/duplicate attempts, exact first winner, timeout/rematch; private cards, bonus/refund, free-agent market, shared match/league simulations, host-only and reset')
