@@ -827,6 +827,114 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 .simReasons{margin-top:14px;border-top:1px solid #3c5443;padding-top:16px}.simReasons h3{font-size:1.15rem;color:#e6f3df;margin:0 0 11px}.simReasons ul{display:grid;gap:9px;padding:0;list-style:none;font-size:.94rem;line-height:1.5}.simReasons li{padding:10px 12px 10px 14px;margin:0;background:#203426;border-left:3px solid #8fbf63;border-radius:0 8px 8px 0}.simReasons li+li{margin-top:0}
 .simMetric{grid-template-columns:84px 1fr 42px;font-size:.83rem}.chemLinks{margin:11px 0 0;font-size:.8rem;color:#b8cbb8;line-height:1.45}.fitPenalty{display:block;color:#e4bd80!important;font-size:.72rem}.simProfile .simTeam small{font-size:.83rem;line-height:1.45}
 @media(max-width:520px){.matchSetup{padding:14px}.matchTacticGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.matchTactic{min-height:100px;padding:11px}.simFixture{padding:15px}.simScore>div{gap:5px}.singleFixture .simScore svg{width:40px;height:44px}.simScore strong{font-size:.92rem}.matchStat>div:first-child{grid-template-columns:43px 1fr 43px}.simTable table{min-width:430px}.matchStatsBody{gap:12px}}
+
+/* Matchday squad boards — auction only. */
+#arena.squadArena{gap:16px;align-items:start}
+.squadRail{display:contents}.squadNavigation{display:none}
+#arena.squadArena .squadTeam{padding:15px;gap:0;background:linear-gradient(165deg,#17271f,#111d17);border-color:#3c5142;min-width:0;isolation:isolate;transition:opacity .2s,border-color .2s,box-shadow .2s}
+#arena.squadArena .squadTeam.current{border-color:rgba(var(--rgb),.85);box-shadow:0 0 22px rgba(var(--rgb),.12),inset 0 0 18px rgba(var(--rgb),.04)}
+#arena.squadArena .squadTeam.ineligibleSquad{border-color:#34443a;background:#131e18}
+.squadTeam.ineligibleSquad .squadPitch,.squadTeam.ineligibleSquad .squadList,.squadTeam.ineligibleSquad .squadStrength{opacity:.64;filter:saturate(.7);transition:opacity .2s,filter .2s}
+.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadPitch,.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadList,.squadTeam.ineligibleSquad:is(:hover,:focus-within) .squadStrength{opacity:1;filter:none}
+.squadIdentity{padding:0 0 10px;border:0;gap:10px;align-items:center}
+.squadIdentity>.teamBadge{display:grid;place-items:center;width:44px;height:48px;flex:none;position:relative}
+.teamBadge .crest{width:43px;height:46px;filter:drop-shadow(0 4px 6px #0005)}
+.teamBadge.badgeSigned>.crest{animation:badgeSign .8s cubic-bezier(.2,.75,.25,1) both}
+.teamBadge.badgeSigned:after{content:"";position:absolute;inset:0;border:1px solid var(--team);border-radius:50%;animation:badgeWave .8s ease-out both;pointer-events:none}
+@keyframes badgeSign{0%{transform:scale(.82) rotate(-7deg)}35%{transform:scale(1.2) rotate(4deg);filter:drop-shadow(0 0 12px var(--team))}100%{transform:scale(1) rotate(0)}}
+@keyframes badgeWave{0%{opacity:.75;transform:scale(.7)}100%{opacity:0;transform:scale(1.65)}}
+.squadIdentity .teamIdentityText{flex:1;min-width:0}.squadIdentity .teamname{font-size:clamp(1.05rem,1.5vw,1.25rem);font-weight:800;line-height:1.15;display:flex;gap:5px;align-items:center;overflow-wrap:anywhere}
+.squadIdentity .teamSub{font-size:.82rem;color:#aec3b2;margin-top:5px;display:block}.squadIdentity .youMarker{font-size:.58rem;letter-spacing:.05em;color:var(--team);background:rgba(var(--rgb),.11);padding:3px 5px;border-radius:4px;flex:none;margin:0}
+.squadIdentity>.teamEditTools{display:flex;gap:3px;flex:none}.teamEditTools .edit{width:30px;height:32px;color:#b6cabb;font-size:1.1rem;background:#203127;border-color:#395043}.teamEditTools .edit:hover{color:var(--team);border-color:var(--team)}
+.teamStatusLine{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:25px;margin-bottom:8px}
+.squadStatus{display:flex;align-items:center;gap:5px;min-width:0;font-size:.73rem;font-weight:750;color:#b8cbbd;line-height:1.2}
+.squadStatus>i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.current .squadStatus{color:var(--team)}.current .squadStatus>i{box-shadow:0 0 10px var(--team)}.squadStatus.notEligible{color:#b1b9ad}
+.signedTrack{display:flex;gap:3px;align-items:center;flex:0 1 41%;max-width:125px}.signedTrack i{height:5px;flex:1;background:#3c5143;border-radius:3px}.signedTrack i.signed{background:var(--team)}
+.teamStatusLine .teamReaction{position:absolute;right:4px;top:15px;z-index:9;pointer-events:none}
+#arena.squadArena .squadTeam .squadBudget{padding:2px 0 6px;gap:4px}.squadBudget span{font-size:.85rem;color:#b4c8b9}.squadBudget b{font-size:clamp(1.4rem,2.2vw,1.8rem);color:#e7f9d3;line-height:1;font-weight:850}
+.budgetGauge{height:5px;border-radius:10px;overflow:hidden;background:#344a3a}.budgetGauge i{display:block;height:100%;border-radius:8px;background:#b9e86e;transition:width .35s ease}.budgetGauge.budgetLow i{background:#e4b66f}.budgetGauge.budgetCritical i{background:#e88078}
+.squadFacts{display:flex;gap:5px;margin:11px 0 10px;align-items:stretch}.squadFacts>div{flex:1;background:#192b20;border:1px solid #344b3a;border-radius:8px;padding:7px 8px;min-width:0}.squadFacts small{font-size:.69rem;line-height:1.2;margin:0 0 4px;white-space:nowrap;display:block;color:#b2c6b7}.squadFacts b{font-size:.97rem;color:#eff6ec;line-height:1.2;font-variant-numeric:tabular-nums}.squadFacts .readyWildcard{color:#c5eb86}.squadFacts .usedWildcard{color:#b5bdb5}
+.squadViewBar{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:3px 0 9px}.squadViewBar>span{font-size:.85rem;font-weight:750;color:#d5e4d7}.squadToggle{display:flex;border:1px solid #3b5142;background:#111d17;border-radius:9px;padding:3px;gap:3px}.squadToggle button{min-height:30px;min-width:47px;padding:5px 8px;gap:4px;font-size:.73rem;color:#b0c4b5}.squadToggle .ico{width:15px;height:15px}.squadToggle button[aria-pressed=true]{background:#37512d;color:#dcf8ac;border-color:#59784a}
+#arena.squadArena .squadTeam .squadPitch{min-height:355px;height:355px;flex:none;border-radius:13px;border:1px solid #4e7055;background:radial-gradient(ellipse at 50% 50%,#b9f69b10,transparent 70%),repeating-linear-gradient(0deg,#2554391c 0 12.5%,#0f281d2c 12.5% 25%),linear-gradient(155deg,#244c33,#173b29 66%,#112a20);box-shadow:inset 0 0 35px #071b1450;isolation:isolate}
+.squadPitch .lines{color:#b4d0b4;opacity:.47}.squadPitch .slot{padding:3px 2px 4px;gap:2px;min-height:45px;max-width:98px;max-height:82px;z-index:2;border-radius:8px;line-height:1.05;font-size:.73rem;transition:background .15s,border-color .15s,box-shadow .15s}
+.squadPitch .slot.filled{background:linear-gradient(150deg,#283e31f2,#12281eee);border:1px solid #74957c80;box-shadow:0 3px 9px #07191080}
+.squadPitch .slot.positionFull{border-color:rgba(var(--rgb),.63)}.squadPitch .slot.legendSlot{border-color:#d5b96cbd;box-shadow:0 0 6px #e0b34b1a,0 3px 8px #07191099}
+.squadPitch .slot .slotMeta{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;padding:0 3px;background:none;font-size:.62rem;color:#b8ccb7;line-height:1}
+.slotMeta i{font-style:normal;color:#f2c978;font-size:.72rem}
+#arena.squadArena .squadPitch .shirt{width:34px;height:29px;flex:none}
+.squadPitch .slot.filled .slotName{font-size:.7rem;padding:0 2px;background:none;font-weight:780;line-height:1.12;max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#edf4e9}
+.squadPitch .slot.filled .slotPrice{font-size:.66rem;display:flex;gap:3px;justify-content:center;align-items:center;line-height:1;padding:0;background:none;color:#dcdda4;font-weight:650;white-space:nowrap}
+.linkDot{height:5px;width:5px;border-radius:50%;flex:none;background:#ade794}.squadPitch .slot.emptySlot{background:#172b215a;border:1px dashed #72907b62}
+.squadPitch .slot.currentSlot,.squadPitch .slot.wildcardTarget{background:#46662d99;border:1px solid var(--accent);box-shadow:0 0 12px #c7f36c30}
+.squadPitch .slot.wildcardTarget{border-style:dashed;border-color:#ebc17b;background:#614e2c66;box-shadow:none}
+.squadTeam.ineligibleSquad .squadPitch .slot.currentSlot,.squadTeam.ineligibleSquad .squadPitch .slot.wildcardTarget{background:#172b215a;border:1px dashed #72907b62;box-shadow:none}
+.squadPitch .slot.currentSlot .slotMeta{color:#dcf8aa}.squadPitch .slot:is(:hover,:focus-visible){z-index:4;box-shadow:0 0 15px rgba(var(--rgb),.25);border-color:var(--team);background:#294e35}
+.squadPitch .slotNew{animation:slotSign .68s cubic-bezier(.18,.75,.22,1) both}
+@keyframes slotSign{0%{transform:translate(-50%,-66%) scale(.65);opacity:0}55%{transform:translate(-50%,-48%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.chemLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.chemLine{stroke:#91d68d;stroke-width:2;stroke-linecap:round;opacity:0;transition:opacity .16s ease}
+.chemLine.nationLink{stroke:#a3c9ff;stroke-dasharray:4 3}.chemLine.doubleLink{stroke:#e0ec9a;stroke-width:2.7}
+.squadList{display:grid;gap:3px;min-height:355px;align-content:start}
+.squadListRow{width:100%;display:grid;grid-template-columns:29px minmax(0,1fr) 25px minmax(38px,auto);gap:7px;padding:5px 7px;min-height:30px;text-align:left;border:1px solid #35493a;background:#17281e;border-radius:7px;align-items:center;font-size:.78rem;text-align:left}
+.squadListRow .listPos{font-size:.72rem;color:#bdd2bd;font-weight:750}.squadListRow .listPlayer{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.squadListRow b,.squadListRow .listPrice{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.squadListRow .listPrice{font-size:.73rem;color:#c6d3a8}.squadListRow .vacantText{color:#91a99a}.squadListRow.positionFull{border-left-color:var(--team);border-left-width:2px}.squadListRow.legendSlot .listPlayer{color:#f1d294}.squadListRow.currentSlot{border-color:#93be62;background:#304b28}.squadListRow.wildcardTarget{border-color:#c4a06a;border-style:dashed}.ineligibleSquad .squadListRow.currentSlot,.ineligibleSquad .squadListRow.wildcardTarget{border-color:#35493a;background:#17281e}
+.squadStrength{display:grid;gap:6px;margin:12px 0 9px}
+.squadStrengthRow{display:grid;grid-template-columns:60px minmax(0,1fr) 33px 27px;gap:6px;align-items:center;color:#b9cbbb;font-size:.73rem;line-height:1.3}
+.strengthTrack{height:5px;border-radius:6px;background:#344b3a;overflow:hidden}.strengthTrack i{display:block;height:100%;border-radius:6px;background:var(--team);transition:width .3s ease}
+.squadStrengthRow b{text-align:right;color:#e0f1d9;font-size:.8rem;font-variant-numeric:tabular-nums}
+.squadStrengthRow small{text-align:right;font-size:.67rem;margin:0;display:block;color:#a6bfaa}
+.squadFooter{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #324839;padding-top:9px;font-size:.74rem;color:#b4c7b5}.squadDetail{padding:6px 9px;border:1px solid #405b42;border-radius:7px;color:var(--team);font-size:.77rem}
+.playerProfile .profileHero{display:flex;align-items:center;gap:14px;margin:4px 0 17px;background:#21372a;border:1px solid #405c47;border-radius:13px;padding:14px}.profileCrest{width:62px;height:66px;display:grid;place-items:center}.profileCrest .crest{width:53px;height:58px}.profileHero strong{display:block;font-size:2rem;line-height:1.1;color:var(--team);font-weight:850;margin:5px 0}.profileHero strong span{font-size:.8rem;color:#c7d9cc}.playerTier{display:inline-flex;padding:2px 7px;border-radius:6px;color:#c2d7c4;background:#263e2b;font-size:.77rem;border:1px solid #46674c}.playerTier.legendTier{color:#f0d48b;border-color:#a28b4c}
+.profileStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:13px 0}.profileStats>div{padding:10px 7px;background:#1d3124;border:1px solid #3a5240;border-radius:9px}.profileStats small{font-size:.72rem;display:block;margin:0 0 6px;line-height:1.25}.profileStats b{font-size:1rem;color:#ebf6e8}.fitHint{font-size:.88rem;color:#e1c99c}.playerProfile h3{font-size:1.05rem;margin:18px 0 8px}.profileClubs{display:flex;flex-wrap:wrap;gap:6px}.profileClubs>span{font-size:.82rem;padding:5px 8px;background:#263a2b;border:1px solid #3e5844;border-radius:7px}
+.profileLink{border-left:2px solid #a2ce7d;background:#1d3024;border-radius:0 8px 8px 0;padding:9px 12px;margin-bottom:6px}.profileLink b{font-size:.9rem}.profileLink small{font-size:.78rem;line-height:1.4}.playerProfile>p,.playerProfile>small{font-size:.82rem;line-height:1.5}
+.kitChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kitOption{display:flex;min-height:55px;justify-content:flex-start;padding:10px 11px;border:1px solid #3d5644;background:#1a2b21;color:#e4eee1;font-size:.92rem}.kitOption i{width:22px;height:22px;border-radius:50%;border:1px solid #ffffff55}.kitOption[aria-pressed=true]{border-color:var(--accent);background:#354b29}
+@media(min-width:1200px){
+ #arena.squadArena.players2,#arena.squadArena.players3,#arena.squadArena.players4{grid-template-columns:minmax(0,1fr) minmax(365px,1.08fr) minmax(0,1fr);grid-template-rows:auto auto}
+ #arena.squadArena .lot{grid-area:1/2/3/3;align-self:start;width:100%;position:sticky;top:90px}
+ #arena.squadArena .squadTeam.t0{grid-area:1/1/2/2}#arena.squadArena .squadTeam.t1{grid-area:1/3/2/4}
+ #arena.squadArena .squadTeam.t2{grid-area:2/1/3/2}#arena.squadArena .squadTeam.t3{grid-area:2/3/3/4}
+ #arena.squadArena.players2 .lot{grid-area:1/2/2/3}
+ #arena.squadArena .lot .mobileMoney{display:none}
+}
+@media(min-width:861px) and (max-width:1199px){
+ #arena.squadArena{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #arena.squadArena .lot{grid-area:1/1/2/3;width:min(100%,660px);justify-self:center;position:relative;top:auto}
+ #arena.squadArena .squadTeam{grid-area:auto}
+}
+@media(max-width:860px){
+ #arena.squadArena{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ #arena.squadArena .lot{grid-area:1/1/2/2;width:100%;position:static}
+ .squadNavigation{display:flex;grid-area:2/1/3/2;gap:7px;overflow-x:auto;min-width:0;padding:2px 1px 5px}
+ .squadNavigation button{flex:1 0 max(112px,23%);min-height:49px;display:flex;flex-direction:column;gap:4px;text-align:left;align-items:flex-start;padding:7px 10px;background:#1d3226;border:1px solid rgba(var(--rgb),.45);border-radius:9px}
+ .squadNavigation b{color:var(--team);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:.82rem}.squadNavigation span{font-size:.73rem;color:#c5d8c8;white-space:nowrap}
+ .squadRail{display:flex;grid-area:3/1/4/2;gap:12px;overflow:auto;position:relative;scroll-snap-type:x mandatory;scroll-padding:0;padding:0 0 7px;min-width:0;overscroll-behavior-x:contain;scrollbar-color:#57755a #14251c;scrollbar-width:thin}
+ #arena.squadArena .squadTeam{flex:0 0 min(100%,420px);scroll-snap-align:start;min-width:0}
+ #auction:has(.auctionActions){padding-bottom:min(320px,47vh)}
+ .auctionActions{position:fixed;bottom:0;left:0;right:0;z-index:25;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#14241cfb;border-top:1px solid #4b674e;box-shadow:0 -8px 30px #0006;max-height:46vh;overflow-y:auto}
+ .auctionActions .value{margin:0 0 7px;gap:8px;text-align:left}.auctionActions .value:before,.auctionActions .value:after{display:none}.auctionActions .value>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%}.auctionActions .value strong{font-size:1.68rem;line-height:1.05;margin:0}.auctionActions .value span{font-size:.8rem;margin:0}
+ .auctionActions .mobileMoney{display:none!important}.auctionActions .duel [role=status]{margin:3px 0 7px;font-size:.91rem}.auctionActions .duel p{margin-top:6px;font-size:.75rem}.auctionActions .duel .classicOffers{gap:5px}.auctionActions .duel .classicOffers button{min-height:42px;font-size:.88rem}.auctionActions .duel .classicOffers .pass{min-height:39px}.auctionActions .reverseHeadline,.auctionActions .reverseControls>p{font-size:.79rem;margin:3px 0 7px}.auctionActions .sell{margin-top:3px}
+ #toast{z-index:45;bottom:calc(min(320px,47vh) + 12px)}
+ body:not(:has(#auction:not([hidden]))) #toast{bottom:20px}
+}
+@media(max-width:390px){#arena.squadArena .squadTeam{padding:11px}#arena.squadArena .squadTeam .squadPitch{height:345px;min-height:345px}.squadFacts>div{padding:6px}.squadFacts small{font-size:.64rem}}
+@media(prefers-reduced-motion:reduce){.teamBadge.badgeSigned>.crest,.teamBadge.badgeSigned:after,.squadPitch .slotNew{animation:none!important}}
+.squadPitch:has(.slot.filled[data-slot="0"]:is(:hover,:focus-visible)) .chemLine:is([data-a="0"],[data-b="0"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="1"]:is(:hover,:focus-visible)) .chemLine:is([data-a="1"],[data-b="1"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="2"]:is(:hover,:focus-visible)) .chemLine:is([data-a="2"],[data-b="2"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="3"]:is(:hover,:focus-visible)) .chemLine:is([data-a="3"],[data-b="3"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="4"]:is(:hover,:focus-visible)) .chemLine:is([data-a="4"],[data-b="4"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="5"]:is(:hover,:focus-visible)) .chemLine:is([data-a="5"],[data-b="5"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="6"]:is(:hover,:focus-visible)) .chemLine:is([data-a="6"],[data-b="6"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="7"]:is(:hover,:focus-visible)) .chemLine:is([data-a="7"],[data-b="7"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="8"]:is(:hover,:focus-visible)) .chemLine:is([data-a="8"],[data-b="8"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="9"]:is(:hover,:focus-visible)) .chemLine:is([data-a="9"],[data-b="9"]){opacity:.94}
+.squadPitch:has(.slot.filled[data-slot="10"]:is(:hover,:focus-visible)) .chemLine:is([data-a="10"],[data-b="10"]){opacity:.94}
+
+/* Keep labels and the full filled-slot state legible, even for dimmed squads. */
+.squadTeam.ineligibleSquad .squadStatus{color:#c1c8bd}.squadTeam .positionFull .slotMeta b:after{content:" ✓";color:var(--team)}
+@media(max-width:860px){#arena.squadArena .squadPitch .slot{max-width:98px} .squadRail .squadTeam .squadPitch{flex-shrink:0}}
+@media(max-width:335px){.squadFacts{flex-wrap:wrap}.squadFacts>div{min-width:68px}.teamEditTools .edit{width:25px}}
+
+.kitSwatch{width:15px;height:15px;display:block;border:2px solid var(--light);background:var(--team);border-radius:50%;box-shadow:inset 0 0 0 2px var(--shade)}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
@@ -2027,6 +2135,18 @@ const matchTactics={
  counter:['Counterattack','Attack the space left by aggressive sides.'],
  defensive:['Defensive block','Limit chances, at the cost of attacking threat.']
 }
+// Shared with the lightweight client. Preset kit colors are safe, readable
+// CSS values, never arbitrary user-provided styles.
+const kitPalette=[
+ ['Periwinkle','#a9b9ff','#d0d9ff','#7185c5','169,185,255'],
+ ['Jade','#69dbc9','#b3f4e9','#379589','105,219,201'],
+ ['Copper','#ffbf83','#ffdfbf','#c8804c','255,191,131'],
+ ['Rose','#ed9fc4','#f8cde0','#b76693','237,159,196'],
+ ['Scarlet','#ff8c89','#ffc8c4','#ba5755','255,140,137'],
+ ['Gold','#eddb80','#fff0b4','#a89a43','237,219,128'],
+ ['Sky','#82caff','#c6e8ff','#498ab9','130,202,255'],
+ ['Violet','#c5a2fb','#e0cbff','#8764bf','197,162,251']
+]
 // The original three clues remain part of each player's expanded bank.
 // Choose once on the host, never in view(): guests, reconnects and power
 // cards must all see the exact same clues for the current lot.
@@ -2101,7 +2221,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -2223,7 +2343,7 @@ function view(g,role,now=Date.now()){
   const limit=normalizeOptions(g.settings).passLimit
   // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
   const passesUsed=g.forcedPassUsed?.[i]||0
-  return {name,players,money,open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
+  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,score:players.reduce((t,x)=>t+x.rating,0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
@@ -2344,18 +2464,24 @@ function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic','kit'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
   if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
-  if(['name','bid','pass','claim'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
+  if(['name','bid','pass','claim','kit'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
-  if(role!==-1&&(!['bid','name','matchTactic'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
+  if(role!==-1&&(!['bid','name','matchTactic','kit'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
  if(m.type==='power')return powerAction(g,role,m)
+ if(m.type==='kit'){
+  const seat=m.seat,k=Number(m.amount)
+  if(g.phase==='simulation'||!Number.isInteger(seat)||seat<0||seat>=g.teams.length||!Number.isInteger(m.amount)||k<0||k>=kitPalette.length)return 'Choose a valid team and kit color.'
+  if(!g.kits)g.kits=g.teams.map((_,i)=>i)
+  g.kits[seat]=k;g.revision++;return
+ }
  if(m.type==='matchTactic'){
   if(g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length||!Object.hasOwn(matchTactics,m.name))return 'Choose a valid tactic after the final squads are complete.'
   const seat=partySeat(role)
@@ -2383,11 +2509,11 @@ function action(g,role,m,now=Date.now()){
    if(g.settings?.randomFormation)return 'The formation will be drawn randomly.'
    if(!eligibleFormations(g.teams.length,g.settings).includes(m.name))return 'Choose an available formation.'
    if(m.name===g.formation)return
-   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision});resetLobbyRound(g,prior)
+   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits});resetLobbyRound(g,prior)
   }else{
    if(g.settings?.randomFormation){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
-    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision})
+    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits})
    }
    g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
@@ -2415,9 +2541,9 @@ function action(g,role,m,now=Date.now()){
   if(!n||n.length>18||g.teams.some((name,i)=>i!==m.seat&&name.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
-  const change=m.type==='mode',prior=g.lobbyState
+  const change=m.type==='mode',prior=g.lobbyState,kits=g.kits?.slice()
   g.shootout=null
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(g.lobbyEnabled)resetLobbyRound(g,prior)
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(kits&&!change)g.kits=kits;if(g.lobbyEnabled)resetLobbyRound(g,prior)
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -2543,6 +2669,13 @@ function positionPenalty(natural,assigned){
  if(['LW/RW','LB/RB','CB/LB','CB/RB','LW/ST','RW/ST'].includes(pair))return 4
  if(['CM/LW','CM/RW','LB/LW','RB/RW','CB/CM','CM/ST'].includes(pair))return 7
  return 12
+}
+// Only signed players are exposed in the room view. Metadata is independently
+// derived from the fixed roster and does not expose unsold bags or clues.
+function signedPlayerInfo(p){
+ const record=byName.get(p.name),career=matchCareer.get(p.name)
+ const natural=p.naturalPos||record?.[0]||p.pos
+ return {name:p.name,naturalPos:natural,tier:record?.[7]||null,nation:career?.nation||null,clubs:career?[...career.clubs]:[],penalty:positionPenalty(natural,p.pos)}
 }
 function matchProfiles(g){
  const players=g.marketPlayers||g.log
@@ -2673,7 +2806,7 @@ wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10V5l13-3v4
 function icon(k){return '<svg class="ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">'+paths[k]+'</svg>'}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function crest(i){
- return `<svg class="crest" viewBox="0 0 50 54" aria-hidden="true"><path d="M25 2 46 9 44 31Q42 42 25 51 8 42 6 31L4 9Z" fill="var(--team)" stroke="var(--team)" stroke-width="2"/><path d="M25 5 43 11 41 30Q39 40 25 47 11 40 9 30L7 11Z" fill="#131d1b"/><path fill="var(--team)" d="${i?'M10 14L25 22 40 14 36 22 25 29 14 22ZM14 25 25 32 36 25 32 34 25 40 18 34ZM21 15 25 10 29 15 25 18Z':'M29 8 13 29 23 28 20 42 37 20 27 21Z'}"/></svg>`
+ return `<svg class="crest" style="${teamKitStyle(i)}" viewBox="0 0 50 54" aria-hidden="true"><path d="M25 2 46 9 44 31Q42 42 25 51 8 42 6 31L4 9Z" fill="var(--team)" stroke="var(--team)" stroke-width="2"/><path d="M25 5 43 11 41 30Q39 40 25 47 11 40 9 30L7 11Z" fill="#131d1b"/><path fill="var(--team)" d="${i?'M10 14L25 22 40 14 36 22 25 29 14 22ZM14 25 25 32 36 25 32 34 25 40 18 34ZM21 15 25 10 29 15 25 18Z':'M29 8 13 29 23 28 20 42 37 20 27 21Z'}"/></svg>`
 }
 function shirt(i,filled){
  return `<svg class="shirt" aria-hidden="true" viewBox="0 0 52 45"><path fill="url(#kit${i})" stroke="var(--team)" stroke-width=".9" stroke-linejoin="round" d="M18 3 10 6 2 17 11 23 14 19 13 42H39L38 19 41 23 50 17 42 6 34 3Q26 12 18 3Z"/><path d="M18 3Q26 15 34 3M5 14 13 20M39 20 47 14" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/><path d="M10 7 14 11 14 21 11 23 15 14ZM42 7 38 11 38 21 41 23 37 14Z" fill="#000" opacity=".25"/><path d="M14 38H38M21 10V37M31 10V37" stroke="#fff" stroke-width="3" opacity=".07"/><text x="26" y="31" text-anchor="middle" fill="white" font-family="Arial" font-size="${filled?14:18}" font-weight="900">${filled||'?'}</text></svg>`
@@ -2683,20 +2816,94 @@ function activeManager(i){
  if(state.phase!=='auction'||!state.duel||state.sold)return false
  return state.settings?.mode==='reverse'?state.teams[i].open&&state.teams[i].max>=livePrice():state.turn===i
 }
-function side(t,i){
- const active=activeManager(i),sale=recentSale?.seat===i?recentSale:null
- const roster=t.players.slice(),shape=state.formation||'4-3-3',rows=formations[shape]||formations['4-3-3']
- const positions=rows.flatMap((row,r)=>row.map((pos,c)=>{
-  const x=(c+1)*100/(row.length+1),y=[14,39,66,89][r]
-  const label=['4-4-2','4-5-1','3-5-2'].includes(shape)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos
+function teamKitStyle(i){
+ const [,team,light,shade,rgb]=kitPalette[state?.teams?.[i]?.kit]||kitPalette[i]||kitPalette[0]
+ return '--team:'+team+';--light:'+light+';--shade:'+shade+';--rgb:'+rgb
+}
+function teamAuctionStatus(i){
+ const t=state.teams[i]
+ if(state.phase==='market')return state.marketTurn===i?{text:'Transfer turn',dim:false}:{text:'Waiting',dim:false}
+ if(state.sold||state.done||state.phase!=='auction')return {text:t.players.length===11?'XI complete':'Lineup',dim:false}
+ if(t.players.length===11)return {text:'XI complete',dim:true}
+ const reverse=state.settings?.mode==='reverse',need=reverse?livePrice():(state.bid||0)+1
+ if(!reverse&&state.lead===i)return {text:'Leading bid',dim:false}
+ const passed=Array.isArray(state.passed)?state.passed:state.passed==null?[]:[state.passed]
+ if(!reverse&&passed.includes(i))return {text:'Passed this lot',dim:true}
+ if(!t.open)return {text:'Position filled',dim:true}
+ if(t.max<need)return {text:reverse?'Price too high':'Bid limit reached',dim:true}
+ if(activeManager(i))return {text:reverse?'Ready to claim':ownsTeam(i)&&state.linked?'Your turn':'Bidding turn',dim:false}
+ return {text:'Eligible',dim:false}
+}
+let squadViewRoom=null,squadViews={},squadRailOffset=0
+function currentSquadView(i){return squadViews[i]||'pitch'}
+function teamInfo(t,p){return t.playerInfo?.find(x=>x.name===p?.name)||{name:p?.name,naturalPos:p?.naturalPos||p?.pos,penalty:p?.wildcard?3:0,clubs:[],nation:null,tier:null}}
+function squadSlots(t){
+ const shape=state.formation||'4-3-3',rows=formations[shape]||formations['4-3-3'],roster=t.players.slice(),slots=[]
+ for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){
+  const pos=rows[r][c],label=['4-4-2','4-5-1','3-5-2'].includes(shape)&&r===1?({LW:'LM',RW:'RM'}[pos]||pos):pos
   const j=roster.findIndex(x=>x.pos===pos),p=j<0?null:roster.splice(j,1)[0]
-  return `<button class="slot ${p?'filled':''}" style="left:${x}%;top:${y}%;width:${Math.min(24,90/row.length)}%" data-act="roster" data-i="${i}" title="${p?esc(p.name)+' · €'+p.price+'M'+(p.wildcard?' · Wildcard ('+p.naturalPos+')':''):names[pos]}">${shirt(i,p?.rating)}<span>${p?esc(p.name.split(' ').at(-1))+(p.wildcard?' ★':''):label}</span></button>`
- })).join('')
- return `<section data-team-seat="${i}" class="team t${i}${active?' current':''}"><div class="identity">${crest(i)}<div><div class="teamname">${esc(t.name)}${ownsTeam(i)?`<button class="edit" aria-label="Rename ${esc(t.name)}" data-i="${i}" data-act="name">${icon('edit')}</button>`:''}</div><small>${t.players.length} / 11 signed${state.settings?.wildcard?' · '+(t.wildcardUsed?'Wildcard used':'Wildcard available'):''}</small>${state.phase==='market'||state.phase==='auction'&&state.duel&&!state.sold?'<span class="turnBadge" '+(active?'':'hidden')+'><i></i>'+ (state.phase==='market'?'Transfer turn':state.settings?.mode==='reverse'?'Ready to claim':'Bidding turn')+'</span>':''}</div><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div></div>
- <div class="budget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b>${sale?`<span class="budgetDelta" aria-hidden="true">−€${sale.price}M</span>`:''}</div>
- ${!state.duel||t.passesLeft==null?'':`<div class="teamPasses"><span>Forced-buy passes left</span><b>${t.passesLeft} / ${state.settings.passLimit}</b></div>`}
- <div class="pitch"><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.3"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><path d="M0 200H300M66 0V63H234V0M110 0V24H190V0M66 400V337H234V400M110 400V376H190V400M115 63Q150 104 185 63M115 337Q150 296 185 337M0 14A14 14 0 0 0 14 0M286 0A14 14 0 0 0 300 14M0 386A14 14 0 0 1 14 400M286 400A14 14 0 0 1 300 386"/><circle cx="150" cy="200" r="44"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${positions}</div>
- <button class="formation" data-act="roster" data-i="${i}">${icon('pitch')} ${shape} <span>View squad</span></button></section>`
+  slots.push({pos,label,p,row:r,x:(c+.5)*100/rows[r].length,y:[13,38,64,88][r],width:Math.min(28,94/rows[r].length),index:slots.length,filled:t.players.filter(x=>x.pos===pos).length>=rows.flat().filter(x=>x===pos).length,info:p?teamInfo(t,p):null})
+ }
+ return slots
+}
+function sharedChemistry(a,b){
+ const clubs=(a?.clubs||[]).filter(c=>b?.clubs?.includes(c)),nation=a?.nation&&a.nation===b?.nation?a.nation:null
+ return {clubs,nation}
+}
+function slotChemistry(slots){
+ const links=[]
+ for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++){
+  if(!slots[i].p||!slots[j].p)continue
+  const {clubs,nation}=sharedChemistry(slots[i].info,slots[j].info)
+  if(clubs.length||nation)links.push({a:slots[i],b:slots[j],clubs,nation})
+ }
+ return links
+}
+function squadLineStats(slots){
+ const groups=[['Attack',slots.filter(s=>s.row===0)],['Midfield',slots.filter(s=>s.row===1)],['Defence',slots.filter(s=>s.row>=2)]]
+ return groups.map(([label,list])=>{
+  const signed=list.filter(s=>s.p)
+  // The simulated defensive score uses a 76/24 defender/keeper split.
+  const w=s=>label==='Defence'?(s.pos==='GK'?.24:.76/list.filter(s=>s.row===2).length):1
+  const actual=signed.reduce((n,s)=>n+Math.max(35,s.p.rating-(s.info.penalty||0))*w(s),0)
+  const denominator=signed.reduce((n,s)=>n+w(s),0)
+  return {label,count:signed.length,total:list.length,rating:denominator?Math.round(actual/denominator*10)/10:null}
+ })
+}
+function chemistryLineMarkup(links){
+ return '<svg class="chemLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+links.map(({a,b,clubs,nation})=>`<line class="chemLine ${clubs.length&&nation?'doubleLink':clubs.length?'clubLink':'nationLink'}" data-a="${a.index}" data-b="${b.index}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" vector-effect="non-scaling-stroke"/>`).join('')+'</svg>'
+}
+function teamPosClass(t,s,status){
+ const alive=state.phase==='auction'&&!state.sold&&!state.done
+ const direct=!s.p&&alive&&t.naturalOpen&&s.pos===state.pos
+ const wildcard=!s.p&&alive&&t.wildcardTargets?.includes(s.pos)
+ return [s.p?'filled':'emptySlot',s.filled?'positionFull':'',s.info?.tier==='legend'?'legendSlot':'',s.p?.wildcard?'wildcardSlot':'',direct?'currentSlot':'',wildcard&&!direct?'wildcardTarget':''].filter(Boolean).join(' ')
+}
+function slotButton(t,i,s,links,status,sale){
+ const p=s.p,linkCount=links.filter(l=>l.a===s||l.b===s).length
+ const title=p?`${p.name} · ${p.rating} OVR · €${p.price}M${p.wildcard?' · Wildcard ('+s.info.naturalPos+')':''}${linkCount?' · '+linkCount+' chemistry links':''}`:names[s.pos]+(s.pos===state.pos&&!status.dim&&!state.sold?' · current lot':'')
+ return `<button class="slot ${teamPosClass(t,s,status)}${sale&&p?.name===sale.name?' slotNew':''}" style="left:${s.x}%;top:${s.y}%;width:${s.width}%" data-act="${p?'playerInfo':'roster'}" data-i="${i}" data-slot="${s.index}" ${p?'data-player="'+esc(p.name)+'"':''} title="${esc(title)}" aria-label="${esc(title)}"><span class="slotMeta"><b>${s.label}</b>${p?.wildcard?'<i title="Wildcard">★</i>':''}</span>${shirt(i,p?.rating)}${p?`<span class="slotName">${esc(p.name.split(' ').at(-1))}</span><span class="slotPrice">€${p.price}M${linkCount?'<i class="linkDot" aria-label="'+linkCount+' chemistry links"></i>':''}</span>`:''}</button>`
+}
+function squadListMarkup(t,i,slots,status){
+ return `<div class="squadList" data-squad-list ${currentSquadView(i)==='list'?'':'hidden'}>${slots.map(s=>`<button class="squadListRow ${teamPosClass(t,s,status)}" data-act="${s.p?'playerInfo':'roster'}" data-i="${i}" ${s.p?'data-player="'+esc(s.p.name)+'"':''}><span class="listPos">${s.label}</span><span class="listPlayer">${s.p?esc(s.p.name)+(s.p.wildcard?' ★':''):'<span class="vacantText">Open slot</span>'}</span><b>${s.p?s.p.rating:'—'}</b><span class="listPrice">${s.p?'€'+s.p.price+'M':'—'}</span></button>`).join('')}</div>`
+}
+function teamHeader(t,i,status,sale){
+ const max=t.budgetStart||state.budget||1,pct=Math.max(0,Math.min(100,t.money/max*100)),avg=t.players.length?(t.score/t.players.length).toFixed(1):'—'
+ const moneyColor=pct>50?'budgetHealthy':pct>20?'budgetLow':'budgetCritical'
+ return `<div class="identity squadIdentity"><div class="teamBadge ${sale?'badgeSigned':''}">${crest(i)}</div><div class="teamIdentityText"><div class="teamname">${esc(t.name)}${state.linked&&i===(role<0?0:role)?'<small class="youMarker">YOU</small>':''}</div><small class="teamSub">${esc(state.formation||'4-3-3')} · ${t.players.length}/11 signed</small></div>${ownsTeam(i)?`<div class="teamEditTools"><button class="edit" data-act="name" data-i="${i}" aria-label="Rename ${esc(t.name)}" title="Rename team">${icon('edit')}</button><button class="edit" data-act="kitPicker" data-i="${i}" title="Kit color" aria-label="Change kit color"><i class="kitSwatch" aria-hidden="true"></i></button></div>`:''}</div>
+ <div class="teamStatusLine"><span class="squadStatus ${status.dim?'notEligible':''}" data-team-status title="${esc(status.text)}"><i></i><span>${esc(status.text)}</span></span><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div><span class="signedTrack" role="progressbar" aria-label="Squad filled" aria-valuemin="0" aria-valuemax="11" aria-valuenow="${t.players.length}">${Array.from({length:11},(_,n)=>`<i class="${n<t.players.length?'signed':''}"></i>`).join('')}</span></div>
+ <div class="budget squadBudget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b>${sale?`<span class="budgetDelta" aria-hidden="true">−€${sale.price}M</span>`:''}</div><div class="budgetGauge ${moneyColor}" role="progressbar" aria-label="Remaining budget" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+ <div class="squadFacts"><div><small>Avg. rating</small><b>${avg}</b></div>${state.duel&&t.passesLeft!=null?`<div><small title="Forced-buy passes">Passes left</small><b>${t.passesLeft}/${state.settings.passLimit}</b></div>`:''}${state.settings?.wildcard?`<div><small>Wildcard</small><b class="${t.wildcardUsed?'usedWildcard':'readyWildcard'}">${t.wildcardUsed?'Used':'Ready'}</b></div>`:''}</div>`
+}
+function side(t,i){
+ const active=activeManager(i),sale=recentSale?.seat===i?recentSale:null,status=teamAuctionStatus(i)
+ const slots=squadSlots(t),links=slotChemistry(slots),showList=currentSquadView(i)==='list'
+ const positions=slots.map(s=>slotButton(t,i,s,links,status,sale)).join('')
+ return `<section data-team-seat="${i}" class="team squadTeam t${i}${active?' current':''}${status.dim?' ineligibleSquad':''}" style="${teamKitStyle(i)}">${teamHeader(t,i,status,sale)}
+ <div class="squadViewBar"><span>Starting XI</span><div class="squadToggle" role="group" aria-label="Squad view"><button data-act="squadView" data-view="pitch" data-i="${i}" aria-pressed="${!showList}" title="Pitch view">${icon('pitch')}<span>Pitch</span></button><button data-act="squadView" data-view="list" data-i="${i}" aria-pressed="${showList}" title="List view">≡<span>List</span></button></div></div>
+ <div class="pitch squadPitch" data-squad-pitch ${showList?'hidden':''}><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><rect x="8" y="8" width="284" height="384" rx="2"/><path d="M8 200H292M67 8V67H233V8M112 8V31H188V8M67 392V333H233V392M112 392V369H188V392M115 67Q150 105 185 67M115 333Q150 295 185 333"/><circle cx="150" cy="200" r="41"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${chemistryLineMarkup(links)}${positions}</div>${squadListMarkup(t,i,slots,status)}
+ <div class="squadStrength" aria-label="Signed player line strength">${squadLineStats(slots).map(({label,count,total,rating})=>`<div class="squadStrengthRow"><span>${label}</span><div class="strengthTrack" title="${count}/${total} signed · ${rating==null?'No rating':rating+' average effective rating'}"><i style="width:${rating??0}%"></i></div><b>${rating??'—'}</b><small>${count}/${total}</small></div>`).join('')}</div>
+ <div class="squadFooter"><span title="Shared historical club and national-team links">${links.length} chem. link${links.length===1?'':'s'}</span><button data-act="roster" data-i="${i}" class="squadDetail">View squad ↗</button></div></section>`
 }
 
 const $=s=>document.querySelector(s),modal=$('#modal')
@@ -2767,7 +2974,7 @@ function duelControls(){
  const note=forced
   ?'Only '+team+' can sign this player. '+(!state.canForcedRedraw?'No replacement is available — sign for €1M.':remaining>0?'Sign for €1M or use a forced-buy pass to draw another player in this position.':'No forced-buy passes left — sign for €1M.')
   :!teams[turn].naturalOpen?'Choose an open slot using your wildcard. Passing is free.':bid?'Pass to withdraw from this lot. '+esc(teams[state.lead].name)+' leads at €'+bid+'M.':uncontested?'Sign for €1M or pass to draw another player.':passes.length?passes.length+' passed. If everyone passes, a new player is drawn.':'Open at €1M or set a higher bid. If everyone passes, a new player is drawn.' 
- return `<div class="duel t${turn}"><div role="status">${message}</div>
+ return `<div class="duel t${turn}" style="${teamKitStyle(turn)}"><div role="status">${message}</div>
  <div class="offers classicOffers"><div class="bidActions ${uncontested||!teams[turn].naturalOpen?'single':''}"><button class="yellow" data-act="bid" data-i="${turn}" ${mine?'':'disabled'}>${!teams[turn].naturalOpen?'Wildcard bid':(uncontested?'Sign for':bid?'Raise to':'Bid')+' €'+(bid+1)+'M'}</button>
  ${uncontested||!teams[turn].naturalOpen?'':customButton(turn,!mine||teams[turn].max<=bid+1)}</div>${teams[turn].wildcardTargets?.length&&teams[turn].naturalOpen?`<button class="plain wildcardBtn" data-act="wildcard" data-i="${turn}" ${mine?'':'disabled'}>Use wildcard</button>`:''}
  <button class="pass${forced?' forcedPass':''}" data-act="pass" data-i="${turn}" ${mine&&canPass?'':'disabled'}>${forced?'Pass player · '+remaining+' left':'Pass'}</button></div><p>${note}</p></div>`
@@ -2781,7 +2988,7 @@ function updateClock(){
  if(!state||screen!=='auction'||state.sold)return
  const t=$('[data-countdown]');if(t)t.textContent=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000))+'s'
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
- if(state.settings?.mode==='reverse')document.querySelectorAll('[data-team-seat]').forEach(el=>{const active=activeManager(Number(el.dataset.teamSeat));el.classList.toggle('current',active);const badge=el.querySelector('.turnBadge');if(badge)badge.hidden=!active})
+ if(state.settings?.mode==='reverse')updateSquadStatus()
  refreshReactionButtons()
  document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=!ownsTeam(Number(b.dataset.i))||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
 }
@@ -2849,7 +3056,7 @@ function auctionSaleFeedback(win){
 }
 function saleCard(win,animate=false){
  if(!win)return ''
- return `<div class="saleCard ${animate?'saleFlip':''} t${win.seat}" aria-label="${esc(win.name)} · ${win.rating} overall · sold for €${win.price}M"><div class="saleCardInner"><div class="saleFace saleFront" aria-hidden="true"><span>?</span></div><div class="saleFace saleBack"><div class="saleCardMeta"><span>SOLD</span><b>${win.rating} <small>OVR</small></b></div><strong>${esc(win.name)}</strong><div class="saleCardFoot"><span>${esc(state.teams[win.seat].name)}</span><b>€${win.price}M</b></div></div></div></div>`
+ return `<div class="saleCard ${animate?'saleFlip':''} t${win.seat}" style="${teamKitStyle(win.seat)}" aria-label="${esc(win.name)} · ${win.rating} overall · sold for €${win.price}M"><div class="saleCardInner"><div class="saleFace saleFront" aria-hidden="true"><span>?</span></div><div class="saleFace saleBack"><div class="saleCardMeta"><span>SOLD</span><b>${win.rating} <small>OVR</small></b></div><strong>${esc(win.name)}</strong><div class="saleCardFoot"><span>${esc(state.teams[win.seat].name)}</span><b>€${win.price}M</b></div></div></div></div>`
 }
 function finalSigning(){return state.sold&&state.done&&recentSale?saleCard(recentSale,true):''}
 const reactionLabels={fire:'Fire',clap:'Applause',goal:'Goal',shock:'Surprised',save:'Great save'}
@@ -2902,11 +3109,11 @@ function center(){
  ${sold?saleCard(win,!!recentSale):'<div class="saleCard mysteryCard" aria-label="Unrevealed player"><div class="saleFace saleFront"><span>?</span></div></div>' }
  <div class="position">${names[pos]}${sold&&win.wildcard?' · Wildcard → '+win.pos:''}</div><div class="lotProgress" aria-hidden="true"><span style="width:${100*(lot-1+Number(sold))/(teams.length*layout.length)}%"></span></div></div>
  <div class="deck">${sold?auctionSaleFeedback(win):''}${done?result+simulationButton():clues(hints,host||state.duel)+powerMarkup()}${clockMarkup()}
- <div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):reverse?'Current asking price':bid?'Current bid':'Opening bid'}</label><strong ${reverse&&!sold?'data-live-price':''}>€${reverse&&!sold?livePrice():bid||1}M</strong>${bid&&!sold?`<span class="t${lead}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
- ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
+ <div class="auctionActions"><div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):reverse?'Current asking price':bid?'Current bid':'Opening bid'}</label><strong ${reverse&&!sold?'data-live-price':''}>€${reverse&&!sold?livePrice():bid||1}M</strong>${bid&&!sold?`<span class="t${lead}" style="${teamKitStyle(lead)}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
+ ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'" style="'+teamKitStyle(i)+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
  ${!sold&&!state.duel?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
  ${state.duel?(reverse?reverseControls():duelControls()):host?`<div class="sell"><button class="square" title="${sold?'Reverse sale':'Undo last bid'}" aria-label="${sold?'Reverse sale':'Undo last bid'}" data-act="undo" ${bid?'':'disabled'}>${icon('undo')}</button><button class="yellow" data-act="${done?'reset':sold?'next':'sell'}" ${bid?'':'disabled'}>${icon(done?'cup':sold?'next':'gavel')}${done?'Play again':sold?'Next player':'Sell player'}</button></div>`:`<p class="wait">${done?'Auction complete':online?'Waiting for the auctioneer':'Reconnecting…'}</p>`}
- ${reactionsDock()}</div></section>`
+ </div>${reactionsDock()}</div></section>`
 }
 function render(s){
  const priorScreen=screen,fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
@@ -2929,8 +3136,12 @@ function render(s){
  $('#role').innerHTML=s.lobbyEnabled?'<span class="metaHost">'+(role<0?'Host':esc(s.teams[role].name))+'</span><span class="metaFormation">'+s.formation+'</span><span>'+icon('users')+s.teams.length+' managers</span><span>'+icon('gavel')+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction')+'</span>':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
  $('#invite').innerHTML=icon('invite')+(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends')
  $('.join').hidden=role!==-1||s.lobbyEnabled
- $('#arena').className=s.teams.length>2?'multiplayer players'+s.teams.length:''
- $('#arena').innerHTML=s.teams.length===2?side(s.teams[0],0)+center()+side(s.teams[1],1):center()+s.teams.map(side).join('')
+ const rail=$('#squadRail'),newSquadRoom=squadViewRoom!==code||priorScreen!=='auction'
+ if(newSquadRoom){squadViewRoom=code;squadViews={};squadRailOffset=0}
+ else squadRailOffset=Number(rail?.scrollLeft)||0
+ $('#arena').className='squadArena players'+s.teams.length+(s.teams.length>2?' multiplayer':'')
+ $('#arena').innerHTML=center()+squadRailMarkup()
+ const newRail=$('#squadRail');if(newRail){newRail.scrollLeft=squadRailOffset;if(newSquadRoom&&role>0&&newRail.scrollWidth>newRail.clientWidth){const myCard=newRail.querySelector?.('[data-team-seat="'+role+'"]');if(myCard)newRail.scrollLeft=myCard.offsetLeft}}
  refreshReactions()
  $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>`
 }
@@ -2961,6 +3172,47 @@ function list(i){
  popup(all?'Auction history':esc(state.teams[i].name),`<p>${all?rows.length+' of '+state.teams.length*layout.length+' players sold':rows.length+' / 11 players · '+state.teams[i].score+' points · €'+state.teams[i].money+'M left'}</p>`+
  (rows.length?rows.slice().reverse().map(p=>`<div class="item t${p.seat}"><b>${p.pos}${p.wildcard?' ★':''}</b><div>${esc(p.name)}<small>${esc(state.teams[p.seat].name)} · ${p.rating} OVR</small></div>€${p.price}M</div>`).join(''):'<p>Signings will appear here after the first sale.</p>'))
 }
+function playerInfo(i,name){
+ const t=state.teams[i],p=t?.players.find(p=>p.name===name)
+ if(!p)return notice('This player is no longer in that squad.')
+ const info=teamInfo(t,p),links=t.players.filter(q=>q.name!==p.name).map(q=>({q,...sharedChemistry(info,teamInfo(t,q))})).filter(x=>x.clubs.length||x.nation)
+ popup(esc(p.name),`<div class="playerProfile t${i}" style="${teamKitStyle(i)}"><div class="profileHero"><div class="profileCrest">${crest(i)}</div><div><small>${esc(t.name)} · ${esc(info.nation||'Nationality not recorded')}</small><strong>${p.rating} <span>OVR</span></strong>${info.tier?'<span class="playerTier '+(info.tier==='legend'?'legendTier':'')+'">'+esc(info.tier[0].toUpperCase()+info.tier.slice(1))+'</span>':''}</div></div>
+ <div class="profileStats"><div><small>Signing fee</small><b>€${p.price}M</b></div><div><small>Assigned position</small><b>${esc(p.pos)}</b></div><div><small>Position fit</small><b>${info.penalty?'−'+info.penalty+' OVR':'Natural'}</b></div></div>
+ ${info.penalty?`<p class="fitHint">Natural position: ${esc(info.naturalPos)}. Effective rating in this slot: ${Math.max(35,p.rating-info.penalty)}.</p>`:''}
+ <h3>Known clubs</h3><div class="profileClubs">${info.clubs.length?info.clubs.map(c=>'<span>'+esc(c)+'</span>').join(''):'<p>No club records available.</p>'}</div>
+ <h3>Chemistry links · ${links.length}</h3>${links.length?links.map(({q,clubs,nation})=>`<div class="profileLink"><b>${esc(q.name)}</b><small>${esc([...clubs,nation?'National team: '+nation:''].filter(Boolean).join(' · '))}</small></div>`).join(''):'<p>No known club or national-team links with signed players yet.</p>'}<small>Historical links use selected club records; players need not have been teammates at the same time.</small></div>`)
+}
+function kitPicker(i){
+ if(!ownsTeam(i))return
+ popup('Kit color',`<div class="kitChoices">${kitPalette.map(([name,color],k)=>`<button class="kitOption" data-act="kitColor" data-i="${i}" data-kit="${k}" aria-pressed="${(state.teams[i].kit??i)===k}"><i style="background:${color}"></i><span>${name}</span></button>`).join('')}</div>`)
+}
+function toggleSquadView(i,mode){
+ if(!state?.teams[i]||!['pitch','list'].includes(mode))return
+ squadViews[i]=mode
+ const card=document.querySelector('[data-team-seat="'+i+'"]')
+ const pitch=card?.querySelector?.('[data-squad-pitch]'),list=card?.querySelector?.('[data-squad-list]')
+ if(pitch)pitch.hidden=mode==='list';if(list)list.hidden=mode==='pitch'
+ card?.querySelectorAll?.('[data-act="squadView"]')?.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)))
+}
+function jumpSquad(i){
+ const rail=$('#squadRail'),card=rail?.querySelector?.('[data-team-seat="'+i+'"]')
+ if(!card)return
+ const left=card.offsetLeft
+ if(typeof rail.scrollTo==='function')rail.scrollTo({left,behavior:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ else rail.scrollLeft=left
+}
+function squadRailMarkup(){
+ return `<div class="squadNavigation" aria-label="Browse squads">${state.teams.map((t,i)=>`<button class="t${i}" style="${teamKitStyle(i)}" data-act="jumpSquad" data-i="${i}" aria-label="View ${esc(t.name)}"><b>${esc(t.name)}</b><span>€${t.money}M · ${t.players.length}/11</span></button>`).join('')}</div><div id="squadRail" class="squadRail" aria-label="Squads">${state.teams.map(side).join('')}</div>`
+}
+function updateSquadStatus(){
+ document.querySelectorAll('[data-team-seat]').forEach(el=>{
+  const i=Number(el.dataset.teamSeat),status=teamAuctionStatus(i)
+  el.classList.toggle('current',activeManager(i));el.classList.toggle('ineligibleSquad',status.dim)
+  const label=el.querySelector('[data-team-status]')
+  if(label){label.classList.toggle('notEligible',status.dim);label.title=status.text;const span=label.querySelector('span');if(span)span.textContent=status.text}
+ })
+}
+
 function rename(i){
  popup('Team name',`<form id="nameform"><input required maxlength="18" aria-label="Team name" value="${esc(state.teams[i].name)}"><button class="yellow">Save name</button></form>`)
  $('#nameform input').select()
@@ -3062,10 +3314,15 @@ document.addEventListener('click',e=>{
  <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. Hint two appears automatically at €5M and hint three at €10M. In reverse auction they unlock when the price drops to €10M and €5M. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
- <p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap any shirt to see a squad.</p>`);break
+ <p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap a signed player to inspect their position fit, clubs and chemistry links. Switch between pitch and list views.</p>`);break
  case 'name':rename(i);break
  case 'history':list();break
  case 'roster':list(i);break
+ case 'playerInfo':playerInfo(i,b.dataset.player);break
+ case 'kitPicker':kitPicker(i);break
+ case 'kitColor':if(ownsTeam(i)){modal.close();send('kit',i,undefined,Number(b.dataset.kit))}break
+ case 'squadView':toggleSquadView(i,b.dataset.view);break
+ case 'jumpSquad':jumpSquad(i);break
  case 'close':modal.close();break
  case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. Managers keep their seats; hosted rooms return to the lobby.','Start new auction',()=>send('reset'));break
  case 'undo':if(state.sold)confirmAction('Reverse this sale?','Refund the fee and return to the last bid. The player’s identity has already been shown.','Reverse sale',()=>send('undo'));else send('undo');break
