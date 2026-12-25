@@ -33,7 +33,7 @@ async function openSeat(room,type,settings={}){
 function accept(d){
  if(d.code!==code||d.state&&state&&d.state.rev<state.rev)return
  const wasOffline=!online
- online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false)
+ online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false);setSpectators(d.spectators||0)
  if(d.state&&(!state||state.rev!==d.state.rev||(state.reactionSeq||0)!==(d.state.reactionSeq||0)||(state.lobby?.seq||0)!==(d.state.lobby?.seq||0)||wasOffline))render(d.state)
  if(state?.phase==='lobby')renderLobby();if($('#seats'))updateSeats()
 }
@@ -48,9 +48,10 @@ function poll(){
     if(epoch===session)accept(d)
    }catch(e){
     if(epoch!==session)return
+    if(e.released&&role===-2){try{accept(await request(code,{type:'watch'}))}catch{};if(epoch===session)poll();return}
     if(e.released){notice(e.message);leave();return}
     if(online)notice('Connection interrupted. Reconnecting…')
-    online=false;renderLobby(true)
+    online=false;syncHeader();renderLobby(true)
    }
   }
   if(epoch===session)poll()
@@ -63,14 +64,14 @@ async function enter(room,owner=false,settings={},interactive=false){
  const msg=$('#status')
  if(msg)msg.textContent='Opening room…'
  try{
-  let d=await openSeat(room,owner?'host':'join',settings)
+  let d=await openSeat(room,owner?'host':settings.watch?'watch':'join',settings)
   if(owner&&d.collision){room=home=keep('home',random(7));d=await openSeat(room,'host',settings)}
   if(epoch!==session)return
   if(!d.state)throw Error('Room unavailable. Please try again.')
   session++;online=false;state=null;code=d.code
   modal.close();modal.innerHTML=''
   $('#invite').disabled=false;$('.code').disabled=false
-  accept(d)
+  accept(d);rememberResume(room,role===-2)
   try{history.replaceState(null,'',link(room))}catch{}
   poll()
  }catch(e){
@@ -85,7 +86,7 @@ async function enter(room,owner=false,settings={},interactive=false){
 }
 async function send(type,seat,name,amount){
  if(soloGame)return sendSolo(type,seat,name,amount)
- if(!state||busy||loading)return false
+ if(!state||busy||loading||role===-2)return false
  const epoch=session
  busy=true
  try{
@@ -103,9 +104,9 @@ function updateSeats(){
  const el=$('#seats')
  if(!el)return
  const list=state.teams.map((t,i)=>{
-  const mine=state.duel&&i===0
+  const mine=state.duel&&i===partySeat(role)
   const info=mine?'You':connected[i]?'Connected':taken[i]?'Reserved for reconnect':'Open seat'
-  return `<div class="item t${i}"><b>${i+1}</b><div>${esc(t.name)}<small>${info}</small></div>${taken[i]?'<button class="plain" data-drop="'+i+'">Release seat</button>':''}</div>`
+  return `<div class="item t${i}"><b>${i+1}</b><div>${esc(t.name)}<small>${info}</small></div>${isHost()&&i>0&&!mine&&taken[i]?'<button class="plain" data-drop="'+i+'">Release seat</button>':''}</div>`
  }).join('')
  if(el.innerHTML===list)return
  el.innerHTML=list
@@ -132,16 +133,17 @@ function joinBox(room='',msg=''){
   enter(v,v===home)
  }
 }
+function resumeHostRoom(){enter(home,true,{},true).catch(e=>joinScreen(home,e.message))}
 function transportCancel(){soloGame=null;session++;clearTimeout(clock);online=false;state=null}
 async function transportHost(n,b,options={}){
  home=keep('home',random(7));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }
-async function transportJoin(v){await enter(v,v===home,{},true)}
+async function transportJoin(v,watch=false){await enter(v,v===home,{watch},true)}
 function inviteURL(c){return link(c)}
 function transportDrop(i){return send('drop',i)}
 function leave(){
- if(role>=0&&code)request(code,{type:'leave'}).catch(()=>{})
- transportCancel();role=-1;code=undefined;modal.close();try{history.replaceState(null,'',location.pathname)}catch{}homeScreen()
+ if(role!==-1&&code)request(code,{type:'leave'}).catch(()=>{})
+ forgetResume();transportCancel();role=-1;code=undefined;modal.close();try{history.replaceState(null,'',location.pathname)}catch{}homeScreen()
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&!soloGame)poll()})
-if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^[A-HJ-NP-Z2-9]{7}$/.test(target))joinScreen(target);else homeScreen()
+if(target===home)enter(home,true,{},true).catch(e=>joinScreen(home,e.message));else if(target&&/^[A-HJ-NP-Z2-9]{7}$/.test(target)){joinScreen(target);if(loadResume()?.room===target)enter(target,false,{watch:loadResume().watch},true).catch(e=>joinScreen(target,e.message))}else homeScreen()

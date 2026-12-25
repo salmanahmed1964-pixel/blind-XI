@@ -21,7 +21,15 @@ async function transact(db,m){
    return {role:-1,code,state:view(payload.g,-1),connected:g.teams.map(()=>false),taken:g.teams.map(()=>false)}
   }
   const r=JSON.parse(row.payload),g=r.g
+  const nowSeen=t=>now-t<32000
+  r.watchers=(r.watchers||[]).filter(w=>nowSeen(w.seen))
   let role=key===r.host?-1:r.keys.indexOf(key),dirty=false
+  if(role===-1&&r.host!==key&&(type==='watch'||r.watchers.some(w=>w.key===key))){
+   let w=r.watchers.find(w=>w.key===key)
+   if(!w){if(r.watchers.length>=12)return {error:'Spectator seats are full.'};w={key,seen:now};r.watchers.push(w);dirty=true}
+   if(now-w.seen>10000){w.seen=now;dirty=true}
+   role=-2
+  }
   if(type==='host'&&r.host!==key)return {collision:true}
   if(role===-1&&r.host!==key){
    if(type!=='join')return {error:'Your seat was released. Join again to take a seat.',released:true}
@@ -34,20 +42,23 @@ async function transact(db,m){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
    if(type==='journeyGuess'||type==='react')continue
-   if(!['host','sync','join'].includes(type))return {error:'The timer expired. Check the latest state.'}
-   return {code,role,state:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
+   if(!['host','sync','join','watch'].includes(type))return {error:'The timer expired. Check the latest state.'}
+   return {code,role,state:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean),spectators:r.watchers.length}
   }
   r.seen.forEach((t,i)=>{if(i>0&&(!r.keys[i]||now-t>=32000)&&clearLobbyReady(g,i))dirty=true})
+  if(role===-1&&now-r.seen[0]>10000){r.seen[0]=now;dirty=true}
   if(role>=0&&now-r.seen[role]>10000){r.seen[role]=now;dirty=true}
-  if(type==='leave'&&role>=0){cancelShootout(g,role);clearLobbyReady(g,role);r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
+  if(role===-2&&!['sync','join','watch','leave'].includes(type))return {error:'Spectators can only watch.'}
+  if(type==='leave'&&role===-2){r.watchers=r.watchers.filter(w=>w.key!==key);dirty=true}
+  else if(type==='leave'&&role>=0){clearRoomSeat(g,role);cancelShootout(g,role);clearLobbyReady(g,role);r.keys[role]=null;r.seen[role]=0;g.linked=r.keys.some(Boolean);g.revision++;dirty=true}
   else if(type==='drop'){
-   if(role!==-1||!Number.isInteger(m.seat)||m.seat<0||m.seat>=r.keys.length||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
-   cancelShootout(g,m.seat);clearLobbyReady(g,m.seat);r.keys[m.seat]=null;r.seen[m.seat]=0
+   if(!roomHost(g,role)||(g.duel&&m.seat===partySeat(role))||!Number.isInteger(m.seat)||m.seat<0||m.seat>=r.keys.length||!r.keys[m.seat])return {error:'Choose a guest seat to release.'}
+   clearRoomSeat(g,m.seat);cancelShootout(g,m.seat);clearLobbyReady(g,m.seat);r.keys[m.seat]=null;r.seen[m.seat]=0
    if(g.duel)g.linked=r.keys.some(Boolean)
    g.revision++;dirty=true
-  }else if(!['host','sync','join'].includes(type)){
+  }else if(!['host','sync','join','watch'].includes(type)){
    if(['mode','configure'].includes(type)&&r.keys.some(Boolean))return {error:'Release guest seats in the invite panel first.'}
-   const error=action(g,role,{...m,ready:r.keys.slice(1).every((k,i)=>k&&now-r.seen[i+1]<32000),present:r.seen.map((t,i)=>i===0||!!r.keys[i]&&now-t<32000)})
+   const error=action(g,role,{...m,ready:r.keys.slice(1).every((k,i)=>k&&now-r.seen[i+1]<32000),present:r.seen.map((t,i)=>(i===0||!!r.keys[i])&&now-t<32000)})
    if(error)return {error}
    if(['mode','configure'].includes(type)){r.keys=g.teams.map(()=>null);r.seen=g.teams.map(()=>0)}
    dirty=true
@@ -57,7 +68,7 @@ async function transact(db,m){
    if(!saved.meta.changes)continue
   }
   const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)&&(m.lobbySeq||0)===(g.phase==='lobby'?g.lobbyState?.seq||0:0)
-  return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean)}
+  return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean),spectators:r.watchers.length}
  }
  return {error:'Another bid arrived. Try again.'}
 }

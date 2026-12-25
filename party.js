@@ -1,3 +1,32 @@
+// Room moderator identity is independent of the original network owner (role -1).
+function roomHost(g,role){
+ return role===-1?!(g.hostSeat>0):!!g.duel&&role>0&&role===g.hostSeat
+}
+function roomMeta(g){
+ return {hostSeat:g.hostSeat||0,restartVotes:g.teams.map((_,i)=>!!g.restartVotes?.[i])}
+}
+function clearRoomSeat(g,seat){
+ if(g.hostSeat===seat)g.hostSeat=0
+ g.restartVotes=g.teams.map(()=>false)
+}
+function roomAction(g,role,m,now){
+ const me=partySeat(role)
+ if(!g.duel||!g.lobbyEnabled||me<0||me>=g.teams.length||m.present?.[me]!==true)return 'Join as a connected manager first.'
+ if(m.type==='transferHost'){
+  if(!roomHost(g,role)||m.rev!==g.revision)return 'Only the current host can transfer privileges.'
+  if(m.seat===me||!partyPresent(g,m,m.seat))return 'Choose another connected manager.'
+  g.hostSeat=m.seat;g.revision++;return
+ }
+ // Votes are reversible and idempotent. Only an authenticated manager can vote.
+ if(m.rev!==g.revision||![0,1].includes(m.amount))return 'Check the latest vote.'
+ if(!g.restartVotes)g.restartVotes=g.teams.map(()=>false)
+ g.restartVotes[me]=!!m.amount
+ if(g.restartVotes.every(Boolean)&&g.teams.every((_,i)=>m.present?.[i]===true)){
+  const error=action(g,g.hostSeat||-1,{type:'reset',rev:g.revision},now)
+  if(error)return error
+  g.restartVotes=g.teams.map(()=>false)
+ }else g.revision++
+}
 // Shared lobby state. The transport authenticates the seat; clients cannot set another manager's readiness.
 function lobbyData(g){
  return g.lobbyState||(g.lobbyState={epoch:1,ready:g.teams.map(()=>false),seq:0,messages:[],lastChat:g.teams.map(()=>0)})
@@ -98,7 +127,7 @@ function shootoutAction(g,role,m){
   if(!d)return 'No shootout is open.'
   const i=d.seats.indexOf(me)
   if(m.type==='shootCancel'){
-   if(i<0&&role!==-1)return 'Only the participants or host can close the shootout.'
+   if(i<0&&!roomHost(g,role))return 'Only the participants or host can close the shootout.'
    g.shootout=null
   }else if(m.type==='shootAccept'){
    if(i!==1||d.phase!=='invite'||!d.seats.every(s=>partyPresent(g,m,s)))return 'Only the invited manager can accept while both players are connected.'
@@ -140,7 +169,7 @@ function quizView(g){
  return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,metric,context,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
 }
 function quizRoomView(g){
- return {gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
+ return {...roomMeta(g),gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
 }
 function quizAction(g,role,m,now){
  const me=partySeat(role)
@@ -152,7 +181,7 @@ function quizAction(g,role,m,now){
   if(!n||n.length>18||g.teams.some((x,i)=>i!==me&&x.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
   g.teams[me]=n
  }else if(m.type==='start'){
-  if(role!==-1||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when all managers have joined.'
+  if(!roomHost(g,role)||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when all managers have joined.'
   startQuiz(g,now)
  }else if(m.type==='quizGuess'){
   const q=g.quiz
@@ -161,10 +190,11 @@ function quizAction(g,role,m,now){
   if(q.guesses.every(x=>x!==null))revealQuiz(g)
  }else if(m.type==='quizNext'){
   const q=g.quiz
-  if(role!==-1||g.phase!=='quiz'||q.phase!=='reveal')return 'Only the host can advance the revealed round.'
+  if(!roomHost(g,role)||g.phase!=='quiz'||q.phase!=='reveal')return 'Only the host can advance the revealed round.'
   q.round++;q.phase='guess';q.guesses=g.teams.map(()=>null);q.deadline=now+20000
  }else if(m.type==='reset'){
-  if(role!==-1)return 'Only the host can restart.'
+  if(!roomHost(g,role))return 'Only the host can restart.'
+  g.restartVotes=g.teams.map(()=>false)
   if(g.solo)startQuiz(g,now);else{g.phase='lobby';g.started=false;g.quiz=null;g.shootout=null;resetLobbyRound(g)}
  }else return 'This action is not part of Higher or Lower.'
  g.revision++
@@ -211,7 +241,7 @@ function journeyClock(g,now){
 }
 function journeyRoomView(g,role){
  const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
- return {gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
+ return {...roomMeta(g),gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
 }
 function journeyAction(g,role,m,now){
  const me=partySeat(role),j=g.journey
@@ -223,7 +253,7 @@ function journeyAction(g,role,m,now){
   if(!n||n.length>18||g.teams.some((x,i)=>i!==me&&x.toLowerCase()===n.toLowerCase()))return 'Choose a distinct name of 1–18 characters.'
   g.teams[me]=n
  }else if(m.type==='start'){
-  if(role!==-1||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when everyone joins.'
+  if(!roomHost(g,role)||g.phase!=='lobby'||m.ready!==true)return 'Only the host can start when everyone joins.'
   startJourney(g,now)
  }else if(m.type==='journeyGuess'){
   if(g.phase!=='journey'||!j||j.phase!=='guess'||m.amount!==j.id+':'+j.round||now>=j.deadline)return 'This round is no longer open.'
@@ -233,10 +263,11 @@ function journeyAction(g,role,m,now){
   if([p.name,...p.aliases].some(n=>journeyKey(n)===guess)){endJourneyRound(g,me)}
   else{j.lastAttempts[me]=now||1;j.wrong[me]++}
  }else if(m.type==='journeyNext'){
-  if(role!==-1||g.phase!=='journey'||j?.phase!=='reveal')return 'Only the host can advance a completed round.'
+  if(!roomHost(g,role)||g.phase!=='journey'||j?.phase!=='reveal')return 'Only the host can advance a completed round.'
   j.round++;journeyRound(g,now)
  }else if(m.type==='reset'){
-  if(role!==-1)return 'Only the host can restart.'
+  if(!roomHost(g,role))return 'Only the host can restart.'
+  g.restartVotes=g.teams.map(()=>false)
   if(g.solo)startJourney(g,now);else{g.phase='lobby';g.started=false;g.journey=null;g.shootout=null;resetLobbyRound(g)}
  }else return 'This action is not part of Career Journey.'
  g.revision++

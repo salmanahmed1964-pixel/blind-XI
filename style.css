@@ -931,3 +931,15 @@ nav{height:84px;gap:clamp(8px,2vw,28px);position:relative}
 @media(max-width:335px){.squadFacts{flex-wrap:wrap}.squadFacts>div{min-width:68px}.teamEditTools .edit{width:25px}}
 
 .kitSwatch{width:15px;height:15px;display:block;border:2px solid var(--light);background:var(--team);border-radius:50%;box-shadow:inset 0 0 0 2px var(--shade)}
+
+/* Room continuity and discreet, accessible last-five-second feedback. */
+.roomPresence{position:absolute;right:0;top:calc(100% + 7px);padding:6px 11px;border:1px solid #334b3d;border-radius:9px;background:#14241b;color:#c5d5c9;white-space:nowrap;font-size:.75rem;font-weight:700;z-index:8;pointer-events:none}
+.roomPresence.offline{color:#ffd192;border-color:#8a6941}
+.roomMenu{width:min(290px,85vw);z-index:99}
+.watchAction{width:100%;justify-content:center;margin-top:12px;min-height:48px}
+.auctionClock,.quizTimer{border:1px solid transparent}
+.auctionClock.critical,.quizTimer.critical{border-color:#ee987d;animation:deadlinePulse 1.15s ease-in-out infinite}
+.auctionClock.critical [data-countdown]{color:#ffae94}
+@keyframes deadlinePulse{0%,100%{box-shadow:0 0 0 0 #ee987d15}50%{box-shadow:0 0 0 3px #ee987d35}}
+@media(prefers-reduced-motion:reduce){.auctionClock.critical,.quizTimer.critical{animation:none}}
+@media(max-width:550px){.roomPresence{max-width:85vw;overflow:hidden;text-overflow:ellipsis;font-size:.67rem}}

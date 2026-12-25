@@ -16,15 +16,22 @@ const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
+ return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
 }
 // Prices are opening-auction fees; OVR improvement carries a cash premium.
 function stealFee(give,want){
  if(!give||!want||give.pos!==want.pos||want.rating<=give.rating)return null
  return Math.max(1,want.price-give.price)+2*(want.rating-give.rating)
 }
-function unlockedHints(bid,mode='classic',price=1){
- return mode==='reverse'?(price<=5?3:price<=10?2:1):bid>=10?3:bid>=5?2:1
+// Use the original starting budget, never the remaining balance or power bonuses.
+function hintPrices(budget=100,settings={}){
+ if(!settings?.scaledHints)return [5,10]
+ const first=Math.max(1,Math.round(budget*.05))
+ return [first,Math.max(first+1,Math.round(budget*.10))]
+}
+function unlockedHints(bid,mode='classic',price=1,thresholds=[5,10]){
+ const [low,high]=thresholds
+ return mode==='reverse'?(price<=low?3:price<=high?2:1):bid>=high?3:bid>=low?2:1
 }
 const reactionChoices={fire:'🔥',clap:'👏',goal:'⚽',shock:'😮',save:'🧤'}
 function shuffled(a){
@@ -257,11 +264,11 @@ function view(g,role,now=Date.now()){
  const forcedBuy=g.duel&&!g.sold&&(g.phase||'auction')==='auction'&&g.settings?.mode!=='reverse'&&!bid&&turn!==null&&teams.filter(t=>t.open&&t.max>=1).length===1
  const canForcedRedraw=!!forcedBuy&&g.bags[pos].length>1
  const settings=normalizeOptions(g.settings),mystery=!g.sold&&g.mysteryLots?.includes(index)
- const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g,now))
+ const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g,now),hintPrices(g.budget,settings))
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={teams,settings,forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={...roomMeta(g),teams,settings,hintPrices:hintPrices(g.budget,settings),forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -276,7 +283,7 @@ function resetClock(g,now=Date.now(),newLot=false){
   if(newLot||!g.reverse){
    const opening=Math.max(1,Math.ceil(g.budget*.3)),step=Math.max(1,Math.ceil((opening-1)/12))
    g.reverse={opening,step,interval:2000,startedAt:now}
-   g.revealed=unlockedHints(0,'reverse',opening)
+   g.revealed=unlockedHints(0,'reverse',opening,hintPrices(g.budget,g.settings))
    g.deadline=timer?now+Math.ceil((opening-1)/step)*2000+timer*1000:0
   }
  }else g.deadline=timer?now+timer*1000:0
@@ -332,7 +339,7 @@ function advanceClock(g,now=Date.now()){
  if(g.gameMode==='career-journey')return journeyClock(g,now)
  if(g.phase!=='auction'||g.sold)return false
  if(g.settings?.mode==='reverse'&&(!g.deadline||now<g.deadline)){
-  const limit=unlockedHints(0,'reverse',reversePrice(g,now))
+  const limit=unlockedHints(0,'reverse',reversePrice(g,now),hintPrices(g.budget,g.settings))
   if(limit>(g.revealed||1)){g.revealed=limit;g.revision++;return true}
  }
  if(!g.deadline||now<g.deadline)return false
@@ -363,17 +370,20 @@ function reactToBid(g,role,m,now){
  g.reactions[seat]={seat,kind:m.name,at:now,lot:m.amount,id:g.reactionSeq}
 }
 function action(g,role,m,now=Date.now()){
+ if(role===-2)return 'Spectators can watch but cannot control the game.'
+ if(['transferHost','restartVote'].includes(m?.type))return roomAction(g,role,m,now)
+
  if(['lobbyReady','lobbyChat','lobbyReact'].includes(m?.type))return lobbyAction(g,role,m,now)
- if(m?.type==='start'&&g.phase==='lobby'&&role===-1&&(!m.ready||!lobbyData(g).ready.every(Boolean)))return 'Every manager must connect and mark themselves ready.'
+ if(m?.type==='start'&&g.phase==='lobby'&&roomHost(g,role)&&(!m.ready||!lobbyData(g).ready.every(Boolean)))return 'Every manager must connect and mark themselves ready.'
  if(m?.type==='react')return reactToBid(g,role,m,now)
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
  if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic','kit'].includes(m.type))return 'Unknown action'
- if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
+ if(['budget','configure'].includes(m.type)&&!roomHost(g,role))return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
-  if(role!==-1&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
+  if(!roomHost(g,role)&&['reset','mode'].includes(m.type))return 'Only the room owner can restart.'
   if(['name','bid','pass','claim','kit'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
@@ -395,7 +405,7 @@ function action(g,role,m,now=Date.now()){
   g.matchTactics[seat]=m.name;g.revision++;return
  }
  if(m.type==='simulate'){
-  if(role!==-1||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
+  if(!roomHost(g,role)||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
   g.simulation=simulateMatches(g);g.phase='simulation';g.revision++;return
  }
  if(g.phase==='simulation'&&m.type!=='reset')return 'Restart the game for another auction.'
@@ -407,7 +417,7 @@ function action(g,role,m,now=Date.now()){
  }
  if(g.phase==='market'&&!['name','reset'].includes(m.type))return 'Finish the transfer market first.'
  if(['formation','start'].includes(m.type)){
-  if(role!==-1)return 'Only the host can choose the formation and start.'
+  if(!roomHost(g,role))return 'Only the host can choose the formation and start.'
   if(g.phase!=='lobby')return 'The formation is locked during the auction.'
   if(m.ready!==true)return 'Wait until all managers have joined.'
   if(m.type==='formation'){
@@ -447,6 +457,7 @@ function action(g,role,m,now=Date.now()){
   g.teams[m.seat]=n
  }else if(m.type==='reset'||m.type==='mode'){
   const change=m.type==='mode',prior=g.lobbyState,kits=g.kits?.slice()
+  g.restartVotes=g.teams.map(()=>false);if(change)g.hostSeat=0
   g.shootout=null
   Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(kits&&!change)g.kits=kits;if(g.lobbyEnabled)resetLobbyRound(g,prior)
  }else if(m.type==='undo'){

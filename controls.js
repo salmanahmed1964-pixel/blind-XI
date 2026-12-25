@@ -1,5 +1,27 @@
 const $=s=>document.querySelector(s),modal=$('#modal')
 let toastTimer,role=-1,state,code,online=false,connected=[false,false]
+let spectatorCount=0
+function isSpectator(){return role===-2}
+function isHost(){return !!state&&!isSpectator()&&roomHost(state,role)}
+function mySeat(){return partySeat(role)}
+function setSpectators(n){spectatorCount=Number(n)||0;syncHeader()}
+function loadResume(){try{return JSON.parse(localStorage.getItem('blindxi-resume'))}catch{return null}}
+function rememberResume(room,watch){try{localStorage.setItem('blindxi-resume',JSON.stringify({room,watch:!!watch}))}catch{}}
+function forgetResume(){try{localStorage.removeItem('blindxi-resume')}catch{}}
+function roomIsOnline(){return !!state?.lobbyEnabled&&!state?.solo&&!sharedScreen}
+function voteRestart(){
+ if(!roomIsOnline()||isSpectator()||!online)return
+ const voted=state.restartVotes?.[mySeat()]
+ if(voted){send('restartVote',undefined,undefined,0);return}
+ confirmAction('Vote to restart?','All managers must vote yes. When everyone agrees, the same room and settings return to the lobby. You can withdraw your vote before then.','Vote yes',()=>send('restartVote',undefined,undefined,1))
+}
+function transferHost(){
+ if(!isHost()||!online||!roomIsOnline())return
+ const candidates=state.teams.map((t,i)=>({t,i})).filter(({i})=>i!==mySeat()&&(i===0?connected[0]||online:connected[i]))
+ if(!candidates.length)return notice('No other connected manager.')
+ popup('Transfer host privileges',`<p>The selected manager controls formation, start, next quiz round, moderation and rematches. Your team stays the same.</p><p>In browser-hosted peer rooms, the original hosting tab must stay open.</p><form id="transferHostForm"><label for="hostTarget">New host</label><select id="hostTarget">${candidates.map(({t,i})=>'<option value="'+i+'">'+esc(t.name)+'</option>').join('')}</select><button class="yellow" type="submit">Transfer host</button></form>`)
+ $('#transferHostForm').onsubmit=e=>{e.preventDefault();const seat=Number($('#hostTarget').value);modal.close();send('transferHost',seat)}
+}
 function notice(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
 function customButton(i,disabled=false){
  return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
@@ -34,10 +56,11 @@ function offer(t,i){
  return `<div class="manualOffer t${i}"><button data-act="bid" data-i="${i}" class="offer" ${why?'disabled':''}><span>${esc(t.name)}</span> ${why?'<b>'+why+'</b>':'<b>+ €1M</b>'}</button>${customButton(i,!!why||t.max<=bid+1)}</div>`
 }
 function clueLimit(){
- return state.mystery?0:state.sold?3:unlockedHints(state.bid,state.settings?.mode,livePrice())
+ return state.mystery?0:state.sold?3:unlockedHints(state.bid,state.settings?.mode,livePrice(),state.hintPrices||hintPrices(state.budget,state.settings))
 }
 function clueRequirement(i){
- return state.settings?.mode==='reverse'?'≤ €'+(i===1?10:5)+'M':'€'+(i===1?5:10)+'M bid'
+ const [low,high]=state.hintPrices||hintPrices(state.budget,state.settings)
+ return state.settings?.mode==='reverse'?'≤ €'+(i===1?high:low)+'M':'€'+(i===1?low:high)+'M bid'
 }
 function clues(hints,host){
  if(state.mystery)return '<div class="mysteryRule"><span>?</span><div><strong>Mystery card</strong><p>No hints until this player is signed.</p></div></div>'
@@ -49,17 +72,17 @@ function clues(hints,host){
  return '<div class="hints" aria-live="polite">'+cards+'</div>'
 }
 function ownsTeam(i){
- return role===-1?(!state.duel||!state.linked||i===0):role===i
+ return !isSpectator()&&(role===-1?(!state.duel||!state.linked||i===0):role===i)
 }
 function duelControls(){
  const {turn,teams,sold,bid,passed,done,linked}=state
- if(done)return role===-1?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'
- if(sold)return '<button class="yellow wide" data-act="next">'+icon('next')+'Next player</button>'
+ if(done)return isHost()?'<button class="yellow wide" data-act="reset">Play again</button>':'<p class="wait">Auction complete</p>'
+ if(sold)return isSpectator()?'<p class="wait">Watching · waiting for the next player</p>':'<button class="yellow wide" data-act="next">'+icon('next')+'Next player</button>'
  if(turn===null)return '<p class="wait">Waiting for a manager…</p>'
  const team=esc(teams[turn].name),forced=state.forcedBuy===true
  const passes=Array.isArray(passed)?passed:passed==null?[]:[passed]
  const uncontested=!bid&&!teams.some((t,i)=>i!==turn&&t.open&&!passes.includes(i))
- const mine=ownsTeam(turn)
+ const mine=ownsTeam(turn)&&(!roomIsOnline()||online)
  const message=mine?(linked?'Your turn · '+team:team+' to bid'):'Waiting for '+team
  const remaining=teams[turn].passesLeft
  const canPass=!forced||remaining>0&&state.canForcedRedraw
@@ -78,14 +101,16 @@ function clockMarkup(){
 }
 function updateClock(){
  if(!state||screen!=='auction'||state.sold)return
- const t=$('[data-countdown]');if(t)t.textContent=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000))+'s'
+ const t=$('[data-countdown]'),seconds=Math.max(0,Math.ceil((state.deadline-Date.now()-clockOffset)/1000));if(t)t.textContent=seconds+'s'
+ $('.auctionClock')?.classList.toggle?.('critical',!!state.deadline&&seconds>0&&seconds<=5)
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
  if(state.settings?.mode==='reverse')updateSquadStatus()
  refreshReactionButtons()
- document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=!ownsTeam(Number(b.dataset.i))||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
+ document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=!ownsTeam(Number(b.dataset.i))||roomIsOnline()&&!online||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
 }
 if(typeof setInterval==='function')setInterval(updateClock,200)
 function reverseControls(){
+ if(isSpectator()&&!state.sold)return '<p class="wait">Watching · first manager to claim wins</p>'
  if(state.sold)return duelControls()
  return '<div class="reverseControls"><div class="reverseHeadline">First manager to claim wins</div><p>Price falls every 2 seconds. Keep €1M for each other open slot.</p>'+state.teams.map((t,i)=>ownsTeam(i)?`<div class="reverseRow"><span>${esc(t.name)} · €${t.max}M max</span><button class="yellow" data-claim data-act="claim" data-i="${i}" ${!t.open||t.max<livePrice()?'disabled':''}>Claim · €${livePrice()}M</button>${t.naturalOpen&&t.wildcardTargets?.length?`<button class="plain wildcardBtn" data-act="wildcard" data-i="${i}">Use wildcard</button>`:''}</div>`:'').join('')+'</div>'
 }
@@ -121,7 +146,7 @@ function marketCenter(){
  const cash=team?Math.min(state.marketAllowance[turn],team.money):0
  return `<section class="lot marketPanel"><div class="marketHeading"><span class="eyebrow">Post-auction</span><h2>Transfer market</h2><p>One steal per manager with leftover auction cash. Exchange a player for a higher-rated player in the same position, and pay the opponent the transfer fee.</p></div>${finalSigning()}<div class="marketTurn"><small>${mine?'Your turn':'Waiting for manager'}</small><strong>${esc(team?.name||'Transfer market')}</strong><span>€${cash}M available for one upgrade</span></div>${mine?'<button class="yellow wide" data-act="marketOffer">Find an upgrade</button><button class="plain wide marketPass" data-act="marketPass">Pass turn</button>':'<p class="wait">Only the current manager can make a move.</p>'}<details class="marketRules"><summary>How fees are calculated</summary><p>At least €1M for the difference in the original auction prices, plus €2M for each rating point gained. The managers with the most unused cash go first. Fees received during the market do not increase your opening allowance. Both transferred players are then locked.</p></details><h3>Completed transfers · ${state.trades.length}</h3>${state.trades.length?state.trades.map(o=>`<div class="tradeCard"><small>${esc(state.teams[o.from].name)} → ${esc(state.teams[o.to].name)}</small><strong>${esc(o.give)} ↔ ${esc(o.want)}</strong><p>€${o.cash}M fee${o.gain?' · +'+o.gain+' points':''}</p></div>`).join(''):'<p class="wait">No transfers yet.</p>'}</section>`
 }
-function simulationButton(){return role<0?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
+function simulationButton(){return isHost()?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
 const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing, between €1M and €8M.'],shield:['Transfer shield','Lock one of your signed players before the market opens.']}
 function powerMarkup(){
  const p=state.power;if(!p)return ''
@@ -142,7 +167,7 @@ function usePower(){
 let recentSale=null,auctionVisual=null,kickoffTimer
 function auctionSaleFeedback(win){
  if(!win)return ''
- const linked=state.linked,me=role<0?0:role,own=linked&&(state.duel||role>=0)&&win.seat===me
+ const linked=state.linked,me=mySeat(),own=!isSpectator()&&linked&&(state.duel||role>=0)&&win.seat===me
  const title=own?'Player signed!':state.teams[win.seat].name+' signed the player'
  return roundFeedback(own?'correct':linked&&state.duel?'incorrect':'neutral',title,win.name+' · '+win.rating+' OVR · €'+win.price+'M')
 }
@@ -163,7 +188,7 @@ function reactionBubble(i){
 let sentReactionAt=0
 function reactionEnabled(){
  const r=currentReaction(reactionSeat())
- return !!state?.duel&&state.phase==='auction'&&!state.sold&&(online||(!state.linked&&role<0))&&(!r||reactionAge(r)>=1800)&&Date.now()-sentReactionAt>=1800
+ return !isSpectator()&&!!state?.duel&&state.phase==='auction'&&!state.sold&&(online||(!state.linked&&role<0))&&(!r||reactionAge(r)>=1800)&&Date.now()-sentReactionAt>=1800
 }
 function reactionsDock(){
  if(!state.duel||state.sold||state.phase!=='auction')return ''
@@ -191,7 +216,7 @@ function showKickoff(label='Kick-off'){
 }
 function center(){
  if(state.phase==='market')return marketCenter()
- let {teams,sold,lot,pos,hints,bid,lead,log,done}=state,win=log.at(-1),host=role<0
+ let {teams,sold,lot,pos,hints,bid,lead,log,done}=state,win=log.at(-1),host=isHost()
  const reverse=state.settings?.mode==='reverse'
  const best=Math.max(...teams.map(t=>t.score)),winners=teams.filter(t=>t.score===best)
  let result=done?`<div class="result">${icon('cup')}<strong>${winners.length===1?esc(winners[0].name)+' wins!':winners.length===teams.length?'A draw!':'Draw: '+winners.map(t=>esc(t.name)).join(' &amp; ')}</strong><div>${teams.map((t,i)=>`<p class="t${i}">${esc(t.name)} <b>${t.score} pts</b></p>`).join('')}</div></div>`:''
@@ -203,7 +228,7 @@ function center(){
  <div class="deck">${sold?auctionSaleFeedback(win):''}${done?result+simulationButton():clues(hints,host||state.duel)+powerMarkup()}${clockMarkup()}
  <div class="auctionActions"><div class="value"><div><label>${sold?'Sold to '+esc(teams[lead].name):reverse?'Current asking price':bid?'Current bid':'Opening bid'}</label><strong ${reverse&&!sold?'data-live-price':''}>€${reverse&&!sold?livePrice():bid||1}M</strong>${bid&&!sold?`<span class="t${lead}" style="${teamKitStyle(lead)}">${esc(teams[lead].name)} leads</span>`:''}</div></div>
  ${!sold?`<div class="mobileMoney">${teams.map((t,i)=>'<span class="t'+i+'" style="'+teamKitStyle(i)+'">'+esc(t.name)+' · €'+t.money+'M</span>').join('')}</div>`:''}
- ${!sold&&!state.duel?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
+ ${!sold&&!state.duel&&!isSpectator()?`<div class="offers">${host?teams.map(offer).join(''):offer(teams[role],role)}</div>`:''}
  ${state.duel?(reverse?reverseControls():duelControls()):host?`<div class="sell"><button class="square" title="${sold?'Reverse sale':'Undo last bid'}" aria-label="${sold?'Reverse sale':'Undo last bid'}" data-act="undo" ${bid?'':'disabled'}>${icon('undo')}</button><button class="yellow" data-act="${done?'reset':sold?'next':'sell'}" ${bid?'':'disabled'}>${icon(done?'cup':sold?'next':'gavel')}${done?'Play again':sold?'Next player':'Sell player'}</button></div>`:`<p class="wait">${done?'Auction complete':online?'Waiting for the auctioneer':'Reconnecting…'}</p>`}
  </div>${reactionsDock()}</div></section>`
 }
@@ -221,11 +246,11 @@ function render(s){
  if(s.phase==='simulation'){if(priorScreen==='results'){if(!previousSimulation)showKickoff('Match simulation');else{renderGameResults();return}}renderSimulation();return}
  if(s.done&&s.phase!=='market'){if(priorScreen==='auction')showKickoff('Full-time');renderGameResults();return}
  screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
- $('#editBudget').hidden=role!==-1||s.started||s.settings?.mode==='reverse'
+ $('#editBudget').hidden=!isHost()||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
- $('#invite').hidden=role>=0;syncHeader()
+ $('#invite').hidden=!isHost();syncHeader()
  $('#role').className=s.lobbyEnabled?'auctionMeta':''
- $('#role').innerHTML=s.lobbyEnabled?'<span class="metaHost">'+(role<0?'Host':esc(s.teams[role].name))+'</span><span class="metaFormation">'+s.formation+'</span><span>'+icon('users')+s.teams.length+' managers</span><span>'+icon('gavel')+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction')+'</span>':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+esc(s.teams[role].name)
+ $('#role').innerHTML=s.lobbyEnabled?'<span class="metaHost">'+(isSpectator()?'Spectator':isHost()?'Host · '+esc(s.teams[mySeat()].name):esc(s.teams[mySeat()].name))+'</span><span class="metaFormation">'+s.formation+'</span><span>'+icon('users')+s.teams.length+' managers</span><span>'+icon('gavel')+(s.settings?.mode==='reverse'?'Reverse auction':'Classic auction')+'</span>':role===-1?`<button class="mode" data-act="mode" title="Switch game mode">${icon(s.duel?'users':'gavel')}${s.duel?(s.teams.length===2?'1v1':s.teams.length+' players'):'Auctioneer'} ▾</button>`:icon('users')+(isSpectator()?'Spectator':esc(s.teams[role]?.name||'Manager'))
  $('#invite').innerHTML=icon('invite')+(s.duel&&!s.started&&!s.linked?'Host / invite':s.teams.length===2&&s.duel?'Invite friend':'Invite friends')
  $('.join').hidden=role!==-1||s.lobbyEnabled
  const rail=$('#squadRail'),newSquadRoom=squadViewRoom!==code||priorScreen!=='auction'
@@ -332,9 +357,13 @@ function syncHeader(){
  if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
  if(!menu||!restart||!leaveItem)return
  restart.hidden=!home&&!inRoom
- restart.disabled=inRoom&&role>=0
- const note=$('#restartNote');if(note)note.textContent=restart.disabled?'Host only':''
- const label=restart.querySelector?.('span');if(label)label.textContent=home?'Restart warm-up':'Restart game'
+ restart.disabled=inRoom&&(isSpectator()||(!roomIsOnline()&&!isHost())||roomIsOnline()&&!online)
+ const count=state?.restartVotes?.filter(Boolean).length||0,voted=state?.restartVotes?.[mySeat()]
+ const note=$('#restartNote');if(note)note.textContent=inRoom&&roomIsOnline()?count+' / '+state.teams.length:restart.disabled?'Host only':''
+ const transfer=$('#menuTransferHost');if(transfer){transfer.hidden=!inRoom||!roomIsOnline()||!isHost();transfer.disabled=!online}
+ const inviteItem=$('#menuInvite');if(inviteItem)inviteItem.hidden=!inRoom||!roomIsOnline()
+ const info=$('#roomPresence');if(info){info.hidden=!inRoom||!roomIsOnline();info.textContent=(!inRoom||!state?'':!online?'Reconnecting…':isSpectator()?'Watching':isHost()?'Host':(state.teams[state.hostSeat||0]?.name||'Manager')+' hosting')+(spectatorCount?' · '+spectatorCount+' watching':'')+(count?' · Restart '+count+'/'+state.teams.length:'');info.classList.toggle?.('offline',!online)}
+ const label=restart.querySelector?.('span');if(label)label.textContent=home?'Restart warm-up':inRoom&&roomIsOnline()?(voted?'Withdraw restart vote':'Vote to restart'):'Restart game'
  leaveItem.hidden=home
  const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom&&!state?.solo?'Leave room':'Back to home'
 }
@@ -373,8 +402,10 @@ document.addEventListener('click',e=>{
  let a=b.dataset.act,i=Number(b.dataset.i)
  switch(a){
  case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
- case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(role>=0||!state)break;confirmAction('Restart this game?',state.solo?'Scores will be cleared and a new solo game will start.':['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
- case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','results','simulation'].includes(screen)){confirmAction(state?.solo?'End solo game?':'Leave this room?',state?.solo?'Return to the homepage. Your current score will be lost.':role<0?'Closing the room may disconnect your friends.':'You can rejoin with the same room code while the room is open.',state?.solo?'Back to home':'Leave room',leave)}else{transportCancel();homeScreen()}break}
+ case 'menuRestart':{closeRoomMenu();if(screen==='home'){document.querySelector('.warmCard.front .penaltyFoot button')?.click();break}if(roomIsOnline()){voteRestart();break}if(!isHost()||!state)break;confirmAction('Restart this game?',state.solo?'Scores will be cleared and a new solo game will start.':['higher-lower','career-journey'].includes(state.gameMode)?'Scores will be cleared and everyone will return to the lobby.':'This clears the current auction and lineups. Managers keep their seats.','Restart game',()=>send('reset'));break}
+ case 'menuTransferHost':closeRoomMenu();transferHost();break
+ case 'menuInvite':closeRoomMenu();copy(code);break
+ case 'menuLeave':{closeRoomMenu();if(['lobby','auction','quiz','journey','results','simulation'].includes(screen)){confirmAction(state?.solo?'End solo game?':'Leave this room?',state?.solo?'Return to the homepage. Your current score will be lost.':role===-1?'Closing the original room may disconnect your friends.':'You can rejoin with the same room code while the room is open.',state?.solo?'Back to home':'Leave room',leave)}else{transportCancel();homeScreen()}break}
 
  case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
@@ -382,7 +413,7 @@ document.addEventListener('click',e=>{
  case 'matchTactic':send('matchTactic',role<0?0:role,b.dataset.tactic);break
  case 'viewResults':renderGameResults();break
  case 'viewSimulation':renderSimulation();break
- case 'rematch':send('reset');break
+ case 'rematch':if(isHost())confirmAction('Rematch in this room?','Keep the same managers, room code, starting budget and settings. Ready up again in the lobby.','Start rematch',()=>send('reset'));break
  case 'custom':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i,'custom');else editMoney(false,i);break
  case 'bid':if(!state.teams[i].naturalOpen&&state.teams[i].wildcardTargets?.length)chooseWildcard(i);else send('bid',i,undefined,state.bid+1);break
  case 'claim':if(!state.teams[i].naturalOpen)chooseWildcard(i);else send('claim',i,undefined,livePrice());break
@@ -403,10 +434,10 @@ document.addEventListener('click',e=>{
  <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls sales.</p>
  <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool.</p>
  <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €11M–€999M per manager. In Classic Auction, the host selects 0–3 forced-buy passes per manager (default 3). Ordinary bidding passes are unlimited. Only skipping a player you alone can sign spends a forced-buy pass. On a timer expiry, a forced purchase signs for €1M without spending a pass.</p>
- <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. Hint two appears automatically at €5M and hint three at €10M. In reverse auction they unlock when the price drops to €10M and €5M. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
+ <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. By default, hint two unlocks at €5M and hint three at €10M. Budget-scaled hints use 5% and 10% of the starting budget (rounded to whole millions). In reverse auction, they unlock as the price falls through the higher and lower thresholds. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>
  <p><b>Auctioneer controls.</b> Skip draws another player before bidding. Undo takes back a bid or reverses the latest sale before the next lot. Sell player locks the price and reveals the signing.</p>
- <p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap a signed player to inspect their position fit, clubs and chemistry links. Switch between pitch and list views.</p>`);break
+ <p><b>Room controls.</b> Use the menu to vote to restart, transfer host privileges, or share the room code. Spectators join using Watch game and cannot bid, vote or guess. Refreshing restores your seat while the room is available.</p><p><b>Optional rules.</b> The host can choose Mystery cards, wildcards, a bidding timer, a post-auction market with one paid same-position upgrade per manager, era/league/legend filters and a shared random formation. Reverse auction starts high and drops until a manager claims. If a reverse timer is enabled, the player is signed for €1M after the floor countdown expires.</p><p><b>Highest XI total wins.</b> Ratings are our estimates of peak ability. Equal totals mean a draw. Tap a signed player to inspect their position fit, clubs and chemistry links. Switch between pitch and list views.</p>`);break
  case 'name':rename(i);break
  case 'history':list();break
  case 'roster':list(i);break
@@ -418,8 +449,8 @@ document.addEventListener('click',e=>{
  case 'close':modal.close();break
  case 'reset':confirmAction('New auction?','This clears all lineups and restores €'+state.budget+'M per team. Managers keep their seats; hosted rooms return to the lobby.','Start new auction',()=>send('reset'));break
  case 'undo':if(state.sold)confirmAction('Reverse this sale?','Refund the fee and return to the last bid. The player’s identity has already been shown.','Reverse sale',()=>send('undo'));else send('undo');break
- case 'invite':if(role<0)hostSetup();else confirmAction('Leave room?','You can rejoin using the same code while the host is online.','Leave room',leave);break
- case 'copy':if($('#code').textContent==='—'){joinBox();break}if(role<0)hostSetup();else copy(code);break
+ case 'invite':if(isHost())hostSetup();else confirmAction('Leave room?','You can rejoin using the same code while the host is online.','Leave room',leave);break
+ case 'copy':if($('#code').textContent==='—'){joinBox();break}if(isHost())hostSetup();else copy(code);break
  case 'join':joinBox();break
  case 'home':confirmAction('Leave this room?','This closes your current view. If you are hosting a peer room, the other managers will disconnect.','Return to home',leave);break
  default:send(a,i)
