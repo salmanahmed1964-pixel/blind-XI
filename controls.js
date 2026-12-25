@@ -334,6 +334,7 @@ document.addEventListener('click',e=>{
  case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
  case 'simulate':send('simulate');break
+ case 'matchTactic':send('matchTactic',role<0?0:role,b.dataset.tactic);break
  case 'viewResults':renderGameResults();break
  case 'viewSimulation':renderSimulation();break
  case 'rematch':send('reset');break

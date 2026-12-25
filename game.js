@@ -32,6 +32,14 @@ function shuffled(a){
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
 }
+// These labels also ship in the lightweight hosted client.
+const matchTactics={
+ balanced:['Balanced','No special strengths or weaknesses.'],
+ press:['High press','Disrupt possession, but leave space for counters.'],
+ possession:['Possession','Control the ball; susceptible to pressing.'],
+ counter:['Counterattack','Attack the space left by aggressive sides.'],
+ defensive:['Defensive block','Limit chances, at the cost of attacking threat.']
+}
 // The original three clues remain part of each player's expanded bank.
 // Choose once on the host, never in view(): guests, reconnects and power
 // cards must all see the exact same clues for the current lot.
@@ -106,7 +114,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,reverse:null,marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -241,7 +249,7 @@ function view(g,role,now=Date.now()){
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={teams,settings,forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={teams,settings,forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],serverNow:now,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -349,7 +357,7 @@ function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketPass','power','simulate','matchTactic'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&role!==-1)return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -357,10 +365,17 @@ function action(g,role,m,now=Date.now()){
   if(['name','bid','pass','claim'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
-  if(role!==-1&&(!['bid','name'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
+  if(role!==-1&&(!['bid','name','matchTactic'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
  if(m.type==='power')return powerAction(g,role,m)
+ if(m.type==='matchTactic'){
+  if(g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length||!Object.hasOwn(matchTactics,m.name))return 'Choose a valid tactic after the final squads are complete.'
+  const seat=partySeat(role)
+  if(!Number.isInteger(seat)||seat<0||seat>=g.teams.length||m.seat!==seat)return 'Choose your own tactic.'
+  if(!g.matchTactics)g.matchTactics=g.teams.map(()=>null)
+  g.matchTactics[seat]=m.name;g.revision++;return
+ }
  if(m.type==='simulate'){
   if(role!==-1||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
   g.simulation=simulateMatches(g);g.phase='simulation';g.revision++;return
@@ -528,50 +543,124 @@ function powerAction(g,role,m){
  card.used=true;g.revision++
 }
 
-// Match model: line-specific squad ratings, shape and shared league
-// experience affect expected goals. This is a game simulation, not a forecast.
+// Match model: a bounded, stochastic football game, not a real-world forecast.
+// Chemistry is based on selected senior club histories and international teams.
+// We deliberately do not imply players were teammates at the same time.
+const matchCareer=new Map(matchData.map(([name,nation,clubs])=>[name,{nation,clubs:new Set(clubs.split('|'))}]))
+const simClamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
+const simRound=(x,places=1)=>Number(x.toFixed(places))
+function positionPenalty(natural,assigned){
+ if(natural===assigned)return 0
+ if(natural==='GK'||assigned==='GK')return 23
+ const pair=[natural,assigned].sort().join('/')
+ if(['LW/RW','LB/RB','CB/LB','CB/RB','LW/ST','RW/ST'].includes(pair))return 4
+ if(['CM/LW','CM/RW','LB/LW','RB/RW','CB/CM','CM/ST'].includes(pair))return 7
+ return 12
+}
 function matchProfiles(g){
- const shape=formations[g.formation],players=g.marketPlayers||g.log
- const leagueSets=Object.fromEntries(Object.keys(leaguePlayers).map(k=>[k,new Set(leaguePlayers[k].split('|').concat(expansionLeagues[k]||[]))]))
+ const players=g.marketPlayers||g.log
  return g.teams.map((name,i)=>{
-  const xi=players.filter(p=>p.seat===i),used=new Set(),rows=shape.map(row=>row.map(pos=>{
-   const p=xi.find((x,k)=>x.pos===pos&&!used.has(k));if(p)used.add(xi.indexOf(p));return p
-  }).filter(Boolean))
-  const mean=list=>list.reduce((n,p)=>n+p.rating-(p.wildcard?3:0),0)/Math.max(1,list.length)
-  const attack=mean(rows[0]),midfield=mean(rows[1]),defense=(mean(rows[2])*rows[2].length+mean(rows[3])*1.4)/(rows[2].length+1.4)
-  let links=0,total=0
+  const formation=g.formation||'4-3-3',shape=formations[formation]||formations['4-3-3']
+  const xi=players.filter(p=>p.seat===i).map(p=>{
+   const natural=p.naturalPos||byName.get(p.name)?.[0]||p.pos,penalty=positionPenalty(natural,p.pos)
+   return {...p,naturalPos:natural,penalty,effective:Math.max(35,p.rating-penalty)}
+  }),remaining=xi.slice(),rows=shape.map(row=>row.map(pos=>{
+   const at=remaining.findIndex(p=>p.pos===pos);return at<0?null:remaining.splice(at,1)[0]
+  })),mean=list=>list.reduce((n,p)=>n+(p?.effective||35),0)/Math.max(1,list.length)
+  const [attack,midfield,back,keeper]=rows.map(mean)
+  let clubLinks=0,nationLinks=0,both=0,pairs=0
   for(let a=0;a<xi.length;a++)for(let b=a+1;b<xi.length;b++){
-   total++
-   if(Object.values(leagueSets).some(set=>set.has(xi[a].name)&&set.has(xi[b].name)))links++
+   pairs++
+   const A=matchCareer.get(xi[a].name),B=matchCareer.get(xi[b].name)
+   if(!A||!B)continue
+   const club=[...A.clubs].some(c=>B.clubs.has(c)),nation=A.nation===B.nation
+   if(club)clubLinks++;if(nation)nationLinks++;if(club&&nation)both++
   }
-  const chemistry=total?Math.round(100*links/total):0
-  const round=n=>Math.round(n*10)/10
-  return {seat:i,name,formation:g.formation,attack:round(attack),midfield:round(midfield),defense:round(defense),chemistry,overall:round(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length}
+  // A club link counts more than a national link; a pair with both is capped at 1.
+  const chemistry=pairs?Math.round(100*(clubLinks*.8+nationLinks*.6-both*.4)/pairs):0
+  const positionFit=Math.round(100*simClamp(1-xi.reduce((n,p)=>n+p.penalty,0)/(11*12),0,1))
+  const tactic=Object.hasOwn(matchTactics,g.matchTactics?.[i])?g.matchTactics[i]:'balanced'
+  return {seat:i,name,formation,tactic,attack:simRound(attack),midfield:simRound(midfield),defense:simRound(back*.76+keeper*.24),keeper:simRound(keeper),chemistry,clubLinks,nationLinks,pairs,positionFit,overall:simRound(xi.reduce((n,p)=>n+p.rating,0)/Math.max(1,xi.length)),effectiveOverall:simRound(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length,
+   roster:xi.map(({name,pos,naturalPos,rating,effective,penalty})=>({name,pos,naturalPos,rating,effective,penalty}))}
  })
 }
-function simulateMatches(g){
+// Tactical matchups have bounded strengths AND costs. Formation affects how each
+// line's quality translates to chances, e.g. extra midfield bodies or thin defence.
+const tacticEffects={
+ balanced:{attack:0,defense:0,control:0},press:{attack:.16,defense:-.12,control:4},
+ possession:{attack:.07,defense:.05,control:8},counter:{attack:.03,defense:.13,control:-7},
+ defensive:{attack:-.32,defense:.34,control:-9}
+}
+const tacticCounters={press:{possession:.24},counter:{press:.28,possession:.15},possession:{defensive:.18},defensive:{press:.12}}
+function matchFactors(a,b){
+ const t=tacticEffects[a.tactic]||tacticEffects.balanced,u=tacticEffects[b.tactic]||tacticEffects.balanced
+ const midfieldEdge=simClamp((a.midfield-b.midfield)*.035,-.65,.65)
+ const shape=simClamp((a.front-b.back+1)*.09+(a.mid-b.mid)*.08+(4-b.back)*.08+(a.front-2)*(a.attack-b.defense)*.012+(a.mid-3)*(a.midfield-b.midfield)*.012,-.4,.4)
+ const tactical=simClamp(t.attack-u.defense+(tacticCounters[a.tactic]?.[b.tactic]||0)-(tacticCounters[b.tactic]?.[a.tactic]||0)*.5,-.55,.55)
+ const components=[
+  {key:'attack',label:'Attack vs defence',value:simClamp((a.attack-b.defense)*.065,-.95,.95)},
+  {key:'midfield',label:'Midfield quality',value:midfieldEdge},
+  {key:'chemistry',label:'Club & national links',value:simClamp((a.chemistry-b.chemistry)*.014,-.55,.55)},
+  {key:'shape',label:'Formation matchup',value:shape},
+  {key:'tactics',label:'Tactical matchup',value:tactical}
+ ]
+ const lambda=simClamp(1.4+components.reduce((sum,c)=>sum+c.value,0),.35,3.4)
+ const control=simClamp((a.midfield-b.midfield)*.85+(a.mid-b.mid)*3+(a.chemistry-b.chemistry)*.09+t.control-u.control,-19,19)
+ return {lambda,control,components}
+}
+function simulateMatches(g,rng=Math.random){
  const profiles=matchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]
- const clamp=(x,min,max)=>Math.max(min,Math.min(max,x))
- const rate=(a,b)=>clamp(1.4+(a.attack-b.defense)*.075+(a.midfield-b.midfield)*.045+(a.chemistry-b.chemistry)*.008+(a.front-b.back+1)*.08,.25,4.3)
- function goals(lambda){let n=0,v=1,cut=Math.exp(-lambda);while(n<8&&v>cut){v*=Math.random();n++}return Math.max(0,n-1)}
- function reasons(a,b,x,y,xa,xb){
-  const fields=[['Attack',a.attack-b.attack],['Midfield',a.midfield-b.midfield],['Defence',a.defense-b.defense],['Chemistry',a.chemistry-b.chemistry]]
-  const score=x-y
-  const winner=score===0?null:score>0?a:b,loser=score===0?null:score>0?b:a
-  if(!winner)return ['Neither team secured a decisive edge on the scoreboard.', 'Expected goals: '+xa.toFixed(2)+' vs '+xb.toFixed(2)+'.']
-  const advantages=fields.map(([label,delta])=>[label,score>0?delta:-delta]).filter(([,d])=>d>0).sort((u,v)=>v[1]/(v[0]==='Chemistry'?5:1)-u[1]/(u[0]==='Chemistry'?5:1))
-  const explanation=advantages.slice(0,2).map(([label])=>{const key={Attack:'attack',Midfield:'midfield',Defence:'defense',Chemistry:'chemistry'}[label];return label+' advantage: '+winner.name+' '+winner[key]+(key==='chemistry'?'%':'')+' vs '+loser[key]+(key==='chemistry'?'%':'')+'.'})
-  const wx=score>0?xa:xb,lx=score>0?xb:xa
-  if(wx<=lx)explanation.unshift('The winner converted its chances more effectively despite no expected-goals advantage.')
-  else explanation.push('Created the stronger modeled chances ('+wx.toFixed(2)+' vs '+lx.toFixed(2)+' expected goals).')
-  return explanation
+ const roll=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1))
+ function play(a,b,f,poss){
+  const expectedShots=simClamp(11+(poss-50)*.15+(f.lambda-1.4)*2,5,19)
+  const shots=simClamp(Math.round(expectedShots+roll(-3,3)),4,24)
+  const quality=simClamp(f.lambda/expectedShots,.045,.25)
+  const targetChance=simClamp(.36+(a.attack-87)*.006+(a.chemistry-b.chemistry)*.001,.27,.56)
+  let onTarget=0,goals=0
+  const scorers=[]
+  function scorer(){
+   const weighted=a.roster.filter(p=>p.pos!=='GK').map(p=>({name:p.name,w:Math.max(1,p.effective-55)*({ST:5,LW:3.6,RW:3.6,CM:1.8,CB:.6,LB:.7,RB:.7}[p.pos]||1)}))
+   let r=rng()*weighted.reduce((sum,p)=>sum+p.w,0)
+   for(const p of weighted){r-=p.w;if(r<0)return p.name}
+   return weighted.at(-1)?.name||'Unknown'
+  }
+  for(let i=0;i<shots;i++)if(rng()<targetChance){onTarget++;if(rng()<Math.min(.85,quality/targetChance)){goals++;scorers.push(scorer())}}
+  return {possession:poss,shots,onTarget,goals,xg:simRound(shots*quality,2),scorers}
+ }
+ function explanation(A,B,sa,sb,fa,fb){
+  const diff=sa.goals-sb.goals,win=diff>0?A:B,lose=diff>0?B:A,w=diff>0?sa:sb,l=diff>0?sb:sa
+  const wf=diff>0?fa:fb,lf=diff>0?fb:fa
+  if(!diff)return [
+   'The teams finished level at '+sa.goals+'–'+sb.goals+'.',
+   sa.xg===sb.xg?'Both created the same modeled chance quality.':(sa.xg>sb.xg?A.name:B.name)+' created more expected goals, but did not turn that advantage into a win.',
+   'Shot accuracy: '+sa.onTarget+'/'+sa.shots+' vs '+sb.onTarget+'/'+sb.shots+' on target.'
+  ]
+  const out=[]
+  if(w.xg<l.xg)out.push('Upset: '+win.name+' won despite fewer expected goals ('+w.xg.toFixed(2)+' vs '+l.xg.toFixed(2)+'). Chance conversion and saves outweighed the modeled advantage.')
+  else out.push(win.name+' created '+w.xg.toFixed(2)+' expected goals vs '+l.xg.toFixed(2)+' and scored '+w.goals+' times.')
+  const edges=wf.components.map((c,i)=>({...c,edge:c.value-lf.components[i].value})).filter(c=>c.edge>.06).sort((a,b)=>b.edge-a.edge)
+  const details={
+   attack:()=>win.name+' had the stronger attack-versus-defence matchup ('+win.attack+' attack vs '+lose.defense+' defence; opponent '+lose.attack+' vs '+win.defense+').',
+   midfield:()=>win.name+' had the midfield quality edge ('+win.midfield+' vs '+lose.midfield+'), helping create chances.',
+   chemistry:()=>win.name+' benefited from stronger club and national-team links ('+win.chemistry+'% vs '+lose.chemistry+'%).',
+   shape:()=>win.name+' benefited from the '+win.formation+' vs '+lose.formation+' positional matchup.',
+   tactics:()=>matchTactics[win.tactic][0]+' gave '+win.name+' a modeled edge against '+matchTactics[lose.tactic][0]+'.'
+  }
+  for(const c of edges.slice(0,2))out.push(details[c.key]())
+  if(win.positionFit>lose.positionFit&&lose.roster.some(p=>p.penalty))out.push(lose.name+' lost effectiveness through out-of-position players; position fit '+lose.positionFit+'% vs '+win.positionFit+'%.')
+  if(w.onTarget-w.goals<l.onTarget-l.goals)out.push(win.name+' made '+(l.onTarget-l.goals)+' saves, compared with '+(w.onTarget-w.goals)+' for '+lose.name+'.')
+  if(!edges.length||w.xg<=l.xg)out.push('Finishing varied in the simulation: '+w.goals+' goals from '+w.onTarget+' shots on target vs '+l.goals+' from '+l.onTarget+'.')
+  return out
  }
  for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++){
-  const A=profiles[a],B=profiles[b],xa=rate(A,B),xb=rate(B,A),x=goals(xa),y=goals(xb)
-  fixtures.push({a,b,x,y,xa:Number(xa.toFixed(2)),xb:Number(xb.toFixed(2)),reasons:reasons(A,B,x,y,xa,xb)})
+  const A=profiles[a],B=profiles[b],fa=matchFactors(A,B),fb=matchFactors(B,A)
+  const possession=simClamp(Math.round(50+fa.control+roll(-4,4)),30,70)
+  const sa=play(A,B,fa,possession),sb=play(B,A,fb,100-possession),x=sa.goals,y=sb.goals
+  sa.saves=sb.onTarget-y;sb.saves=sa.onTarget-x
+  fixtures.push({a,b,x,y,xa:sa.xg,xb:sb.xg,stats:[sa,sb],factors:[fa.components,fb.components],reasons:explanation(A,B,sa,sb,fa,fb)})
   for(const [i,f,ag] of [[a,x,y],[b,y,x]]){const t=table[i];t.played++;t.gf+=f;t.ga+=ag;if(f>ag){t.w++;t.pts+=3}else if(f===ag){t.d++;t.pts++}else t.l++}
  }
  table.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)
  const top=table[0],winners=table.filter(t=>t.pts===top.pts&&t.gf-t.ga===top.gf-top.ga&&t.gf===top.gf).map(t=>t.seat)
- return {profiles,fixtures,table,winners}
+ return {version:2,profiles,fixtures,table,winners}
 }
