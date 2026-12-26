@@ -1286,6 +1286,42 @@ button,input,select,textarea{font-family:var(--font)}
  .auctionLot .auctionClock.critical,.squadTeam .teamBadge.badgeSigned>.crest,.squadTeam .slotNew{animation:none!important}
 }
 .setupPanel .fieldTitle label{font-size:.87rem;letter-spacing:0;text-transform:none}
+
+/* Optional playoff and answer review for Higher or Lower. */
+.quizHostRules{margin:15px 0 4px;border:1px solid #3d5442;border-radius:13px;background:#15271d;overflow:hidden}
+.quizHostRules .ruleToggle{border:0;padding:15px 16px;gap:15px;text-transform:none;letter-spacing:0}
+.quizHostRules .ruleToggle strong{font-size:.98rem;font-weight:750;letter-spacing:0;text-transform:none}
+.quizHostRules .ruleToggle small{font-size:.84rem;line-height:1.45;letter-spacing:0;text-transform:none}
+.quizHostRules .ruleToggle input{width:42px;height:25px}
+.quizHostRules .ruleToggle input::after{width:17px;height:17px;top:3px;left:3px}
+.quizHostRules .ruleToggle input:checked::after{transform:translateX(17px)}
+.quizHostRules .inactiveRule,.quizHostRules .ruleToggle:has(input:disabled){opacity:.63;cursor:default}
+.suddenDeathBanner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:13px 16px;border:1px solid #797646;background:#2a3020;border-radius:12px;font-size:.9rem;line-height:1.45;color:#dce1c8}
+.suddenDeathBanner strong{color:#f0db9b;font-weight:800;white-space:nowrap}.suddenDeathCount strong{color:#f0db9b}
+.quizEliminated{opacity:.68}.quizEliminated .quizAvatar{filter:saturate(.55)}
+.quizReview{margin-top:20px;padding:clamp(16px,3vw,26px)}
+.quizReview .panelTitle{gap:10px;flex-wrap:wrap}
+.reviewSummaries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:15px 0 21px}
+.reviewSummaryCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 15px;background:#192d21;border:1px solid #3b5340;border-radius:12px;min-width:0}
+.reviewSummaryCard.myReview{border-color:#829e57}.reviewSummaryCard strong{font-size:.93rem;color:#dce7d9;overflow-wrap:anywhere}
+.reviewSummaryCard>b{font:800 1.65rem/1.15 var(--heading);color:var(--accent)}.reviewSummaryCard small{font-size:.78rem;line-height:1.4}
+.reviewRounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quizReviewRound{min-width:0;padding:13px 15px;border:1px solid #3e5543;background:#16251c;border-radius:13px}
+.reviewRoundHead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#b6c9b8;font-size:.82rem;font-weight:650;margin-bottom:8px}
+.reviewAnswer{font-weight:800;color:#d1f59b;background:#30452c;border-radius:7px;padding:5px 9px}
+.reviewCategory{display:block;font-size:1rem;line-height:1.3;color:#edf5ed}.reviewContext{font-size:.78rem;color:#b0c1b2;margin:4px 0 12px;line-height:1.35}
+.reviewValues{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.reviewValues>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px;background:#21372a;border-radius:9px}
+.reviewValues span{font-weight:700;font-size:.87rem;line-height:1.25;overflow-wrap:anywhere}
+.reviewValues b{font:800 1.45rem/1.15 var(--heading);color:#e7f6d8}
+.reviewValues small{display:block;font-size:.72rem;line-height:1.3;font-weight:500;color:#c4d4bf}
+.reviewManagers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.reviewChoice{display:flex;flex-direction:column;gap:3px;border:1px solid #3b5140;border-radius:8px;background:#1b2c22;padding:7px 9px;font-size:.79rem;min-width:0}
+.reviewChoice span{overflow-wrap:anywhere;line-height:1.25;color:#c0cfc0}
+.reviewChoice b{font-size:.85rem;line-height:1.25}.reviewChoice.right b{color:#c4f18a}.reviewChoice.wrong b{color:#ffb4a7}.reviewChoice.missed b,.reviewChoice.watching b{color:#c7cfc6}.reviewChoice.ownChoice{border-color:#779d59}
+.reviewExtraHeading{margin:22px 0 12px;font:750 1.2rem/1.3 var(--heading);color:#f0db9b}
+@media(max-width:700px){.reviewRounds{grid-template-columns:1fr}.suddenDeathBanner{align-items:flex-start;flex-direction:column;gap:5px}.quizReviewRound{padding:12px}.reviewValues b{font-size:1.35rem}.reviewSummaries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.reviewSummaries{grid-template-columns:1fr}.reviewValues{gap:6px}.reviewValues>div{padding:9px 8px}.reviewChoice{padding:7px}}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
@@ -1654,7 +1690,129 @@ const journeys=[
  ["Sadio Mané","Senegal","Forward","Metz|Red Bull Salzburg|Southampton|Liverpool|Bayern Munich|Al Nassr","mane"],
  ["Antoine Griezmann","France","Forward","Real Sociedad|Atlético Madrid|Barcelona","griezmann"],
  ["Manuel Neuer","Germany","Goalkeeper","Schalke 04|Bayern Munich","neuer"],
- ["N'Golo Kanté","France","Midfielder","Boulogne|Caen|Leicester City|Chelsea|Al Ittihad","kante|ngolo kante"]
+ ["N'Golo Kanté","France","Midfielder","Boulogne|Caen|Leicester City|Chelsea|Al Ittihad","kante|ngolo kante"],
+ ["Alisson Becker","Brazil","Goalkeeper","Internacional|Roma|Liverpool","alisson"],
+ ["Fabien Barthez","France","Goalkeeper","Toulouse|Marseille|Monaco|Manchester United|Nantes","barthez"],
+ ["Joe Hart","England","Goalkeeper","Shrewsbury Town|Manchester City|Burnley|Tottenham Hotspur|Celtic","joe hart|hart"],
+ ["Jordan Pickford","England","Goalkeeper","Sunderland|Everton","pickford"],
+ ["Kyle Walker","England","Defender","Sheffield United|Tottenham Hotspur|Manchester City","kyle walker|walker"],
+ ["Trent Alexander-Arnold","England","Defender","Liverpool","trent|alexander arnold|taa"],
+ ["Achraf Hakimi","Morocco","Defender","Real Madrid|Inter Milan|Paris Saint-Germain","hakimi"],
+ ["Andy Robertson","Scotland","Defender","Queen's Park|Dundee United|Hull City|Liverpool","andy robertson|robertson"],
+ ["Marcelo","Brazil","Defender","Fluminense|Real Madrid|Olympiacos","marcelo vieira"],
+ ["Jordi Alba","Spain","Defender","Valencia|Barcelona|Inter Miami","jordi alba|alba"],
+ ["Theo Hernández","France","Defender","Real Madrid|AC Milan","theo hernandez|theo"],
+ ["Franz Beckenbauer","Germany","Defender","Bayern Munich|New York Cosmos|Hamburger SV","beckenbauer"],
+ ["William Saliba","France","Defender","Saint-Étienne|Arsenal","saliba"],
+ ["Sergio Ramos","Spain","Defender","Sevilla|Real Madrid|Paris Saint-Germain","sergio ramos|ramos"],
+ ["Thiago Silva","Brazil","Defender","RS Futebol|Juventude|Fluminense|AC Milan|Paris Saint-Germain|Chelsea","thiago silva"],
+ ["Vincent Kompany","Belgium","Defender","Anderlecht|Hamburger SV|Manchester City","kompany"],
+ ["Pepe","Portugal","Defender","Marítimo|Porto|Real Madrid|Beşiktaş","kepler pepe"],
+ ["Harry Maguire","England","Defender","Sheffield United|Hull City|Leicester City|Manchester United","maguire"],
+ ["Gennaro Gattuso","Italy","Midfielder","Perugia|Rangers|Salernitana|AC Milan|Sion","gattuso"],
+ ["Rodri","Spain","Midfielder","Villarreal|Atlético Madrid|Manchester City","rodrigo hernandez"],
+ ["Marouane Fellaini","Belgium","Midfielder","Standard Liège|Everton|Manchester United|Shandong Taishan","fellaini"],
+ ["Jay-Jay Okocha","Nigeria","Midfielder","Enugu Rangers|Borussia Neunkirchen|Eintracht Frankfurt|Fenerbahçe|Paris Saint-Germain|Bolton Wanderers|Qatar SC|Hull City","okocha|jay jay okocha"],
+ ["Diego Maradona","Argentina","Midfielder / forward","Argentinos Juniors|Boca Juniors|Barcelona|Napoli|Sevilla|Newell's Old Boys","maradona"],
+ ["Vinícius Júnior","Brazil","Winger","Flamengo|Real Madrid","vinicius|vini jr|vinicius junior"],
+ ["Ángel Di María","Argentina","Winger","Rosario Central|Benfica|Real Madrid|Manchester United|Paris Saint-Germain|Juventus","di maria"],
+ ["Riyad Mahrez","Algeria","Winger","Quimper|Le Havre|Leicester City|Manchester City|Al Ahli","mahrez"],
+ ["Bukayo Saka","England","Winger","Arsenal","saka"],
+ ["Theo Walcott","England","Winger","Southampton|Arsenal|Everton","walcott"],
+ ["Samuel Eto'o","Cameroon","Forward","Real Madrid|Mallorca|Barcelona|Inter Milan|Anzhi Makhachkala|Chelsea|Everton|Sampdoria|Antalyaspor|Konyaspor|Qatar SC","etoo|samuel etoo"],
+ ["Luis Suárez","Uruguay","Forward","Nacional|Groningen|Ajax|Liverpool|Barcelona|Atlético Madrid|Grêmio|Inter Miami","luis suarez|suarez"],
+ ["Jamie Vardy","England","Forward","Stocksbridge Park Steels|FC Halifax Town|Fleetwood Town|Leicester City","vardy"],
+ ["Robert Lewandowski","Poland","Forward","Delta Warsaw|Znicz Pruszków|Lech Poznań|Borussia Dortmund|Bayern Munich|Barcelona","lewandowski|lewy"],
+ ["Lamine Yamal","Spain","Winger","Barcelona","yamal|lamine"],
+ ["Franck Ribéry","France","Winger","Boulogne|Alès|Brest|Metz|Galatasaray|Marseille|Bayern Munich|Fiorentina|Salernitana","ribery"],
+ ["Ederson","Brazil","Goalkeeper","Ribeirão|Rio Ave|Benfica|Manchester City","ederson moraes"],
+ ["Gianluigi Donnarumma","Italy","Goalkeeper","AC Milan|Paris Saint-Germain","donnarumma"],
+ ["Hugo Lloris","France","Goalkeeper","Nice|Lyon|Tottenham Hotspur|Los Angeles FC","lloris"],
+ ["Kieran Trippier","England","Defender","Burnley|Tottenham Hotspur|Atlético Madrid|Newcastle United","trippier"],
+ ["Ruud van Nistelrooy","Netherlands","Forward","FC Den Bosch|Heerenveen|PSV|Manchester United|Real Madrid|Hamburger SV|Málaga","van nistelrooy|ruud van nistelrooy"],
+ ["Alphonso Davies","Canada","Defender","Vancouver Whitecaps|Bayern Munich","alphonso davies|davies"],
+ ["Sergio Busquets","Spain","Midfielder","Barcelona|Inter Miami","busquets"],
+ ["Rúben Dias","Portugal","Defender","Benfica|Manchester City","ruben dias"],
+ ["Marquinhos","Brazil","Defender","Corinthians|Roma|Paris Saint-Germain","marquinhos"],
+ ["Antonio Rüdiger","Germany","Defender","Stuttgart|Roma|Chelsea|Real Madrid","rudiger"],
+ ["Éder Militão","Brazil","Defender","São Paulo|Porto|Real Madrid","militao"],
+ ["Aymeric Laporte","Spain","Defender","Athletic Club|Manchester City|Al Nassr","laporte"],
+ ["Mats Hummels","Germany","Defender","Bayern Munich|Borussia Dortmund|Roma","hummels"],
+ ["Raphaël Varane","France","Defender","Lens|Real Madrid|Manchester United|Como","varane"],
+ ["Bruno Fernandes","Portugal","Midfielder","Novara|Udinese|Sampdoria|Sporting CP|Manchester United","bruno fernandes"],
+ ["Federico Valverde","Uruguay","Midfielder","Peñarol|Real Madrid","fede valverde|valverde"],
+ ["Pedri","Spain","Midfielder","Las Palmas|Barcelona","pedri gonzalez"],
+ ["Declan Rice","England","Midfielder","West Ham|Arsenal","declan rice|rice"],
+ ["Joshua Kimmich","Germany","Midfielder","RB Leipzig|Bayern Munich","kimmich"],
+ ["Bernardo Silva","Portugal","Midfielder","Benfica|Monaco|Manchester City","bernardo silva"],
+ ["İlkay Gündoğan","Germany","Midfielder","Nürnberg|Borussia Dortmund|Manchester City|Barcelona","gundogan"],
+ ["Marco Verratti","Italy","Midfielder","Pescara|Paris Saint-Germain|Al Arabi","verratti"],
+ ["Claude Makélélé","France","Midfielder","Nantes|Marseille|Celta Vigo|Real Madrid|Chelsea|Paris Saint-Germain","makelele"],
+ ["Lautaro Martínez","Argentina","Forward","Racing Club|Inter Milan","lautaro|lautaro martinez"],
+ ["Victor Osimhen","Nigeria","Forward","Wolfsburg|Charleroi|Lille|Napoli","osimhen"],
+ ["Alexander Isak","Sweden","Forward","AIK|Borussia Dortmund|Real Sociedad|Newcastle United","isak"],
+ ["Julián Álvarez","Argentina","Forward","River Plate|Manchester City|Atlético Madrid","julian alvarez"],
+ ["Dušan Vlahović","Serbia","Forward","Partizan|Fiorentina|Juventus","vlahovic"],
+ ["Edinson Cavani","Uruguay","Forward","Danubio|Palermo|Napoli|Paris Saint-Germain|Manchester United|Valencia|Boca Juniors","cavani"],
+ ["Ousmane Dembélé","France","Winger","Rennes|Borussia Dortmund|Barcelona|Paris Saint-Germain","ousmane dembele|dembele"],
+ ["Serge Gnabry","Germany","Winger","Arsenal|Werder Bremen|Bayern Munich","gnabry"],
+ ["Jadon Sancho","England","Winger","Borussia Dortmund|Manchester United","sancho"],
+ ["Robert Pirès","France","Winger","Metz|Marseille|Arsenal|Villarreal|Aston Villa|FC Goa","pires"],
+ ["Raheem Sterling","England","Winger","Liverpool|Manchester City|Chelsea","sterling"],
+ ["Jan Oblak","Slovenia","Goalkeeper","Olimpija Ljubljana|Benfica|Atlético Madrid","oblak"],
+ ["Thibaut Courtois","Belgium","Goalkeeper","Genk|Chelsea|Real Madrid","courtois"],
+ ["Víctor Valdés","Spain","Goalkeeper","Barcelona|Manchester United|Middlesbrough","valdes"],
+ ["Marc-André ter Stegen","Germany","Goalkeeper","Borussia Mönchengladbach|Barcelona","ter stegen"],
+ ["Yann Sommer","Switzerland","Goalkeeper","Basel|Borussia Mönchengladbach|Bayern Munich|Inter Milan","sommer"],
+ ["Nicolás Otamendi","Argentina","Defender","Vélez Sarsfield|Porto|Valencia|Manchester City|Benfica","otamendi"],
+ ["Samuel Umtiti","France","Defender","Lyon|Barcelona|Lille","umtiti"],
+ ["Jérôme Boateng","Germany","Defender","Hertha Berlin|Hamburger SV|Manchester City|Bayern Munich|Lyon|Salernitana|LASK","jerome boateng"],
+ ["Arturo Vidal","Chile","Midfielder","Colo-Colo|Bayer Leverkusen|Juventus|Bayern Munich|Barcelona|Inter Milan|Flamengo|Athletico Paranaense","vidal"],
+ ["Paul Pogba","France","Midfielder","Manchester United|Juventus","pogba"],
+ ["Dimitri Payet","France","Midfielder","Nantes|Saint-Étienne|Lille|Marseille|West Ham|Vasco da Gama","payet"],
+ ["Juninho Pernambucano","Brazil","Midfielder","Sport Recife|Vasco da Gama|Lyon|Al Gharafa|New York Red Bulls","juninho"],
+ ["Rafael Leão","Portugal","Winger","Sporting CP|Lille|AC Milan","rafael leao|leao"],
+ ["Khvicha Kvaratskhelia","Georgia","Winger","Dinamo Tbilisi|Rustavi|Rubin Kazan|Dinamo Batumi|Napoli","kvaratskhelia|kvaradona|khvicha"],
+ ["Kingsley Coman","France","Winger","Paris Saint-Germain|Juventus|Bayern Munich","coman"],
+ ["Leroy Sané","Germany","Winger","Schalke 04|Manchester City|Bayern Munich","leroy sane|sane"],
+ ["Federico Chiesa","Italy","Winger","Fiorentina|Juventus|Liverpool","chiesa"],
+ ["Mauro Icardi","Argentina","Forward","Sampdoria|Inter Milan|Paris Saint-Germain|Galatasaray","icardi"],
+ ["Alexandre Lacazette","France","Forward","Lyon|Arsenal","lacazette"],
+ ["Pierre-Emerick Aubameyang","Gabon","Forward","Saint-Étienne|Borussia Dortmund|Arsenal|Barcelona|Chelsea|Marseille|Al Qadsiah","aubameyang|auba"],
+ ["Karim Benzema","France","Forward","Lyon|Real Madrid|Al Ittihad","benzema"],
+ ["Mario Gómez","Germany","Forward","Stuttgart|Bayern Munich|Fiorentina|Wolfsburg","mario gomez"],
+ ["David de Gea","Spain","Goalkeeper","Atlético Madrid|Manchester United|Fiorentina","de gea"],
+ ["Keylor Navas","Costa Rica","Goalkeeper","Saprissa|Albacete|Levante|Real Madrid|Paris Saint-Germain","keylor navas"],
+ ["Emiliano Martínez","Argentina","Goalkeeper","Arsenal|Aston Villa","emi martinez|dibu martinez"],
+ ["Edwin van der Sar","Netherlands","Goalkeeper","Ajax|Juventus|Fulham|Manchester United","van der sar"],
+ ["André Onana","Cameroon","Goalkeeper","Ajax|Inter Milan|Manchester United","onana"],
+ ["César Azpilicueta","Spain","Defender","Osasuna|Marseille|Chelsea|Atlético Madrid","azpilicueta"],
+ ["Lilian Thuram","France","Defender","Monaco|Parma|Juventus|Barcelona","lilian thuram"],
+ ["Cafu","Brazil","Defender","São Paulo|Real Zaragoza|Juventude|Palmeiras|Roma|AC Milan","marcos cafu"],
+ ["Giovanni van Bronckhorst","Netherlands","Defender","Feyenoord|Rangers|Arsenal|Barcelona","van bronckhorst"],
+ ["Éric Abidal","France","Defender","Monaco|Lille|Lyon|Barcelona|Olympiacos","abidal"],
+ ["Luke Shaw","England","Defender","Southampton|Manchester United","luke shaw"],
+ ["Rio Ferdinand","England","Defender","West Ham|Leeds United|Manchester United|Queens Park Rangers","rio ferdinand|rio"],
+ ["Nemanja Vidić","Serbia","Defender","Red Star Belgrade|Spartak Moscow|Manchester United|Inter Milan","vidic"],
+ ["John Terry","England","Defender","Chelsea|Aston Villa","john terry|terry"],
+ ["Jaap Stam","Netherlands","Defender","FC Zwolle|Cambuur|Willem II|PSV|Manchester United|Lazio|AC Milan|Ajax","jaap stam|stam"],
+ ["Leonardo Bonucci","Italy","Defender","Inter Milan|Bari|Juventus|AC Milan|Union Berlin|Fenerbahçe","bonucci"],
+ ["Giorgio Chiellini","Italy","Defender","Livorno|Fiorentina|Juventus|Los Angeles FC","chiellini"],
+ ["John Stones","England","Defender","Barnsley|Everton|Manchester City","john stones|stones"],
+ ["Yaya Touré","Ivory Coast","Midfielder","Beveren|Metalurh Donetsk|Olympiacos|Monaco|Barcelona|Manchester City|Qingdao Huanghai","yaya toure"],
+ ["Casemiro","Brazil","Midfielder","São Paulo|Real Madrid|Manchester United","carlos casemiro"],
+ ["Frenkie de Jong","Netherlands","Midfielder","Willem II|Ajax|Barcelona","frenkie de jong"],
+ ["Sami Khedira","Germany","Midfielder","Stuttgart|Real Madrid|Juventus|Hertha Berlin","khedira"],
+ ["Marc Overmars","Netherlands","Winger","Go Ahead Eagles|Willem II|Ajax|Arsenal|Barcelona","overmars"],
+ ["Park Ji-sung","South Korea","Midfielder","Kyoto Purple Sanga|PSV|Manchester United|Queens Park Rangers","park ji sung|ji sung park"],
+ ["Jack Grealish","England","Winger","Aston Villa|Manchester City","grealish"],
+ ["Luis Díaz","Colombia","Winger","Barranquilla|Junior|Porto|Liverpool","luis diaz"],
+ ["Marcus Rashford","England","Forward","Manchester United","rashford"],
+ ["Pedro Rodríguez","Spain","Winger","Barcelona|Chelsea|Roma|Lazio","pedro|pedro rodriguez"],
+ ["Jesús Navas","Spain","Winger / defender","Sevilla|Manchester City","jesus navas"],
+ ["Raphinha","Brazil","Winger","Vitória de Guimarães|Sporting CP|Rennes|Leeds United|Barcelona","raphinha"],
+ ["Romelu Lukaku","Belgium","Forward","Anderlecht|Chelsea|Everton|Manchester United|Inter Milan|Napoli","lukaku"],
+ ["Olivier Giroud","France","Forward","Grenoble|Tours|Montpellier|Arsenal|Chelsea|AC Milan|Los Angeles FC","giroud"]
 ]
 
 const journeyHardHints={
@@ -1689,7 +1847,16 @@ const journeyHardHints={
  "Jude Bellingham":"Won the 2023/24 Champions League.",
  "Son Heung-min":"Shared the 2021/22 Premier League Golden Boot.",
  "Antoine Griezmann":"Won the Euro 2016 Golden Boot.",
- "Manuel Neuer":"Won the Golden Glove at the 2014 World Cup."
+ "Manuel Neuer":"Won the Golden Glove at the 2014 World Cup.",
+ "Trent Alexander-Arnold":"Won the Champions League in 2019.",
+ "Bukayo Saka":"Represented England at Euro 2020 and Euro 2024.",
+ "Lamine Yamal":"Won the European Championship with Spain in 2024.",
+ "Marcus Rashford":"Won the Europa League in 2017.",
+ "John Terry":"Captained Chelsea to five Premier League titles.",
+ "Casemiro":"Won five Champions League titles with Real Madrid.",
+ "Rodri":"Scored the winning goal in the 2023 Champions League final.",
+ "Alphonso Davies":"Won the 2020 Champions League with Bayern Munich.",
+ "Gianluigi Donnarumma":"Won the European Championship with Italy in 2021."
 }
 
 // Additional auction clues: [difficulty (0–2), subject, text].
@@ -2294,18 +2461,31 @@ const quizCategories=[
  ['awards','Men’s Ballon d’Or wins','awards','through 2024',[['Lionel Messi',8],['Cristiano Ronaldo',5],['Johan Cruyff',3],['Michel Platini',3],['Marco van Basten',3],['Franz Beckenbauer',2],['Ronaldo Nazário',2],['Alfredo Di Stéfano',2],['Kevin Keegan',2],['Karl-Heinz Rummenigge',2],['Zinedine Zidane',1],['Ronaldinho',1],['Kaká',1],['Fabio Cannavaro',1],['Karim Benzema',1],['Luka Modrić',1],['Rivaldo',1]]],
  ['keepers','Premier League Golden Glove clean sheets','clean sheets','in the season shown',[['Petr Čech · 2004/05',24],['Pepe Reina · 2005/06',20],['Edwin van der Sar · 2008/09',21],['Joe Hart · 2014/15',14],['Thibaut Courtois · 2016/17',16],['David de Gea · 2017/18',18],['Alisson · 2018/19',21],['Ederson · 2020/21',19],['David Raya · 2024/25',13]]]
 ]
+const QUIZ_REGULAR_ROUNDS=10,QUIZ_TIE_LIMIT=8
+function quizPairs([group,label,metric,context,rows,k=1]){
+ const pairs=[]
+ for(const a of rows)for(const b of rows)if(a!==b&&a[k]!==b[k])pairs.push({group,label,metric,context,a:a[0],b:b[0],known:a[k],answer:b[k]})
+ return pairs
+}
+function quizPairKey(q){return JSON.stringify([q.label,q.context,...[q.a,q.b].sort()])}
 function makeQuestions(){
  const chosen=[]
  for(const [group,count] of [['international',1],['career',1],['england',1],['germany',1],['spain',1],['continental',1],['clubs',2],['awards',1],['keepers',1]])
   chosen.push(...shuffled(quizCategories.filter(c=>c[0]===group)).slice(0,count))
  const used=new Set()
- return shuffled(chosen).map(([group,label,metric,context,rows,k=1])=>{
-  const pairs=[]
-  for(const a of rows)for(const b of rows)if(a!==b&&a[k]!==b[k])pairs.push({group,label,metric,context,a:a[0],b:b[0],known:a[k],answer:b[k]})
-  const fresh=pairs.filter(p=>!used.has(p.a)&&!used.has(p.b)),q=shuffled(fresh.length?fresh:pairs)[0]
+ return shuffled(chosen).map(category=>{
+  const pairs=quizPairs(category),fresh=pairs.filter(p=>!used.has(p.a)&&!used.has(p.b)),q=shuffled(fresh.length?fresh:pairs)[0]
   used.add(q.a);used.add(q.b);return q
  })
 }
+function makeTieQuestion(q){
+ const used=new Set(q.questions.map(quizPairKey))
+ const previous=q.questions.at(-1)
+ const options=shuffled(quizCategories).flatMap(quizPairs).filter(p=>!used.has(quizPairKey(p)))
+ // Prefer a different category and fresh names; never repeat a comparison in either direction.
+ return shuffled(options.filter(p=>p.label!==previous.label&&![previous.a,previous.b].some(n=>n===p.a||n===p.b)))[0]||shuffled(options)[0]||null
+}
+function quizEligible(g){return g.quiz.round>=QUIZ_REGULAR_ROUNDS?(g.quiz.contenders||[]):g.teams.map((_,i)=>i)}
 function partyId(g){g.partySerial=(g.partySerial||0)+1;return g.partySerial}
 function partySeat(role){return role===-1?0:Number.isInteger(role)&&role>0?role:-1}
 function partyPresent(g,m,i){return Number.isInteger(i)&&i>=0&&i<g.teams.length&&m.present?.[i]===true}
@@ -2357,21 +2537,38 @@ function createSoloQuiz(mode,now=Date.now()){
 }
 function startQuiz(g,now){
  g.shootout=null;g.phase='quiz';g.started=true
- g.quiz={id:partyId(g),questions:makeQuestions(),round:0,phase:'guess',scores:g.teams.map(()=>0),guesses:g.teams.map(()=>null),deadline:now+20000}
+ g.quiz={id:partyId(g),questions:makeQuestions(),round:0,phase:'guess',scores:g.teams.map(()=>0),guesses:g.teams.map(()=>null),deadline:now+20000,history:[],contenders:[],winners:null}
 }
 function revealQuiz(g){
- const q=g.quiz,p=q.questions[q.round],correct=p.answer>p.known?'higher':'lower'
- q.guesses.forEach((x,i)=>{if(x===correct)q.scores[i]++})
- q.phase=q.round===q.questions.length-1?'finished':'reveal';q.deadline=0
+ const q=g.quiz,p=q.questions[q.round],correct=p.answer>p.known?'higher':'lower',eligible=quizEligible(g),tie=q.round>=QUIZ_REGULAR_ROUNDS
+ q.history=q.history||[]
+ q.history.push({...p,round:q.round+1,tiebreak:tie,eligible:eligible.slice(),guesses:q.guesses.slice(),correct})
+ if(tie){
+  const right=eligible.filter(i=>q.guesses[i]===correct)
+  // An all-wrong or all-correct round does not eliminate anyone.
+  if(right.length&&right.length<eligible.length)q.contenders=right
+ }else q.guesses.forEach((x,i)=>{if(x===correct)q.scores[i]++})
+ if(!tie&&q.round===QUIZ_REGULAR_ROUNDS-1)q.contenders=g.teams.map((_,i)=>i).filter(i=>q.scores[i]===Math.max(...q.scores))
+ let finished=false
+ if(q.round>=QUIZ_REGULAR_ROUNDS-1){
+  if(q.contenders.length===1||!g.quizSuddenDeath||g.solo||q.round>=QUIZ_REGULAR_ROUNDS+QUIZ_TIE_LIMIT-1)finished=true
+  else {
+   const next=makeTieQuestion(q)
+   if(next)q.questions.push(next);else finished=true
+  }
+ }
+ if(finished)q.winners=q.contenders.slice()
+ q.phase=finished?'finished':'reveal';q.deadline=0
 }
 function quizView(g){
  const q=g.quiz
  if(!q)return null
- const {label,metric,context,a,b,known,answer}=q.questions[q.round]
- return {id:q.id,round:q.round+1,total:q.questions.length,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),deadline:q.deadline,label,metric,context,a,b,known,...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{})}
+ const {label,metric,context,a,b,known,answer}=q.questions[q.round],tie=q.round>=QUIZ_REGULAR_ROUNDS
+ const eligible=q.phase==='guess'?quizEligible(g):(q.history?.at(-1)?.round===q.round+1?q.history.at(-1).eligible:quizEligible(g))
+ return {id:q.id,round:q.round+1,total:QUIZ_REGULAR_ROUNDS,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),eligible,deadline:q.deadline,label,metric,context,a,b,known,tiebreak:tie,tiebreakRound:tie?q.round-QUIZ_REGULAR_ROUNDS+1:0,tiebreakLimit:QUIZ_TIE_LIMIT,nextTiebreak:q.phase==='reveal'&&q.round>=QUIZ_REGULAR_ROUNDS-1,contenders:(q.contenders||[]).slice(),...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{}),...(q.phase==='finished'?{history:(q.history||[]).map(x=>({...x,guesses:x.guesses.slice(),eligible:x.eligible.slice()})),winners:q.winners||g.teams.map((_,i)=>i).filter(i=>q.scores[i]===Math.max(...q.scores))}:{})}
 }
 function quizRoomView(g){
- return {...roomMeta(g),gameMode:'higher-lower',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
+ return {...roomMeta(g),gameMode:'higher-lower',quizSuddenDeath:!!g.quizSuddenDeath,phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
 }
 function quizAction(g,role,m,now){
  const me=partySeat(role)
@@ -2387,9 +2584,9 @@ function quizAction(g,role,m,now){
   startQuiz(g,now)
  }else if(m.type==='quizGuess'){
   const q=g.quiz
-  if(g.phase!=='quiz'||q.phase!=='guess'||now>=q.deadline||m.name!==q.id+':'+q.round||q.guesses[me]!==null||![0,1].includes(m.amount))return 'This answer is no longer available.'
+  if(g.phase!=='quiz'||q.phase!=='guess'||now>=q.deadline||m.name!==q.id+':'+q.round||!quizEligible(g).includes(me)||q.guesses[me]!==null||![0,1].includes(m.amount))return 'This answer is no longer available.'
   q.guesses[me]=m.amount===1?'higher':'lower'
-  if(q.guesses.every(x=>x!==null))revealQuiz(g)
+  if(quizEligible(g).every(i=>q.guesses[i]!==null))revealQuiz(g)
  }else if(m.type==='quizNext'){
   const q=g.quiz
   if(!roomHost(g,role)||g.phase!=='quiz'||q.phase!=='reveal')return 'Only the host can advance the revealed round.'
@@ -2687,7 +2884,7 @@ function createLobby(players,budget,options={},previousHints=null){
  if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
   const g=fresh(teamNames([],players),true,budget,'4-3-3',true,{},previousHints)
-  g.gameMode=options.gameMode;return g
+  g.gameMode=options.gameMode;g.quizSuddenDeath=options.gameMode==='higher-lower'&&options.suddenDeath===true;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options,previousHints)
@@ -2697,6 +2894,13 @@ function createLobby(players,budget,options={},previousHints=null){
 function upgradeAuction(g){
  if(g.budget!==undefined){
   let changed=false
+  // Older rematches could leave candidate/signing arrays behind. Do not
+  // touch completed results or active markets; discard stale market state
+  // only while the next auction is still in progress.
+  if(!g.gameMode&&['lobby','auction'].includes(g.phase)&&g.log?.length<g.order?.length&&
+    (g.marketVersion!=null||g.marketPlayers!=null||g.marketCandidates?.length||g.marketSignings?.length||g.marketOrder?.length||g.marketTurn!=null||g.marketCash!=null||g.marketAllowance!=null||g.marketLocked?.length||g.offers?.length||g.trades?.length)){
+   Object.assign(g,{marketVersion:null,marketPlayers:null,marketCandidates:[],marketSignings:[],marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[]});changed=true
+  }
   // Old in-progress stealing markets end without further steals. Keep already
   // completed transactions and final ownership exactly as saved.
   if(g.phase==='market'&&g.marketVersion!==2){
@@ -3986,11 +4190,11 @@ function roundFeedback(kind,title,detail='',points=''){
  return `<div class="roundFeedback is-${kind}" role="status"><span class="feedbackIcon" aria-hidden="true">${symbol}</span><div class="feedbackCopy"><strong>${esc(title)}</strong>${detail?`<span>${esc(detail)}</span>`:''}</div>${points?`<b class="feedbackPoints">${esc(points)}</b>`:''}</div>`
 }
 function quizRoundFeedback(q,me){
- if(isSpectator())return roundFeedback('neutral','Answer revealed',q.b+': '+q.answer+' · '+q.correct)
+ if(isSpectator()||q.tiebreak&&!q.eligible.includes(me))return roundFeedback('neutral','Answer revealed',q.b+': '+q.answer+' · '+q.correct)
  const correct=q.guesses[me]===q.correct,unanswered=q.guesses[me]==null
  const direction=q.correct==='higher'?'Higher':'Lower'
  const detail=(unanswered?'No answer submitted. ':correct?'':'You chose '+(q.guesses[me]==='higher'?'Higher':'Lower')+'. ')+q.b+' had '+q.answer+' vs '+q.known+' '+(q.metric||'total')+' — '+direction+'.'
- return roundFeedback(correct?'correct':unanswered?'neutral':'incorrect',correct?'Correct!':unanswered?'Time’s up!':'Incorrect!',detail,correct?'+1 point':'0 points')
+ return roundFeedback(correct?'correct':unanswered?'neutral':'incorrect',correct?'Correct!':unanswered?'Time’s up!':'Incorrect!',detail,q.tiebreak?(q.contenders.includes(me)?'Still in contention':'Eliminated'):correct?'+1 point':'0 points')
 }
 function journeyRoundFeedback(q,me){
  if(isSpectator())return roundFeedback('neutral',q.answer,q.winner===null?'No correct guesses':state.teams[q.winner].name+' guessed first.')
@@ -4000,14 +4204,22 @@ function journeyRoundFeedback(q,me){
 }
 function renderQuiz(){
  const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished'
- const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
- const metric=q.metric||'total',context=q.context||q.label
- const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${live?'':q.guesses[i]===q.correct?'correctAnswer':q.guesses[i]===null?'':'incorrectAnswer'}">${live?(q.locked[i]?'Locked in':'Choosing…'):q.guesses[i]===q.correct?'Correct':q.guesses[i]===null?'No answer':'Incorrect'}</small></div><b>${q.scores[i]}</b></div>`).join('')
- showEntry(`<div class="quizWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Higher or Lower</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
- ${live?`<div class="quizTimer" id="quizTimer"><div class="timerHeading"><span>Time remaining</span><strong id="quizClock">20<small>s</small></strong></div><div class="quizTrack" id="quizTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="quizTimerFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round revealed'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
+ const metric=q.metric||'total',context=q.context||q.label,eligible=q.eligible||state.teams.map((_,i)=>i)
+ const canAnswer=!isSpectator()&&eligible.includes(me)&&!q.locked[me]&&online
+ const scoreRows=state.teams.map((t,i)=>{
+  const plays=eligible.includes(i),right=!live&&q.guesses[i]===q.correct
+  const status=!plays?'Watching tiebreaker':live?(q.locked[i]?'Locked in':'Choosing…'):right?'Correct':q.guesses[i]===null?'No answer':'Incorrect'
+  return `<div class="quizManager ${!plays?'quizEliminated':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${live||!plays?'':right?'correctAnswer':q.guesses[i]===null?'':'incorrectAnswer'}">${status}</small></div><b>${q.scores[i]}</b></div>`
+ }).join('')
+ const roundLabel=q.tiebreak?'Sudden death':'Round',roundNumber=q.tiebreak?q.tiebreakRound:q.round,roundTotal=q.tiebreak?q.tiebreakLimit:q.total
+ const nextLabel=q.nextTiebreak?(q.tiebreak?'Next tiebreak question':'Start sudden death'):'Next round'
+ let waiting=state.solo?'Choose higher or lower.':isSpectator()?'Watching the round.':!eligible.includes(me)?'You are watching the tied leaders.':q.locked[me]?'Answer locked. Waiting for the others…':eligible.filter(i=>q.locked[i]).length+' / '+eligible.length+' answers locked'
+ showEntry(`<div class="quizWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Higher or Lower</h1></div><div class="roundCount ${q.tiebreak?'suddenDeathCount':''}"><span>${roundLabel}</span><strong>${roundNumber}<small> / ${roundTotal}</small></strong></div></div>
+ ${q.tiebreak?`<div class="suddenDeathBanner"><strong>Sudden death</strong><span>Only tied leaders answer. A correct subset advances; if everyone is right or wrong, all remaining contenders continue. Regular scores stay fixed.</span></div>`:''}
+ ${live?`<div class="quizTimer" id="quizTimer"><div class="timerHeading"><span>Time remaining</span><strong id="quizClock">20<small>s</small></strong></div><div class="quizTrack" id="quizTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="quizTimerFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round revealed'}</span><span>${roundNumber} / ${roundTotal} ${q.tiebreak?'tiebreak rounds':'rounds'}</span></div>`}
  <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizPrompt"><span class="quizCategory">${esc(q.label)}</span><h2 class="quizQuestion">Does <em>${esc(q.b)}</em> have ${q.metric?'more or fewer '+esc(metric):'a higher or lower total'} than ${esc(q.a)}?</h2><p class="quizContext">${esc(context)}</p></div>
  <div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h3>${esc(q.a)}</h3><strong>${q.known}</strong><small class="statUnit">${esc(metric)}</small></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>${live?'Your challenge':'Revealed statistic'}</small><h3>${esc(q.b)}</h3><strong>${live?'?':q.answer}</strong><small class="statUnit">${esc(metric)}</small></div></div>
- ${live?`<div class="quizChoices"><button class="quizChoice" data-guess="1" ${isSpectator()||q.locked[me]||!online?'disabled':''}><b>↑</b> Higher</button><button class="quizChoice" data-guess="0" ${isSpectator()||q.locked[me]||!online?'disabled':''}><b>↓</b> Lower</button></div><p class="answerStatus" role="status">${state.solo?'Choose higher or lower.':q.locked[me]?'Answer locked. Waiting for the others…':q.locked.filter(Boolean).length+' / '+state.teams.length+' answers locked'}</p>`:`${quizRoundFeedback(q,me)}${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':'Next round'} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">1 point / correct</span></div>${scoreRows}</section></div></div>`,'quiz')
+ ${live?`<div class="quizChoices"><button class="quizChoice" data-guess="1" ${canAnswer?'':'disabled'}><b>↑</b> Higher</button><button class="quizChoice" data-guess="0" ${canAnswer?'':'disabled'}><b>↓</b> Lower</button></div><p class="answerStatus" role="status">${waiting}</p>`:`${quizRoundFeedback(q,me)}${q.nextTiebreak&&!q.tiebreak?'<p class="suddenDeathBanner">The leaders are tied. Sudden death will decide the winner.</p>':''}${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':nextLabel} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${q.tiebreak?'Regular-round scores':'1 point / correct'}</span></div>${scoreRows}</section></div></div>`,'quiz')
  document.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>send('quizGuess',undefined,q.id+':'+(q.round-1),Number(b.dataset.guess)))
  if($('#quizNext'))$('#quizNext').onclick=()=>send(done?'reset':'quizNext')
  updateQuizClock()
@@ -4104,19 +4316,33 @@ function auctionAwards(teams,log){
   ['shield','Defensive Wall',teams.filter((_,i)=>defensive[i]===bestDef).map(t=>t.name),bestDef.toFixed(1)+' OVR','Position-adjusted goalkeeper and defender rating']
  ]
 }
+function quizReviewMarkup(q,teams,me){
+ const history=q.history||[],regular=history.filter(r=>!r.tiebreak),extra=history.filter(r=>r.tiebreak)
+ const outcome=(r,i)=>!r.eligible.includes(i)?['Watching','watching']:r.guesses[i]===null?['No answer','missed']:r.guesses[i]===r.correct?[(r.guesses[i]==='higher'?'Higher':'Lower')+' ✓','right']:[(r.guesses[i]==='higher'?'Higher':'Lower')+' ×','wrong']
+ const scorecards=teams.map((t,i)=>{
+  const correct=regular.filter(r=>r.guesses[i]===r.correct).length,missed=regular.filter(r=>r.guesses[i]===null).length
+  return `<div class="reviewSummaryCard ${i===me?'myReview':''}"><strong>${esc(t.name)}${i===me&&!state.solo?' (you)':''}</strong><b>${t.score} / 10</b><small>${correct} correct · ${regular.length-correct-missed} incorrect · ${missed} unanswered</small></div>`
+ }).join('')
+ const card=r=>`<article class="quizReviewRound"><div class="reviewRoundHead"><span>${r.tiebreak?'Sudden death '+(r.round-10):'Round '+r.round}</span><span class="reviewAnswer">${r.correct==='higher'?'↑ Higher':'↓ Lower'}</span></div><strong class="reviewCategory">${esc(r.label)}</strong><p class="reviewContext">${esc(r.context)}</p><div class="reviewValues"><div><span>${esc(r.a)}</span><b>${r.known} <small>${esc(r.metric)}</small></b></div><div><span>${esc(r.b)}</span><b>${r.answer} <small>${esc(r.metric)}</small></b></div></div><div class="reviewManagers">${teams.map((t,i)=>{const [text,kind]=outcome(r,i);return `<div class="reviewChoice ${kind} ${i===me?'ownChoice':''}"><span>${esc(t.name)}${i===me&&!state.solo?' (you)':''}</span><b>${text}</b></div>`}).join('')}</div></article>`
+ return `<section class="lobbyPanel quizReview"><div class="panelTitle"><h2>Answer review</h2><span class="statusPill">${regular.length} / 10 rounds</span></div>${regular.length!==10?'<p class="fieldHint">Some answers from an older room were not recorded; only available comparisons appear here.</p>':''}${history.length?`<div class="reviewSummaries">${scorecards}</div><div class="reviewRounds">${regular.map(card).join('')}</div>${extra.length?`<h3 class="reviewExtraHeading">Sudden death · ${extra.length} extra ${extra.length===1?'round':'rounds'}</h3><div class="reviewRounds">${extra.map(card).join('')}</div>`:''}`:'<p class="fieldHint">No recorded answers are available for this older game.</p>'}</section>`
+}
 function renderGameResults(){
  const s=state,auction=!s.gameMode,teams=s.teams,host=isHost(),me=mySeat(),q=s.quiz||s.journey
- const sorted=teams.map((t,i)=>({...t,seat:i})).sort((a,b)=>b.score-a.score||a.seat-b.seat)
- const winners=sorted.filter(t=>t.score===sorted[0].score)
+ const resolved=!auction&&s.gameMode==='higher-lower'&&Array.isArray(q?.winners)?q.winners:null
+ const isWinner=t=>resolved?resolved.includes(t.seat):t.score===Math.max(...teams.map(x=>x.score))
+ const sorted=teams.map((t,i)=>({...t,seat:i})).sort((a,b)=>Number(isWinner(b))-Number(isWinner(a))||b.score-a.score||a.seat-b.seat)
+ const winners=sorted.filter(isWinner)
+ const rankOf=t=>isWinner(t)?1:sorted.findIndex(x=>!isWinner(x)&&x.score===t.score)+1
  const title=s.solo?'You scored '+sorted[0].score+' / '+q.total:winners.length===1?winners[0].name+' wins!':winners.length===teams.length?'It’s a draw!':'Shared victory'
  const mode=auction?'Blind XI':s.gameMode==='career-journey'?'Career Journey':'Higher or Lower'
  const awards=auction?auctionAwards(teams,s.log):[]
- const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${t.score===sorted[0].score?'firstPlace':''}"><div class="standingTop"><span class="rank">${sorted.findIndex(x=>x.score===t.score)+1}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / 11 signings · €'+t.money+'M left':q.total+' rounds'}</small></div><div class="standingPoints"><b>${t.score}</b><small>${auction?'Effective XI points':'pts'}</small></div></div>${auction?`<details><summary>View final XI · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
- const last=auction?'':q.answer!==undefined?`<section class="lobbyPanel lastAnswer"><h2>Final round</h2>${s.gameMode==='career-journey'?journeyRoundFeedback(q,me):quizRoundFeedback(q,me)}</section>`:''
+ const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${isWinner(t)?'firstPlace':''}"><div class="standingTop"><span class="rank">${rankOf(t)}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / 11 signings · €'+t.money+'M left':q.total+' rounds'+(q.tiebreak&&isWinner(t)?' · Tiebreak winner':'')}</small></div><div class="standingPoints"><b>${t.score}</b><small>${auction?'Effective XI points':'pts'}</small></div></div>${auction?`<details><summary>View final XI · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
+ const last=auction?'':q.answer!==undefined?`<section class="lobbyPanel lastAnswer"><h2>${q.tiebreak?"Final sudden-death round":"Final round"}</h2>${s.gameMode==='career-journey'?journeyRoundFeedback(q,me):quizRoundFeedback(q,me)}</section>`:''
+ const review=s.gameMode==='higher-lower'?quizReviewMarkup(q,teams,me):''
  const transfer=auction&&s.settings?.market?`<section class="lobbyPanel"><h2>Free-agent summary</h2>${marketSummaryMarkup(s)}</section>`:'' 
- showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted XI rating':'Final score'} · ${sorted[0].score} points</p></div></div>
+ showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted XI rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
  ${last}<div class="resultsGrid ${auction?'':'quizFinalGrid'}"><section class="lobbyPanel resultsStandings"><div class="panelTitle"><h2>${s.solo?'Your result':'Final standings'}</h2><span class="statusPill">${auction?s.formation:q.total+' rounds'}</span></div>${scoreRows}</section><div class="resultsSide">${auction&&recentSale&&!s.settings?.market?'<section class="lobbyPanel finalSalePanel"><h2>Final signing</h2>'+auctionSaleFeedback(recentSale)+saleCard(recentSale,true)+'</section>':''}${auction?`<section class="lobbyPanel awardsPanel"><h2>Post-match awards</h2><div class="awardsGrid">${awards.map(([ico,label,who,metric,desc])=>`<article class="awardCard"><span class="awardIcon">${icon(ico)}</span><h3>${label}</h3><strong>${esc(metric)}</strong><div class="awardNames">${who.map(name=>`<p>${esc(name)}</p>`).join('')}</div><small>${desc}</small></article>`).join('')}</div></section>`:''}${transfer}</div></div>
- <div class="resultsActions">${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Tactics, squad balance, chemistry and position fit influence the match.</p></div>${s.simulation||isSpectator()?'':matchTacticPicker(s)}${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div></div>`,'results')
+ <div class="resultsActions">${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Tactics, squad balance, chemistry and position fit influence the match.</p></div>${s.simulation||isSpectator()?'':matchTacticPicker(s)}${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
 }
 
 const entry=$('#entry')
@@ -4179,11 +4405,11 @@ function modeScreen(){
  $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup();$('#journeyMode').onclick=()=>journeySetup()
 }
 function journeySetup(count=2,message=''){quizSetup(count,message,true)}
-function quizSetup(count=2,message='',journey=false){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions quizCountOptions">${[1,2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n===1?'Solo':n}</strong>${n===1?'':' players'}<small>${n===1?'Play on your own':(n-1)+' to invite'}</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">${count===1?'Play solo':'Create lobby'} →</button></form></div>`,'setup')
+function quizSetup(count=2,message='',journey=false,suddenDeath=false){
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions quizCountOptions">${[1,2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n===1?'Solo':n}</strong>${n===1?'':' players'}<small>${n===1?'Play on your own':(n-1)+' to invite'}</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p>${journey?'':`<div class="quizHostRules"><label class="ruleToggle" id="suddenDeathRule"><span><strong>Sudden death tiebreaker</strong><small>Only tied leaders play extra questions. After eight tied rounds, they share victory.</small></span><input id="quizSuddenDeath" type="checkbox" ${suddenDeath?'checked':''} ${count===1?'disabled':''}></label></div>`}<p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">${count===1?'Play solo':'Create lobby'} →</button></form></div>`,'setup')
  $('#backHome').onclick=modeScreen
- $('#createQuiz').onchange=()=>{$('#quizSubmit').textContent=Number(document.querySelector('input[name="players"]:checked')?.value)===1?'Play solo →':'Create lobby →'}
- $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);if(n===1){startSolo(journey?'career-journey':'higher-lower');return}flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower'})}catch(err){quizSetup(n,err.message,journey)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
+ $('#createQuiz').onchange=()=>{const solo=Number(document.querySelector('input[name="players"]:checked')?.value)===1;$('#quizSubmit').textContent=solo?'Play solo →':'Create lobby →';if(!journey){$('#quizSuddenDeath').disabled=solo;$('#suddenDeathRule').classList?.toggle('inactiveRule',solo)}}
+ $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);if(n===1){startSolo(journey?'career-journey':'higher-lower');return}flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');const tieEnabled=!journey&&!!$('#quizSuddenDeath')?.checked;try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower',suddenDeath:tieEnabled})}catch(err){quizSetup(n,err.message,journey,tieEnabled)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
 function hostScreen(count=2,budget=100,message='',options={}){
  const o=normalizeOptions(options)
@@ -4285,7 +4511,7 @@ function renderLobby(force=false){
   const status=on?((i===(state.hostSeat||0)?'Host · ':'')+(flags[i]?'Ready':'Not ready')):held?'Reconnecting':'Waiting for player'
   return `<div class="lobbySeat t${i} ${on?'present':'empty'} ${on&&flags[i]?'seatReady':''}"><div class="seatAvatar">${on?crest(i):icon('users')}</div><div class="seatInfo"><strong>${on||held?esc(t.name):'Open seat'}${mine?' <small> (you)</small>':''}</strong><span><i></i>${status}</span></div>${mine?'<button class="plain seatEdit" data-act="name" data-i="'+i+'" aria-label="Edit team name">'+icon('edit')+'</button>':host&&held&&i>0?'<button class="plain seatEdit" data-release="'+i+'">Remove</button>':''}</div>`
  }).join('')}</div><button ${isSpectator()?'hidden':''} id="readyToggle" class="readyToggle ${mineReady?'isReady':'yellow'}" aria-pressed="${mineReady}" ${online&&!isSpectator()?'':'disabled'}>${mineReady?'✓ Ready · click to unready':'✓ I’m ready'}</button><div class="inviteBlock"><label>Room code</label><div class="lobbyCode"><strong>${esc(code)}</strong><button class="plain" id="copyLobbyCode" aria-label="Copy room code">${icon('copy')}</button></div><button id="copyLobbyLink" class="entryChoice compact" ${location.protocol==='file:'?'hidden':''}><span>${icon('invite')} Copy invite link</span><span>→</span></button>${host&&!online&&typeof transportRetry==='function'?'<button id="retryLobby" class="plain">Retry connection</button>':''}<small>Extra friends can enter the code and select Watch as spectator.</small><small id="lobbyConnection">${typeof lobbyConnectionHint==='function'?esc(lobbyConnectionHint()):'Share the code or link with your friends.'}</small></div>
- </section>${quiz?`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>How to play</h2><span class="statusPill">10 rounds</span></div><p>${journey?'Clubs reveal one at a time in career order. Type a player’s name or common surname. The first correct answer earns one point; no point if time expires. Seven long careers, then three short ones.':'Compare the mystery statistic against the visible one. Everyone chooses Higher or Lower privately; answers reveal when everyone locks in or the timer expires.'}</p><p class="fieldHint">Most correct answers wins. Equal scores share first place.</p>${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start game':startLabel} →</button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}</section>`:`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(allConnected?'Choose the same formation for every manager. Changing it resets readiness.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
+ </section>${quiz?`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>How to play</h2><span class="statusPill">10 rounds</span></div><p>${journey?'Clubs reveal one at a time in career order. Type a player’s name or common surname. The first correct answer earns one point; no point if time expires. Seven long careers, then three short ones.':'Compare the mystery statistic against the visible one. Everyone chooses Higher or Lower privately; answers reveal when everyone locks in or the timer expires.'}</p><p class="fieldHint">${!journey&&state.quizSuddenDeath?'Sudden death enabled: after 10 rounds, tied leaders answer fresh questions until one wins, or share victory after eight extra rounds.':'Most correct answers wins. Equal scores share first place.'}</p>${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start game':startLabel} →</button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}</section>`:`<section class="lobbyPanel formationPanel"><div class="panelTitle"><h2>Formation</h2><span class="statusPill">${host?'Host selects':'Host’s choice'}</span></div><p class="formationHelp">${host?(allConnected?'Choose the same formation for every manager. Changing it resets readiness.':'Formation selection unlocks when every manager is connected.'):'All managers build an XI in the selected formation.'}</p>
  <div class="formationGrid">${Object.keys(formations).map(f=>{
   let allowed=enabled.includes(f),selected=!randomShape&&f===shape
   return `<button class="shapeCard ${selected?'selected':''}" data-formation="${f}" ${host&&allConnected&&allowed&&!randomShape?'':'disabled'} aria-pressed="${selected}" title="${allowed?labels[f]:'Not enough eligible players for this formation'}">${fieldDiagram(f,true)}<span><strong>${f}</strong><small>${allowed?labels[f]:'Unavailable'}</small></span>${selected?'<i>✓</i>':''}</button>`
