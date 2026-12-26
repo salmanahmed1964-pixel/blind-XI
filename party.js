@@ -191,12 +191,26 @@ function revealQuiz(g){
  if(finished)q.winners=q.contenders.slice()
  q.phase=finished?'finished':'reveal';q.deadline=0
 }
+// Derive streaks from resolved regular rounds, never from locked or future guesses.
+function quizStreaks(g){
+ const history=g.quiz?.history||[]
+ return g.teams.map((_,i)=>{
+  let streak=0
+  for(let n=history.length-1;n>=0;n--){
+   const r=history[n]
+   if(r.tiebreak)continue
+   if(r.guesses[i]!==r.correct)break
+   streak++
+  }
+  return streak
+ })
+}
 function quizView(g){
  const q=g.quiz
  if(!q)return null
  const {label,metric,context,a,b,known,answer}=q.questions[q.round],tie=q.round>=QUIZ_REGULAR_ROUNDS
  const eligible=q.phase==='guess'?quizEligible(g):(q.history?.at(-1)?.round===q.round+1?q.history.at(-1).eligible:quizEligible(g))
- return {id:q.id,round:q.round+1,total:QUIZ_REGULAR_ROUNDS,phase:q.phase,scores:q.scores.slice(),locked:q.guesses.map(x=>x!==null),eligible,deadline:q.deadline,label,metric,context,a,b,known,tiebreak:tie,tiebreakRound:tie?q.round-QUIZ_REGULAR_ROUNDS+1:0,tiebreakLimit:QUIZ_TIE_LIMIT,nextTiebreak:q.phase==='reveal'&&q.round>=QUIZ_REGULAR_ROUNDS-1,contenders:(q.contenders||[]).slice(),...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{}),...(q.phase==='finished'?{history:(q.history||[]).map(x=>({...x,guesses:x.guesses.slice(),eligible:x.eligible.slice()})),winners:q.winners||g.teams.map((_,i)=>i).filter(i=>q.scores[i]===Math.max(...q.scores))}:{})}
+ return {id:q.id,round:q.round+1,total:QUIZ_REGULAR_ROUNDS,phase:q.phase,scores:q.scores.slice(),streaks:quizStreaks(g),locked:q.guesses.map(x=>x!==null),eligible,deadline:q.deadline,label,metric,context,a,b,known,tiebreak:tie,tiebreakRound:tie?q.round-QUIZ_REGULAR_ROUNDS+1:0,tiebreakLimit:QUIZ_TIE_LIMIT,nextTiebreak:q.phase==='reveal'&&q.round>=QUIZ_REGULAR_ROUNDS-1,contenders:(q.contenders||[]).slice(),...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{}),...(q.phase==='finished'?{history:(q.history||[]).map(x=>({...x,guesses:x.guesses.slice(),eligible:x.eligible.slice()})),winners:q.winners||g.teams.map((_,i)=>i).filter(i=>q.scores[i]===Math.max(...q.scores))}:{})}
 }
 function quizRoomView(g){
  return {...roomMeta(g),gameMode:'higher-lower',quizSuddenDeath:!!g.quizSuddenDeath,phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}

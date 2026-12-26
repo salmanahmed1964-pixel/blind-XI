@@ -1127,3 +1127,37 @@ button,input,select,textarea{font-family:var(--font)}
 .reviewExtraHeading{margin:22px 0 12px;font:750 1.2rem/1.3 var(--heading);color:#f0db9b}
 @media(max-width:700px){.reviewRounds{grid-template-columns:1fr}.suddenDeathBanner{align-items:flex-start;flex-direction:column;gap:5px}.quizReviewRound{padding:12px}.reviewValues b{font-size:1.35rem}.reviewSummaries{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:370px){.reviewSummaries{grid-template-columns:1fr}.reviewValues{gap:6px}.reviewValues>div{padding:9px 8px}.reviewChoice{padding:7px}}
+
+/* Quiz reactions: small, local, once per resolved round. */
+.quizRevealRight{border-color:#7caa57;background:linear-gradient(145deg,#243e29,#1c3023)}
+.quizRevealGlow{animation:quizRevealGlow .85s ease-out both}
+@keyframes quizRevealGlow{0%{border-color:#dbff9b;box-shadow:0 0 0 2px #c9f8829c,inset 0 0 35px #b9f36c38,0 0 24px #b9f36c38}100%{border-color:#7caa57;box-shadow:none}}
+.quizStreak{display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin-top:6px;padding:3px 8px;border:1px solid #648c45;border-radius:999px;background:#273b25;color:#dcf5a7;font-size:.77rem;font-weight:750;line-height:1.3;white-space:nowrap}
+.quizStreak>span{color:#e6f7a4}
+.quizManager .roundScoreValue,.standingPoints .roundScoreValue{font-variant-numeric:tabular-nums}
+.quizPointFlight{position:fixed;z-index:45;pointer-events:none;white-space:nowrap;font:850 1.25rem/1 var(--heading);color:#e0ffac;background:#1d3827;border:1px solid #a9d56d;box-shadow:0 3px 12px #0006;border-radius:999px;padding:6px 9px;animation:quizPointFlight .78s cubic-bezier(.26,.68,.39,1) both}
+@keyframes quizPointFlight{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}13%{opacity:1;transform:translate(-50%,calc(-50% - 12px)) scale(1)}83%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--point-x)),calc(-50% + var(--point-y))) scale(.73)}}
+.journeyRevealCard{perspective:850px;margin:8px 0 12px}
+.journeyRevealInner{display:grid;transform-style:preserve-3d;transform:rotateX(180deg)}
+.journeyRevealFront,.journeyRevealBack{grid-area:1/1;display:grid;place-items:center;min-height:74px;padding:13px 15px;margin:0;border:1px solid #65884f;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;overflow-wrap:anywhere}
+.journeyRevealFront{background:#1b2e22;color:#b4c4b6;font-size:1rem;font-weight:750}
+.journeyRevealBack{background:linear-gradient(145deg,#29422a,#1b3022);color:#e5f9d4;transform:rotateX(180deg);font-size:clamp(1.37rem,3vw,2.2rem)!important;line-height:1.18}
+.journeyFlip .journeyRevealInner{animation:journeyCardFlip .52s cubic-bezier(.25,.7,.3,1) both}
+@keyframes journeyCardFlip{from{transform:rotateX(0)}to{transform:rotateX(180deg)}}
+.journeyRoundWinner{display:flex;align-items:center;gap:10px;margin-top:14px;padding:11px 13px;border:1px solid #719850;border-radius:12px;background:#203a26}
+.journeyRoundWinner>div{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.journeyRoundWinner small{font-size:.78rem;color:#c1d2b5}
+.journeyRoundWinner strong{color:#e4f9c9;font-size:1.03rem}
+.journeyRoundWinner>b{white-space:nowrap;color:var(--accent);font-size:.9rem}
+.quizManager.journeyManagerWinner{padding:12px 10px;border:1px solid #85b35d;border-radius:12px;background:#253a28;box-shadow:inset 3px 0 #bceb82}
+.standingCard.journeyManagerWinner{border-color:#85b35d;box-shadow:inset 3px 0 #bceb82}
+.journeyTimelineHeading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:20px 0 0}
+.journeyTimelineHeading h3{font-size:1.04rem;margin:0}.journeyTimelineHeading span{color:#b6cbbd;font-size:.82rem}
+.journeyNewClub{animation:journeyClubReveal .45s ease-out both;animation-delay:var(--club-delay,0ms)}
+@keyframes journeyClubReveal{from{opacity:.25;transform:translateY(7px);border-color:#b9e779}to{opacity:1;transform:none}}
+.finalRoundReaction .quizRevealGlow,.finalRoundReaction .journeyFlip .journeyRevealInner{animation-delay:700ms}
+.finalRoundReaction .journeyNewClub{animation-delay:calc(700ms + var(--club-delay,0ms))}
+.lastAnswer .quizCompare{max-width:700px;margin-top:12px}
+.lastAnswer .journeyTimeline{margin-bottom:0}
+@media(max-width:550px){.quizStreak{font-size:.73rem}.journeyRevealFront,.journeyRevealBack{min-height:65px;padding:10px}.journeyRoundWinner{padding:10px}.journeyRoundWinner strong{font-size:.94rem}.journeyRoundWinner>b{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.quizRevealGlow,.journeyFlip .journeyRevealInner,.journeyNewClub{animation:none!important}.quizPointFlight{display:none!important;animation:none!important}.journeyRevealInner{transform:rotateX(180deg)}}

@@ -129,14 +129,86 @@ function journeyRoundFeedback(q,me){
  if(q.winner===null)return roundFeedback(q.wrong?'incorrect':'neutral','Time’s up!','The correct answer was '+q.answer+'.','0 points')
  return roundFeedback('incorrect','Round lost',state.teams[q.winner].name+' guessed '+q.answer+' first.','0 points')
 }
+// Reveal animations run only once per room/game/round, even when a sync or
+// reaction re-renders the page. All final values remain visible without motion.
+const roundReactionKeys={quiz:'',journey:''}
+function freshRoundReaction(kind,q){
+ if(!q||q.phase==='guess')return false
+ const key=JSON.stringify([code??'solo',q.id,q.round])
+ if(roundReactionKeys[kind]===key)return false
+ roundReactionKeys[kind]=key
+ return true
+}
+function quizStreakBadge(q,i){
+ const n=q.streaks?.[i]||0
+ return n>=3?`<span class="quizStreak" title="${n} consecutive correct regular answers"><span aria-hidden="true">⚡</span> ${n} in a row</span>`:''
+}
+function quizEarnedPoint(q,i){
+ return q.phase!=='guess'&&!q.tiebreak&&q.guesses?.[i]===q.correct
+}
+function roundScoreValue(value,seat,earned,animate){
+ return `<b class="roundScoreValue${earned?' roundPointEarned':''}" ${earned&&animate?'data-round-point="'+seat+'"':''}>${value}</b>`
+}
+function quizComparison(q,me,fresh){
+ const live=q.phase==='guess',metric=q.metric||'total'
+ const right=!live&&(isSpectator()?q.eligible?.some(i=>q.guesses[i]===q.correct):q.guesses?.[me]===q.correct)
+ return `<div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h3>${esc(q.a)}</h3><strong>${q.known}</strong><small class="statUnit">${esc(metric)}</small></div><span class="quizVs">VS</span><div class="quizCard mysteryStat ${right?'quizRevealRight':''} ${right&&fresh?'quizRevealGlow':''}"><small>${live?'Your challenge':'Revealed statistic · '+(q.correct==='higher'?'↑ Higher':'↓ Lower')}</small><h3>${esc(q.b)}</h3><strong ${live?'':'id="roundRevealValue" aria-label="'+q.answer+'"'}>${live?'?':q.answer}</strong><small class="statUnit">${esc(metric)}</small></div></div>`
+}
+function playQuizReaction(q,fresh,final=false){
+ if(!fresh||typeof requestAnimationFrame!=='function'||typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const value=$('#roundRevealValue')
+ if(!value||!value.isConnected)return
+ const delay=final?700:0
+ const run=()=>{
+  if(!value.isConnected)return
+  const answer=Number(q.answer)
+  if(Number.isFinite(answer)&&answer>=0){
+   value.textContent='0'
+   let start
+   const tick=now=>{
+    if(!value.isConnected)return
+    if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){value.textContent=String(answer);return}
+    start??=now
+    const t=Math.min(1,(now-start)/650),progress=1-Math.pow(1-t,3)
+    value.textContent=String(t===1?answer:Math.round(answer*progress))
+    if(t<1)requestAnimationFrame(tick)
+   }
+   requestAnimationFrame(tick)
+  }
+  // A point travels from the revealed number to the earning manager's score.
+  // Using a fixed layer keeps it clear of cards and responsive layouts.
+  if(!document.createElement||!value.getBoundingClientRect)return
+  const origin=value.getBoundingClientRect(),points=[...document.querySelectorAll('[data-round-point]')]
+  points.forEach((target,index)=>{
+   const dest=target.getBoundingClientRect(),point=document.createElement('span')
+   const sx=origin.left+origin.width/2,sy=origin.top+origin.height/2,tx=dest.left+dest.width/2,ty=dest.top+dest.height/2
+   point.className='quizPointFlight';point.textContent='+1';point.setAttribute('aria-hidden','true')
+   point.style.left=sx+'px';point.style.top=sy+'px';point.style.setProperty('--point-x',(tx-sx)+'px');point.style.setProperty('--point-y',(ty-sy)+'px')
+   point.style.animationDelay=(index*45)+'ms'
+   document.body.appendChild(point)
+   const remove=()=>point.remove()
+   point.addEventListener('animationend',remove,{once:true});setTimeout(remove,1000+index*45)
+  })
+ }
+ if(delay){value.textContent='0';setTimeout(run,delay)}else run()
+}
+function journeyRevealName(q,fresh){
+ return `<div class="journeyRevealCard ${fresh?'journeyFlip':''}"><div class="journeyRevealInner"><div class="journeyRevealFront" aria-hidden="true">Mystery footballer</div><h2 class="quizQuestion journeyRevealBack">${esc(q.answer)}</h2></div></div>`
+}
+function journeyWinnerMarkup(q){
+ return q.winner===null||!Number.isInteger(q.winner)?'':`<div class="journeyRoundWinner"><span class="quizAvatar t${q.winner}">${crest(q.winner)}</span><div><small>Round winner</small><strong>${state.solo?'You guessed correctly!':esc(state.teams[q.winner].name)+' guessed first!'}</strong></div><b>+1 PT</b></div>`
+}
+function journeyTimelineMarkup(q,live,fresh){
+ return `${live?'':'<div class="journeyTimelineHeading"><h3>Complete club journey</h3><span>'+q.clubCount+' permanent senior '+(q.clubCount===1?'club':'clubs')+'</span></div>'}<div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'} ${!live&&fresh&&i>=q.shown?'journeyNewClub':''}" ${!live&&fresh&&i>=q.shown?'style="--club-delay:'+Math.min(180,(i-q.shown)*45)+'ms"':''}><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':!live&&i===q.clubCount-1?'Last listed club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>`
+}
 function renderQuiz(){
- const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished'
+ const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('quiz',q)
  const metric=q.metric||'total',context=q.context||q.label,eligible=q.eligible||state.teams.map((_,i)=>i)
  const canAnswer=!isSpectator()&&eligible.includes(me)&&!q.locked[me]&&online
  const scoreRows=state.teams.map((t,i)=>{
   const plays=eligible.includes(i),right=!live&&q.guesses[i]===q.correct
   const status=!plays?'Watching tiebreaker':live?(q.locked[i]?'Locked in':'Choosing…'):right?'Correct':q.guesses[i]===null?'No answer':'Incorrect'
-  return `<div class="quizManager ${!plays?'quizEliminated':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${live||!plays?'':right?'correctAnswer':q.guesses[i]===null?'':'incorrectAnswer'}">${status}</small></div><b>${q.scores[i]}</b></div>`
+  return `<div class="quizManager ${!plays?'quizEliminated':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${live||!plays?'':right?'correctAnswer':q.guesses[i]===null?'':'incorrectAnswer'}">${status}</small>${quizStreakBadge(q,i)}</div>${roundScoreValue(q.scores[i],i,quizEarnedPoint(q,i),fresh)}</div>`
  }).join('')
  const roundLabel=q.tiebreak?'Sudden death':'Round',roundNumber=q.tiebreak?q.tiebreakRound:q.round,roundTotal=q.tiebreak?q.tiebreakLimit:q.total
  const nextLabel=q.nextTiebreak?(q.tiebreak?'Next tiebreak question':'Start sudden death'):'Next round'
@@ -145,10 +217,11 @@ function renderQuiz(){
  ${q.tiebreak?`<div class="suddenDeathBanner"><strong>Sudden death</strong><span>Only tied leaders answer. A correct subset advances; if everyone is right or wrong, all remaining contenders continue. Regular scores stay fixed.</span></div>`:''}
  ${live?`<div class="quizTimer" id="quizTimer"><div class="timerHeading"><span>Time remaining</span><strong id="quizClock">20<small>s</small></strong></div><div class="quizTrack" id="quizTrack" role="progressbar" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20"><i id="quizTimerFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round revealed'}</span><span>${roundNumber} / ${roundTotal} ${q.tiebreak?'tiebreak rounds':'rounds'}</span></div>`}
  <div class="quizLayout"><section class="lobbyPanel quizBoard"><div class="quizPrompt"><span class="quizCategory">${esc(q.label)}</span><h2 class="quizQuestion">Does <em>${esc(q.b)}</em> have ${q.metric?'more or fewer '+esc(metric):'a higher or lower total'} than ${esc(q.a)}?</h2><p class="quizContext">${esc(context)}</p></div>
- <div class="quizCompare"><div class="quizCard"><small>Known statistic</small><h3>${esc(q.a)}</h3><strong>${q.known}</strong><small class="statUnit">${esc(metric)}</small></div><span class="quizVs">VS</span><div class="quizCard mysteryStat"><small>${live?'Your challenge':'Revealed statistic'}</small><h3>${esc(q.b)}</h3><strong>${live?'?':q.answer}</strong><small class="statUnit">${esc(metric)}</small></div></div>
+ ${quizComparison(q,me,fresh)}
  ${live?`<div class="quizChoices"><button class="quizChoice" data-guess="1" ${canAnswer?'':'disabled'}><b>↑</b> Higher</button><button class="quizChoice" data-guess="0" ${canAnswer?'':'disabled'}><b>↓</b> Lower</button></div><p class="answerStatus" role="status">${waiting}</p>`:`${quizRoundFeedback(q,me)}${q.nextTiebreak&&!q.tiebreak?'<p class="suddenDeathBanner">The leaders are tied. Sudden death will decide the winner.</p>':''}${host?`<button class="yellow flowSubmit" id="quizNext">${done?'Return to lobby':nextLabel} →</button>`:'<p>Waiting for the host…</p>'}`}</section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${q.tiebreak?'Regular-round scores':'1 point / correct'}</span></div>${scoreRows}</section></div></div>`,'quiz')
  document.querySelectorAll('[data-guess]').forEach(b=>b.onclick=()=>send('quizGuess',undefined,q.id+':'+(q.round-1),Number(b.dataset.guess)))
  if($('#quizNext'))$('#quizNext').onclick=()=>send(done?'reset':'quizNext')
+ playQuizReaction(q,fresh)
  updateQuizClock()
 }
 function updateQuizClock(){
@@ -166,16 +239,16 @@ if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 // Race mode. Preserve the draft when a rival guesses or the next club appears.
 let journeyDraft='',journeyToken='',journeyFocus=false
 function renderJourney(){
- const q=state.journey,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished'
+ const q=state.journey,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('journey',q)
  const token=q.id+':'+(q.round-1),key=code+':'+token
  if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
  else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
  const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
- const scoreRows=state.teams.map((t,i)=>`<div class="quizManager"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${!live&&q.winner===i?'correctAnswer':!live&&q.winner!==null?'incorrectAnswer':''}">${!live&&q.winner===i?'Correct · +1 point':live?'In the race':q.winner===null?'No point':'Round lost'}</small></div><b>${q.scores[i]}</b></div>`).join('')
+ const scoreRows=state.teams.map((t,i)=>`<div class="quizManager ${!live&&q.winner===i?'journeyManagerWinner':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${!live&&q.winner===i?'correctAnswer':!live&&q.winner!==null?'incorrectAnswer':''}">${!live&&q.winner===i?'Correct · +1 point':live?'In the race':q.winner===null?'No point':'Round lost'}</small></div><b>${q.scores[i]}</b></div>`).join('')
  showEntry(`<div class="quizWrap journeyWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
  ${live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
- <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span><h2 class="quizQuestion">${live?'Who is this footballer?':esc(q.answer)}</h2><div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>
- ${live?'':journeyRoundFeedback(q,me)}<div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'}"><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>
+ <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span>${live?'<h2 class="quizQuestion">Who is this footballer?</h2>':journeyRevealName(q,fresh)}<div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>
+ ${live?'':journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)}${journeyTimelineMarkup(q,live,fresh)}
  ${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}
  ${live?(isSpectator()?'<p class="wait">Watching the managers guess…</p>':`<form id="journeyForm" class="journeyForm">${q.wrong?roundFeedback('incorrect','Not quite — try again!','You can keep guessing as more clues appear. Small spelling errors are accepted.'):''}<label for="journeyAnswer">Your guess</label><div><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" spellcheck="false" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div>${q.wrong?'':`<p id="journeyStatus" role="status">${state.solo?'Guess before time runs out.':'First correct answer wins this round.'}</p>`}</form>`):`${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p>Waiting for the host…</p>'}`}
  </section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${state.solo?'1 point / correct':'First to answer'}</span></div>${scoreRows}</section></div><p class="journeyFoot">Permanent first-team clubs through December 2024; loan-only spells and repeats excluded.</p></div>`,'journey')
@@ -255,6 +328,7 @@ function quizReviewMarkup(q,teams,me){
 }
 function renderGameResults(){
  const s=state,auction=!s.gameMode,teams=s.teams,host=isHost(),me=mySeat(),q=s.quiz||s.journey
+ const quizMode=s.gameMode==='higher-lower',journeyMode=s.gameMode==='career-journey',fresh=!auction&&freshRoundReaction(quizMode?'quiz':'journey',q)
  const resolved=!auction&&s.gameMode==='higher-lower'&&Array.isArray(q?.winners)?q.winners:null
  const isWinner=t=>resolved?resolved.includes(t.seat):t.score===Math.max(...teams.map(x=>x.score))
  const sorted=teams.map((t,i)=>({...t,seat:i})).sort((a,b)=>Number(isWinner(b))-Number(isWinner(a))||b.score-a.score||a.seat-b.seat)
@@ -263,11 +337,12 @@ function renderGameResults(){
  const title=s.solo?'You scored '+sorted[0].score+' / '+q.total:winners.length===1?winners[0].name+' wins!':winners.length===teams.length?'It’s a draw!':'Shared victory'
  const mode=auction?'Blind XI':s.gameMode==='career-journey'?'Career Journey':'Higher or Lower'
  const awards=auction?auctionAwards(teams,s.log):[]
- const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${isWinner(t)?'firstPlace':''}"><div class="standingTop"><span class="rank">${rankOf(t)}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / 11 signings · €'+t.money+'M left':q.total+' rounds'+(q.tiebreak&&isWinner(t)?' · Tiebreak winner':'')}</small></div><div class="standingPoints"><b>${t.score}</b><small>${auction?'Effective XI points':'pts'}</small></div></div>${auction?`<details><summary>View final XI · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
- const last=auction?'':q.answer!==undefined?`<section class="lobbyPanel lastAnswer"><h2>${q.tiebreak?"Final sudden-death round":"Final round"}</h2>${s.gameMode==='career-journey'?journeyRoundFeedback(q,me):quizRoundFeedback(q,me)}</section>`:''
+ const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${isWinner(t)?'firstPlace':''} ${journeyMode&&q.winner===t.seat?'journeyManagerWinner':''}"><div class="standingTop"><span class="rank">${rankOf(t)}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / 11 signings · €'+t.money+'M left':q.total+' rounds'+(q.tiebreak&&isWinner(t)?' · Tiebreak winner':'')}</small>${quizMode?quizStreakBadge(q,t.seat):journeyMode&&q.winner===t.seat?'<small class="correctAnswer">Final round winner</small>':''}</div><div class="standingPoints">${quizMode?roundScoreValue(t.score,t.seat,quizEarnedPoint(q,t.seat),fresh):'<b>'+t.score+'</b>'}<small>${auction?'Effective XI points':'pts'}</small></div></div>${auction?`<details><summary>View final XI · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
+ const last=auction?'':q.answer!==undefined?`<section class="lobbyPanel lastAnswer ${fresh?'finalRoundReaction':''}"><h2>${q.tiebreak?"Final sudden-death round":"Final round"}</h2>${journeyMode?journeyRevealName(q,fresh)+journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)+journeyTimelineMarkup(q,false,fresh):quizComparison(q,me,fresh)+quizRoundFeedback(q,me)}</section>`:''
  const review=s.gameMode==='higher-lower'?quizReviewMarkup(q,teams,me):''
  const transfer=auction&&s.settings?.market?`<section class="lobbyPanel"><h2>Free-agent summary</h2>${marketSummaryMarkup(s)}</section>`:'' 
  showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted XI rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
  ${last}<div class="resultsGrid ${auction?'':'quizFinalGrid'}"><section class="lobbyPanel resultsStandings"><div class="panelTitle"><h2>${s.solo?'Your result':'Final standings'}</h2><span class="statusPill">${auction?s.formation:q.total+' rounds'}</span></div>${scoreRows}</section><div class="resultsSide">${auction&&recentSale&&!s.settings?.market?'<section class="lobbyPanel finalSalePanel"><h2>Final signing</h2>'+auctionSaleFeedback(recentSale)+saleCard(recentSale,true)+'</section>':''}${auction?`<section class="lobbyPanel awardsPanel"><h2>Post-match awards</h2><div class="awardsGrid">${awards.map(([ico,label,who,metric,desc])=>`<article class="awardCard"><span class="awardIcon">${icon(ico)}</span><h3>${label}</h3><strong>${esc(metric)}</strong><div class="awardNames">${who.map(name=>`<p>${esc(name)}</p>`).join('')}</div><small>${desc}</small></article>`).join('')}</div></section>`:''}${transfer}</div></div>
  <div class="resultsActions">${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Tactics, squad balance, chemistry and position fit influence the match.</p></div>${s.simulation||isSpectator()?'':matchTacticPicker(s)}${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
+ if(quizMode)playQuizReaction(q,fresh,true)
 }
