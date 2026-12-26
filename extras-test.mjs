@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {action,view,createLobby,formationLayout,eligibleFormations,poolFor,advanceClock,reversePrice,pool,isFreeAgentUpgrade,freeAgentPrice} from './dist/engine.mjs'
+import {action,view,createLobby,formationLayout,eligibleFormations,poolFor,advanceClock,reversePrice,pool,isFreeAgentUpgrade,freeAgentPrice,positionPenalty} from './dist/engine.mjs'
 const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const call=(g,type,props={},now=Date.now())=>action(g,props.role??-1,{...props,type,rev:g.revision},now)
 const start=(n,options)=>{const g=createLobby(n,100,options);assert.ok(g,JSON.stringify(options));g.linked=true;readyAll(g);assert.equal(call(g,'start',{ready:true}),undefined);return g}
@@ -56,7 +56,7 @@ for(const n of [2,3,4])for(const options of [{},{era:'classic'},{era:'modern'},{
   assert.ok(!updated.marketCandidates.some(p=>p.name===a.want.name||p.name===a.give.name))
   assert.equal(updated.teams[i].money,t.money-a.fee)
   for(let k=0;k<n;k++)if(k!==i){assert.deepEqual(updated.teams[k].players,state.teams[k].players);assert.equal(updated.teams[k].money,state.teams[k].money)}
-  assert.equal(updated.teams[i].score,t.score+a.want.rating-a.give.rating)
+  assert.equal(updated.teams[i].score,t.score+a.want.rating-a.give.rating+positionPenalty(a.give.naturalPos||a.give.pos,a.give.pos))
   assert.equal(updated.teams.reduce((sum,t)=>sum+t.money,0),initial-totalSpent)
   assert.ok(updated.teams.every(t=>t.players.length===11))
   assert.equal(new Set(updated.teams.flatMap(t=>t.players.map(p=>p.name))).size,n*11)

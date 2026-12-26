@@ -8,6 +8,8 @@ undo:'<path d="M3 4v7h7M4 10a9 9 0 1 1 1 8"/>',
 next:'<path fill="currentColor" d="m5 5 10 7-10 7z"/><path d="M19 5v14"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',
 bulb:'<path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 3h4m-3 2h2"/>',
+pause:'<path d="M9 5v14M15 5v14"/>',
+play:'<path d="m8 5 12 7-12 7Z"/>',
 clock:'<path d="M3 4v6h6M4 9a9 9 0 1 1 0 7m8-9v6l4 2"/>',
 close:'<path d="m5 5 14 14M19 5 5 19"/>',
 users:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 5q6 3 0 6m2 4q4 0 4 5"/>',
@@ -26,7 +28,7 @@ function shirt(i,filled){
 }
 function activeManager(i){
  if(state.phase==='market')return state.marketTurn===i
- if(state.phase!=='auction'||!state.duel||state.sold)return false
+ if(state.phase!=='auction'||!state.duel||state.sold||state.paused)return false
  return state.settings?.mode==='reverse'?state.teams[i].open&&state.teams[i].max>=livePrice():state.turn===i
 }
 function teamKitStyle(i){
@@ -36,6 +38,7 @@ function teamKitStyle(i){
 function teamAuctionStatus(i){
  const t=state.teams[i]
  if(state.phase==='market')return state.marketTurn===i?{text:'Free-agent turn',dim:false}:{text:'Waiting',dim:false}
+ if(state.paused)return {text:'Auction paused',dim:false}
  if(state.sold||state.done||state.phase!=='auction')return {text:t.players.length===11?'XI complete':'Lineup',dim:false}
  if(t.players.length===11)return {text:'XI complete',dim:true}
  const reverse=state.settings?.mode==='reverse',need=reverse?livePrice():(state.bid||0)+1
@@ -48,8 +51,8 @@ function teamAuctionStatus(i){
  return {text:'Eligible',dim:false}
 }
 let squadViewRoom=null,squadViews={},squadRailOffset=0
-function currentSquadView(i){return squadViews[i]||'pitch'}
-function teamInfo(t,p){return t.playerInfo?.find(x=>x.name===p?.name)||{name:p?.name,naturalPos:p?.naturalPos||p?.pos,penalty:p?.wildcard?3:0,clubs:[],nation:null,tier:null}}
+function currentSquadView(i){return squadViews[i]||(typeof matchMedia==='function'&&matchMedia('(max-width: 600px)').matches?'list':'pitch')}
+function teamInfo(t,p){return t.playerInfo?.find(x=>x.name===p?.name)||{name:p?.name,naturalPos:p?.naturalPos||p?.pos,penalty:p?positionPenalty(p.naturalPos||p.pos,p.pos):0,clubs:[],nation:null,tier:null}}
 function squadSlots(t){
  const shape=state.formation||'4-3-3',rows=formations[shape]||formations['4-3-3'],roster=t.players.slice(),slots=[]
  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){
@@ -94,25 +97,25 @@ function teamPosClass(t,s,status){
 }
 function slotButton(t,i,s,links,status,sale){
  const p=s.p,linkCount=links.filter(l=>l.a===s||l.b===s).length
- const title=p?`${p.name} · ${p.rating} OVR · €${p.price}M${p.wildcard?' · Wildcard ('+s.info.naturalPos+')':''}${linkCount?' · '+linkCount+' chemistry links':''}`:names[s.pos]+(s.pos===state.pos&&!status.dim&&!state.sold?' · current lot':'')
- return `<button class="slot ${teamPosClass(t,s,status)}${sale&&p?.name===sale.name?' slotNew':''}" style="left:${s.x}%;top:${s.y}%;width:${s.width}%" data-act="${p?'playerInfo':'roster'}" data-i="${i}" data-slot="${s.index}" ${p?'data-player="'+esc(p.name)+'"':''} title="${esc(title)}" aria-label="${esc(title)}"><span class="slotMeta"><b>${s.label}</b>${p?.wildcard?'<i title="Wildcard">★</i>':''}</span>${shirt(i,p?.rating)}${p?`<span class="slotName">${esc(p.name.split(' ').at(-1))}</span><span class="slotPrice">€${p.price}M${linkCount?'<i class="linkDot" aria-label="'+linkCount+' chemistry links"></i>':''}</span>`:''}</button>`
+ const title=p?`${p.name} · ${p.rating} natural OVR${s.info.penalty?' · '+effectiveRating(p)+' effective OVR':''} · €${p.price}M${p.wildcard?' · Wildcard ('+s.info.naturalPos+')':''}${linkCount?' · '+linkCount+' chemistry links':''}`:names[s.pos]+(s.pos===state.pos&&!status.dim&&!state.sold?' · current lot':'')
+ return `<button class="slot ${teamPosClass(t,s,status)}${sale&&p?.name===sale.name?' slotNew':''}" style="left:${s.x}%;top:${s.y}%;width:${s.width}%" data-act="${p?'playerInfo':'roster'}" data-i="${i}" data-slot="${s.index}" ${p?'data-player="'+esc(p.name)+'"':''} title="${esc(title)}" aria-label="${esc(title)}"><span class="slotMeta"><b>${s.label}</b>${p?.wildcard?'<i title="Wildcard">★</i>':''}</span>${shirt(i,p?effectiveRating(p):null)}${p?`<span class="slotName">${esc(p.name.split(' ').at(-1))}</span><span class="slotPrice">€${p.price}M${linkCount?'<i class="linkDot" aria-label="'+linkCount+' chemistry links"></i>':''}</span>`:''}</button>`
 }
 function squadListMarkup(t,i,slots,status){
- return `<div class="squadList" data-squad-list ${currentSquadView(i)==='list'?'':'hidden'}>${slots.map(s=>`<button class="squadListRow ${teamPosClass(t,s,status)}" data-act="${s.p?'playerInfo':'roster'}" data-i="${i}" ${s.p?'data-player="'+esc(s.p.name)+'"':''}><span class="listPos">${s.label}</span><span class="listPlayer">${s.p?esc(s.p.name)+(s.p.wildcard?' ★':''):'<span class="vacantText">Open slot</span>'}</span><b>${s.p?s.p.rating:'—'}</b><span class="listPrice">${s.p?'€'+s.p.price+'M':'—'}</span></button>`).join('')}</div>`
+ return `<div class="squadList" data-squad-list ${currentSquadView(i)==='list'?'':'hidden'}>${slots.map(s=>`<button class="squadListRow ${teamPosClass(t,s,status)}" data-act="${s.p?'playerInfo':'roster'}" data-i="${i}" ${s.p?'data-player="'+esc(s.p.name)+'"':''}><span class="listPos">${s.label}</span><span class="listPlayer">${s.p?esc(s.p.name)+(s.p.wildcard?' ★':''):'<span class="vacantText">Open slot</span>'}</span><b>${s.p?effectiveRating(s.p):'—'}</b><span class="listPrice">${s.p?'€'+s.p.price+'M':'—'}</span></button>`).join('')}</div>`
 }
 function teamHeader(t,i,status,sale){
- const max=t.budgetStart||state.budget||1,pct=Math.max(0,Math.min(100,t.money/max*100)),avg=t.players.length?(t.score/t.players.length).toFixed(1):'—'
+ const max=t.budgetStart||state.budget||1,pct=Math.max(0,Math.min(100,t.money/max*100)),avg=t.players.length?(t.score/t.players.length).toFixed(1):'—',rawAvg=t.players.length?((t.rawScore??t.score)/t.players.length).toFixed(1):'—'
  const moneyColor=pct>50?'budgetHealthy':pct>20?'budgetLow':'budgetCritical'
- return `<div class="identity squadIdentity"><div class="teamBadge ${sale?'badgeSigned':''}">${crest(i)}</div><div class="teamIdentityText"><div class="teamname">${esc(t.name)}${state.linked&&i===mySeat()?'<small class="youMarker">YOU</small>':''}</div><small class="teamSub">${esc(state.formation||'4-3-3')} · ${t.players.length}/11 signed</small></div>${ownsTeam(i)?`<div class="teamEditTools"><button class="edit" data-act="name" data-i="${i}" aria-label="Rename ${esc(t.name)}" title="Rename team">${icon('edit')}</button><button class="edit" data-act="kitPicker" data-i="${i}" title="Kit color" aria-label="Change kit color"><i class="kitSwatch" aria-hidden="true"></i></button></div>`:''}</div>
+ return `<div class="identity squadIdentity"><div class="teamBadge ${sale?'badgeSigned':''}">${crest(i)}</div><div class="teamIdentityText"><div class="teamname">${esc(t.name)}${state.linked&&i===mySeat()?'<small class="youMarker">You</small>':''}</div><small class="teamSub">${esc(state.formation||'4-3-3')} · ${t.players.length}/11 signed</small></div>${ownsTeam(i)?`<div class="teamEditTools"><button class="edit" data-act="name" data-i="${i}" aria-label="Rename ${esc(t.name)}" title="Rename team">${icon('edit')}</button><button class="edit" data-act="kitPicker" data-i="${i}" title="Kit color" aria-label="Change kit color"><i class="kitSwatch" aria-hidden="true"></i></button></div>`:''}</div>
  <div class="teamStatusLine"><span class="squadStatus ${status.dim?'notEligible':''}" data-team-status title="${esc(status.text)}"><i></i><span>${esc(status.text)}</span></span><div class="teamReaction" data-reaction-seat="${i}" role="status" aria-live="polite">${reactionBubble(i)}</div><span class="signedTrack" role="progressbar" aria-label="Squad filled" aria-valuemin="0" aria-valuemax="11" aria-valuenow="${t.players.length}">${Array.from({length:11},(_,n)=>`<i class="${n<t.players.length?'signed':''}"></i>`).join('')}</span></div>
  <div class="budget squadBudget"><span>${icon('wallet')}Budget left</span><b>€${t.money}M</b>${sale?`<span class="budgetDelta" aria-hidden="true">−€${sale.price}M</span>`:''}</div><div class="budgetGauge ${moneyColor}" role="progressbar" aria-label="Remaining budget" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
- <div class="squadFacts"><div><small>Avg. rating</small><b>${avg}</b></div>${state.duel&&t.passesLeft!=null?`<div><small title="Forced-buy passes">Passes left</small><b>${t.passesLeft}/${state.settings.passLimit}</b></div>`:''}${state.settings?.wildcard?`<div><small>Wildcard</small><b class="${t.wildcardUsed?'usedWildcard':'readyWildcard'}">${t.wildcardUsed?'Used':'Ready'}</b></div>`:''}</div>`
+ <div class="squadFacts"><div><small>Effective OVR</small><b>${avg}</b>${rawAvg!==avg?`<span class="rawRating">Raw ${rawAvg}</span>`:''}</div>${state.duel&&t.passesLeft!=null?`<div><small title="Forced-buy passes">Passes left</small><b>${t.passesLeft}/${state.settings.passLimit}</b></div>`:''}${state.settings?.wildcard?`<div><small>Wildcard</small><b class="${t.wildcardUsed?'usedWildcard':'readyWildcard'}">${t.wildcardUsed?'Used':'Ready'}</b></div>`:''}</div>`
 }
-function side(t,i){
+function side(t,i,order=i){
  const active=activeManager(i),sale=recentSale?.seat===i?recentSale:null,status=teamAuctionStatus(i)
  const slots=squadSlots(t),links=slotChemistry(slots),showList=currentSquadView(i)==='list'
  const positions=slots.map(s=>slotButton(t,i,s,links,status,sale)).join('')
- return `<section data-team-seat="${i}" class="team squadTeam t${i}${active?' current':''}${status.dim?' ineligibleSquad':''}" style="${teamKitStyle(i)}">${teamHeader(t,i,status,sale)}
+ return `<section data-team-seat="${i}" data-squad-order="${order}" class="team squadTeam t${i}${active?' current':''}${status.dim?' ineligibleSquad':''}" style="${teamKitStyle(i)}">${teamHeader(t,i,status,sale)}
  <div class="squadViewBar"><span>Starting XI</span><div class="squadToggle" role="group" aria-label="Squad view"><button data-act="squadView" data-view="pitch" data-i="${i}" aria-pressed="${!showList}" title="Pitch view">${icon('pitch')}<span>Pitch</span></button><button data-act="squadView" data-view="list" data-i="${i}" aria-pressed="${showList}" title="List view">≡<span>List</span></button></div></div>
  <div class="pitch squadPitch" data-squad-pitch ${showList?'hidden':''}><svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><defs><linearGradient id="kit${i}" x1=".18" x2=".7" y2="1"><stop stop-color="var(--light)"/><stop offset=".42" stop-color="var(--team)"/><stop offset="1" stop-color="var(--shade)"/></linearGradient></defs><rect x="8" y="8" width="284" height="384" rx="2"/><path d="M8 200H292M67 8V67H233V8M112 8V31H188V8M67 392V333H233V392M112 392V369H188V392M115 67Q150 105 185 67M115 333Q150 295 185 333"/><circle cx="150" cy="200" r="41"/><circle cx="150" cy="200" r="2" fill="currentColor"/></svg>${chemistryLineMarkup(links)}${positions}</div>${squadListMarkup(t,i,slots,status)}
  <div class="squadStrength" aria-label="Signed player line strength">${squadLineStats(slots).map(({label,count,total,rating})=>`<div class="squadStrengthRow"><span>${label}</span><div class="strengthTrack" title="${count}/${total} signed · ${rating==null?'No rating':rating+' average effective rating'}"><i style="width:${rating??0}%"></i></div><b>${rating??'—'}</b><small>${count}/${total}</small></div>`).join('')}</div>

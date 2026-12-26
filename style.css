@@ -1007,3 +1007,87 @@ button,input,select,textarea{font-family:var(--font)}
 .freeAgentMarket .marketPass{min-height:45px}
 .freeAgentMarket .tradeCard strong{font-size:.95rem}
 .freeAgentMarket .tradeCard p{font-size:.82rem}
+
+/* Auction hierarchy: a compact position header, clues, price and primary action. */
+.auctionLot{border-color:#59734e;box-shadow:0 16px 48px #0005}
+.auctionLot .photo.unrevealedLot{min-height:0;flex:none;display:block;padding:58px 18px 17px;background:linear-gradient(150deg,#243c28,#17271d 70%);border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.auctionLot .unrevealedLot .position{position:static;text-align:left;font:800 clamp(1.65rem,2.7vw,2.25rem)/1.08 var(--heading);letter-spacing:-.035em;color:#f2f7ee}
+.auctionLot .positionLabel{display:block;font:600 .76rem/1.2 var(--font);letter-spacing:.01em;color:#b7c7b9;margin-bottom:6px}
+.auctionLot .number{border:0;background:none;padding:7px 0;text-transform:none;color:#becdc0}
+.auctionLot .pauseAuction{position:absolute;right:14px;top:12px;min-height:40px;display:flex;align-items:center;gap:6px;color:#e0eadf;background:#1b2d22;border:1px solid #59705b;border-radius:9px;padding:8px 11px;font-size:.82rem;font-weight:700;z-index:3}
+.auctionLot .pauseAuction:hover{border-color:var(--accent);color:var(--accent)}
+.auctionLot .pauseAuction .ico{width:16px;height:16px}
+.auctionLot .pauseAuction+.skip{right:106px;top:13px;min-height:38px}
+.auctionLot .deck{padding:16px 18px 17px}
+.auctionLot .hint{padding:12px;background:#1b3023;border-color:#526b47}
+.auctionLot .hint p{font-size:1.02rem;font-weight:650;line-height:1.42}
+.auctionLot .hint label{font-size:.76rem;text-transform:none;letter-spacing:0;color:#bad0b6}
+.auctionLot .covered{min-height:40px;padding:8px 10px;background:transparent;border-color:#364b3a;font-size:.79rem;color:#aab9ae;font-weight:550}
+.auctionLot .covered b{font-size:.78rem;color:#b6c6b7}
+.auctionLot .bidSummary{display:flex;align-items:center;gap:16px;margin:16px 0 9px;padding:15px 12px;background:#172b1f;border-top:1px solid #4d6844;border-bottom:1px solid #4d6844}
+.auctionLot .bidSummary .value{flex:1;text-align:left;margin:0;min-width:0}
+.auctionLot .value:before,.auctionLot .value:after{display:none}
+.auctionLot .value>div{display:block;width:100%}
+.auctionLot .value label,.bidBudget span{font-size:.78rem;text-transform:none;letter-spacing:0;color:#bbcdc0;font-weight:650;display:block}
+.auctionLot .value strong{font:850 clamp(2.2rem,5vw,3rem)/1 var(--heading);color:#d7fa90;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.auctionLot .bidBudget{flex:0 0 auto;max-width:44%;padding-left:12px;border-left:1px solid #435a46;text-align:right}
+.auctionLot .bidBudget strong{font:800 clamp(1.15rem,2.2vw,1.65rem)/1.2 var(--heading);display:block;color:#ebf5e7;font-variant-numeric:tabular-nums;margin-top:5px}
+.auctionLot .auctionClock{margin:2px 0 9px;font-size:.84rem}
+.auctionLot .duel [role=status]{font-size:1rem}
+.auctionLot .classicOffers button,.auctionLot .reverseRow button{min-height:48px;border-radius:10px}
+.auctionLot .duel .offers .pass{border:1px solid #526758;min-height:42px;background:#1c2d23}
+.auctionLot .duel p{font-size:.78rem;line-height:1.4}
+.auctionLot .privatePower{background:#18271d;border-color:#415740;margin-top:14px;padding:11px 12px}
+.auctionLot .powerTitle>span{font-size:.75rem;text-transform:none;letter-spacing:0}
+.auctionLot .privatePower .powerUse{min-height:42px}
+.auctionLot .reactionDock{border-color:#344b3a;opacity:.88}
+.pausedAuction{text-align:center;padding:12px;border:1px solid #8a8555;border-radius:10px;background:#2d3020}
+.pausedAuction>strong{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1rem;color:#f0db9b}
+.pausedAuction p{color:#ced5c5;font-size:.82rem;margin:6px 0}
+.pausedAuction button{margin-top:9px;min-height:46px}
+.squadTeam .squadFacts>div{background:transparent;border-color:#364b3b}.squadTeam .squadFacts small{font-size:.74rem;white-space:normal;line-height:1.2}
+.rawRating,.ratingOriginal{display:block;font-size:.72rem;font-weight:550;color:#b1c5b5;line-height:1.25;margin-top:3px}
+.squadTeam .squadPitch .slot.filled .slotName{font-size:.8rem;line-height:1.16;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.32em}
+.squadTeam .squadViewBar>span{color:#b7c6ba;font-weight:650}
+.squadTeam .squadToggle button{min-height:38px;min-width:54px}
+.squadTeam .squadListRow{min-height:37px;font-size:.88rem;grid-template-columns:29px minmax(0,1fr) 29px minmax(40px,auto)}
+.squadTeam .squadListRow .listPlayer{font-size:.88rem;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.squadTeam .squadListRow .listPos,.squadTeam .squadListRow .listPrice{font-size:.76rem}
+.squadTeam .squadListRow:focus-visible,.squadTeam .squadToggle button:focus-visible,.auctionLot button:focus-visible,.squadNavigation button:focus-visible,.advancedRules summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.squadTeam .squadListRow:hover:not(:disabled){background:#2c4835;border-color:#77977b}
+.squadTeam.ineligibleSquad .squadPitch,.squadTeam.ineligibleSquad .squadList,.squadTeam.ineligibleSquad .squadStrength{opacity:.82}
+.advancedBody .ruleToggle,.advancedBody .ruleSelect{letter-spacing:0;text-transform:none}
+.advancedBody .ruleToggle:hover,.advancedBody .ruleSelect:hover{background:#203227}
+@media(min-width:1200px){
+ #arena.squadArena .squadTeam[data-squad-order="0"]{grid-area:1/1/2/2}
+ #arena.squadArena .squadTeam[data-squad-order="1"]{grid-area:1/3/2/4}
+ #arena.squadArena .squadTeam[data-squad-order="2"]{grid-area:2/1/3/2}
+ #arena.squadArena .squadTeam[data-squad-order="3"]{grid-area:2/3/3/4}
+}
+@media(max-width:860px){
+ .auctionLot .unrevealedLot{padding:55px 16px 14px}
+ .auctionLot .deck{padding:14px}
+ .auctionLot .auctionActions .bidSummary{margin:0 0 7px;padding:5px 3px 7px;background:transparent;border-top:0;gap:10px}
+ .auctionLot .auctionActions .value>div{display:block;text-align:left}
+ .auctionLot .auctionActions .value strong{font-size:2.05rem}
+ .auctionLot .bidBudget strong{font-size:1.4rem}
+ .auctionLot .auctionClock{margin:2px 0 5px;min-height:0}
+ .auctionLot .auctionClock small{font-size:.72rem}
+ .auctionLot .auctionActions .duel [role=status]{font-size:.94rem}
+ .auctionLot .auctionActions .classicOffers button{min-height:44px}
+ .auctionLot .auctionActions .duel p{font-size:.76rem}
+ .squadNavigation button:first-child{border-color:var(--team);background:#294133}
+ .squadTeam .squadPitch .slot.filled .slotName{font-size:.86rem}
+ #arena.squadArena .squadTeam .squadPitch{height:380px;min-height:380px}
+ .squadTeam .squadPitch .slot.filled{max-height:94px}
+}
+@media(max-width:600px){
+ .squadTeam .squadListRow{min-height:41px;padding:7px 9px}
+ .squadTeam .squadToggle button{min-height:42px}
+ .auctionLot .hint p{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .auctionLot *,.squadTeam *,.squadNavigation *{scroll-behavior:auto!important;transition:none!important}
+ .auctionLot .auctionClock.critical,.squadTeam .teamBadge.badgeSigned>.crest,.squadTeam .slotNew{animation:none!important}
+}
+.setupPanel .fieldTitle label{font-size:.87rem;letter-spacing:0;text-transform:none}

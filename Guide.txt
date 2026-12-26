@@ -56,7 +56,7 @@ Use the €1M step or choose Custom bid and enter the full price in millions.
 Keep at least €1M for each unfilled slot. An auctioneer can skip an unbid
 player, undo a bid or reverse the most recent sale before advancing.
 A signed player is revealed with an estimated peak ability score.
-Highest total after 22, 33 or 44 sales (11 per manager) wins. A tied score is a draw.
+Highest position-adjusted total after 22, 33 or 44 sales (11 per manager) wins. A tied score is a draw.
 
 For a static web host, run node pages-build.mjs and deploy dist/pages/.
 The site uses room codes and invite links when served over HTTPS.
