@@ -8,7 +8,7 @@ let games=0,sales=0
 for(const n of [2,3,4]){
  for(const shape of availableFormations(n)){
   for(let trial=0;trial<16;trial++){
-   const budget=[11,97,150,999][trial%4],g=createLobby(n,budget)
+   const budget=[30,97,150,999][trial%4],g=createLobby(n,budget)
    assert.equal(view(g).phase,'lobby')
    assert.deepEqual(view(g).hints,[])
    assert.ok(call(g,'bid',{seat:0,amount:1}))
@@ -17,7 +17,6 @@ for(const n of [2,3,4]){
    assert.ok(call(g,'formation',{name:shape,role:1,ready:true}))
    assert.ok(call(g,'formation',{name:'bad',ready:true}))
    assert.ok(call(g,'formation',{name:shape,ready:false}))
-   if(n===4)assert.ok(call(g,'formation',{name:'3-5-2',ready:true}))
    g.linked=true
    assert.equal(call(g,'formation',{name:shape,ready:true}),undefined)
    const layout=formationLayout(shape)

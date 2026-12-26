@@ -1,7 +1,7 @@
 BLIND XI    /    2–4 MANAGERS OR AUCTIONEER MODE
 
 PLAY WITH ONE TO THREE FRIENDS
-The home screen offers Host a game or Join a game. Choose Host, select
+The home screen offers Play with friends, Play solo, or Join a room. Choose Play with friends, select
 2, 3 or 4 total managers (including you), and set the budget per team.
 Choose Create lobby and share the same code or link with your friends.
 The room owner gets the first team; guests take the other teams as they join.
@@ -30,8 +30,8 @@ You can play this way offline.
 USING A ROOM CODE
 Each person needs the original BlindXI.html file and an internet connection.
 Download and open the file in a full browser. On the host's device choose
-Host a game, select the settings, and create the lobby. Wait for Room open and keep that tab open. Each guest
-chooses Join a game on their device and enters the four-character code.
+Play with friends, select the settings, and create the lobby. Wait for Room open and keep that tab open. Each guest
+chooses Join a room on their device and enters the four-character code.
 Everyone must use this version. Online rooms use PeerJS for setup.
 Some networks block direct connections. For those, use Wi-Fi or one screen.
 
@@ -50,7 +50,7 @@ There are 179 players rated 81 or higher from older and newer generations.
 Hint 1 is a difficult fact. Hint 2 appears automatically at €5M
 and hint 3 at €10M. Reverse auction unlocks them at €10M and €5M or below.
 You can bid at any stage. A sale reveals the player and any hidden clues.
-All squads start with €100M by default. Set a custom budget in Host a game
+All squads start with €100M by default. Set a custom budget in Play with friends
 or use Edit budget before the first bid or pass.
 Use the €1M step or choose Custom bid and enter the full price in millions.
 Keep at least €1M for each unfilled slot. An auctioneer can skip an unbid

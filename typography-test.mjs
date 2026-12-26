@@ -29,12 +29,13 @@ assert.match(nodes['#entry'].innerHTML,/<div class="hintRuleGroup">[\s\S]*?id="r
 function prices(a,b){assert.equal(nodes['#hint2Price'].textContent,a);assert.equal(nodes['#hint3Price'].textContent,b)}
 prices('€5M','€10M')
 nodes['#rule-scaledHints'].checked=true
+nodes['#rule-scaledHints'].onchange({target:nodes['#rule-scaledHints']})
 nodes['#setupBudget'].value='999'
 nodes['#setupBudget'].oninput()
 prices('€50M','€100M')
-nodes['#setupBudget'].value='11'
+nodes['#setupBudget'].value='30'
 nodes['#setupBudget'].oninput()
-prices('€1M','€2M')
+prices('€2M','€3M')
 nodes['#setupBudget'].value=''
 nodes['#setupBudget'].oninput()
 prices('€5M','€10M')
@@ -44,5 +45,6 @@ nodes['#createRoom'].onchange()
 prices('≤ €100M','≤ €50M')
 nodes['#rule-scaledHints'].checked=false
 nodes['#createRoom'].onchange()
-prices('≤ €10M','≤ €5M')
+prices('≤ €100M','≤ €50M')
+assert.equal(nodes['#rule-scaledHints'].disabled,true)
 console.log('Typography, bundled fonts, and live hint-threshold preview passed.')

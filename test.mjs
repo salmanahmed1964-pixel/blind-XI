@@ -101,7 +101,7 @@ function page(shared=true){
  vm.createContext(context)
  const run=s=>vm.runInContext(s,context)
  run(script)
- assert.ok(nodes['#entry'].innerHTML.includes('Host a game'))
+ assert.ok(nodes['#entry'].innerHTML.includes('Play with friends'))
  if(shared)run('localPlay()')
  return {run,nodes,handlers,context}
 }

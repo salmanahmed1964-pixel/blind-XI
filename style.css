@@ -1158,3 +1158,70 @@ button,input,select,textarea{font-family:var(--font)}
 .lastAnswer .journeyTimeline{margin-bottom:0}
 @media(max-width:550px){.quizStreak{font-size:.73rem}.journeyRevealFront,.journeyRevealBack{min-height:65px;padding:10px}.journeyRoundWinner{padding:10px}.journeyRoundWinner strong{font-size:.94rem}.journeyRoundWinner>b{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.quizRevealGlow,.journeyFlip .journeyRevealInner,.journeyNewClub{animation:none!important}.quizPointFlight{display:none!important;animation:none!important}.journeyRevealInner{transform:rotateX(180deg)}}
+
+/* Mode identity: shared lime actions, quieter neutral information and distinct
+   surfaces for data comparison, career timelines and the auction pitch. */
+body{--mode-ink:#b7c5c2;--mode-panel:#151e1d;--mode-surface:#202b29;--mode-line:#3a4845}
+body[data-game-theme="higher-lower"]{--mode-ink:#9fbedb;--mode-panel:#151e2a;--mode-surface:#1d2a3a;--mode-line:#40536a;--bg:#101820;background:#101820}
+body[data-game-theme="career-journey"]{--mode-ink:#d2b591;--mode-panel:#241f25;--mode-surface:#302a31;--mode-line:#554753;--bg:#19151d;background:#19151d}
+body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"])::before{opacity:.27;filter:grayscale(.8)}
+body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"])::after{opacity:.22;filter:grayscale(.8)}
+body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"]) header{background:var(--mode-panel);border-color:var(--mode-line)}
+.welcome h1 em{color:#d8e4dc}
+.welcomeCopy .homeActions{gap:10px}
+.homeActions .entryChoice{min-height:69px;background:#17211f;border-color:#3a4845}
+.homeActions .entryChoice.primary{background:var(--accent);border-color:var(--accent);color:#14200a}
+.homeActions .entryChoice:not(.primary):hover:not(:disabled){background:#25302d;border-color:#889a92}
+.homeActions .entryChoice:not(.primary) .chevron,.modeArrow{color:#aab8b3}
+.modeShell .modePicker.soloModePicker{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-inline:auto}
+.modeCard[data-mode="higher-lower"]{background:#17212c;border-color:#42566c}
+.modeCard[data-mode="higher-lower"] .modeIllustration{background:radial-gradient(ellipse at 50% 100%,#344e6b,#1c283a 80%)}
+.modeCard[data-mode="higher-lower"] .artStat{background:#283a50;border-color:#6887a5;color:#a7c9e4}
+.modeCard[data-mode="higher-lower"] .artStat.high{background:#3e5771;color:#d8e9f7;border-color:#a1bed6}
+.modeCard[data-mode="career-journey"]{background:#241e26;border-color:#554750}
+.modeCard[data-mode="career-journey"] .modeIllustration{background:radial-gradient(ellipse at 50% 100%,#624d49,#29232c 80%)}
+.modeCard[data-mode="career-journey"] .artClub{background:#3d3038;border-color:#8e7468;color:#e7c8a9}
+.modeCard[data-mode="career-journey"] .mysteryClub{background:#d2b591;color:#302325;border-color:#e6ccb1}
+.modeCard[data-mode="career-journey"] .artRoute{border-color:#d2b59185}
+.modeCard[data-mode="career-journey"] .artRoute i{background:#d2b591}
+.modeCard[data-mode]:hover:not(:disabled){border-color:#a9b8ad}
+.setupPanel .countOption input:checked+span{background:#2c3835;color:#f0f4f2;border-color:#a1b3a9;box-shadow:inset 0 0 0 1px #a1b3a9}
+.setupPanel .advancedCount,.setupPanel .hintThresholds b,.lobbyCode strong,.lobbyStats strong{color:#e2e8e4}
+.hintAutoStatus{padding:0 12px;margin:6px 0 0;font-size:.85rem;color:#bdcec4}
+.hintRuleGroup:has(input:disabled) .ruleToggle input{opacity:.65;cursor:not-allowed}
+body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"]) :is(.setupPanel,.lobbyPanel,.quizTimer,.quizReview,.quizRoundStatus,.quizReviewRound,.reviewSummaryCard,.standingCard,.resultsHero){background:var(--mode-panel);border-color:var(--mode-line)}
+body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"]) :is(.quizCard,.reviewValues>div,.reviewChoice,.quizHostRules){background:var(--mode-surface);border-color:var(--mode-line)}
+.quizCategory{color:var(--mode-ink);font-weight:800}
+.quizQuestion em{color:var(--text)}
+.quizCard:not(.quizRevealRight) strong,.quizManager b,.penaltyScore strong,.timerHeading strong,.reviewSummaryCard>b,.roundCount strong{color:#eef2ef}
+.quizCard:not(.quizRevealRight) .statUnit,.quizBoard .quizContext,.quizCard small{color:#b5c1c8}
+.quizChoices .quizChoice{background:var(--mode-surface);border-color:var(--mode-line);color:var(--text)}
+.quizChoices .quizChoice b{color:var(--mode-ink)}
+.quizChoices .quizChoice:hover:not(:disabled),.quizChoices .quizChoice:focus-visible{background:var(--accent);color:#152411;border-color:var(--accent)}
+.quizChoices .quizChoice:hover:not(:disabled) b{color:#152411}
+.quizRoundStatus{color:#d2dedc}
+.quizTimer .quizTrack{background:var(--mode-line)}
+.quizTrack i{background:var(--mode-ink)}
+.quizCard.quizRevealRight{background:#253e2b;border-color:#a5d576}
+.quizCard.quizRevealRight strong,.quizManager .correctAnswer{color:var(--accent)}
+body[data-game-theme="career-journey"] .journeyClub{background:#302831;border-color:#5a4a53;border-radius:10px}
+body[data-game-theme="career-journey"] .journeyClub>b{background:#4b3941;color:#e3c09e;border-radius:7px}
+body[data-game-theme="career-journey"] .journeyClub.unknown{background:#211b24;border-style:dashed;color:#a89aa7}
+body[data-game-theme="career-journey"] .journeyClub.unknown b{background:#342b36;color:#b0a3ae}
+body[data-game-theme="career-journey"] .journeyClub.known>span{color:#d2b591}
+body[data-game-theme="career-journey"] .journeyHint{background:#382e36;border-left-color:#d2b591}
+body[data-game-theme="career-journey"] .journeyHint strong{color:#d2b591}
+body[data-game-theme="career-journey"] .journeyForm input{background:#1c1721;border-color:#75616e}
+body[data-game-theme="career-journey"] .journeyTimelineHeading span,body[data-game-theme="career-journey"] .journeyClub small{color:#c1b4be}
+body[data-game-theme="auction"] :is(.lot,.squadTeam,.resultsHero,.lobbyPanel){background:#151e1b;border-color:#394742}
+body[data-game-theme="auction"] :is(.covered .ico,.covered b,.bulb,.lotProgress,.auctionClock){color:#c0cbc4}
+body[data-game-theme="auction"] .lotProgress span{background:#91a598}
+.marketTimer{margin:12px 0 18px;display:grid;gap:7px;color:#c6d0c9}
+.marketTimer>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.marketTimer strong{font-size:1.25rem;font-variant-numeric:tabular-nums;color:#f0f4f0}
+.marketTimer small{font-size:.82rem}
+.marketClockTrack{height:8px;background:#34433e;border-radius:99px;overflow:hidden}
+.marketClockTrack i{display:block;width:100%;height:100%;background:#a6bcb0;transition:width .2s linear}
+.marketClockTrack.critical i{background:#ffb89a}
+@media(max-width:700px){.modeShell .modePicker.soloModePicker{grid-template-columns:1fr}.homeActions .entryChoice{min-height:64px}.marketTimer>div:first-child{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){.marketClockTrack i{transition:none}.modeCard:hover:not(:disabled){transform:none}}

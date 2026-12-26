@@ -41,7 +41,7 @@ let wins=0,upsets=0,draws=0
 const rng=rngSeed(12)
 for(let i=0;i<3000;i++){const f=simulateMatches(g,rng).fixtures[0];if(f.x>f.y)wins++;else if(f.x<f.y)upsets++;else draws++}
 assert.ok(wins>upsets&&upsets>200&&draws>100,[wins,upsets,draws].join(','))
-for(const n of [2,3,4])for(const formation of ['4-3-3','4-4-2','4-2-4','4-5-1',...(n<4?['3-5-2','5-3-2']:[])]){
+for(const n of [2,3,4])for(const formation of ['4-3-3','4-4-2','4-2-4','4-5-1','3-5-2','5-3-2']){
  const g=setup(n,formation)
  for(let i=0;i<60;i++){
   const sim=simulateMatches(g,rng)

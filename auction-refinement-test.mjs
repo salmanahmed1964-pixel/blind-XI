@@ -37,10 +37,10 @@ for(const mode of ['classic','reverse'])for(const timer of [0,15])for(const coun
  assert.equal(view(g).deadline,0)
  assert.equal(view(g).marketCandidates.length,0)
 }
-for(const b of [11,50,100,500,999]){
+for(const b of [30,50,100,500,999]){
  const g=start(2,b,{power:true})
  g.powerCards[0]={kind:'budget',used:false}
- const amount=Math.max(1,Math.round(b*.08))
+ const amount=Math.max(1,Math.round(b*.05))
  assert.equal(view(g,-1).power.bonus,amount)
  assert.equal(step(g,-1,'power'),undefined)
  assert.equal(view(g).teams[0].money,b+amount)
@@ -51,10 +51,10 @@ for(const b of [11,50,100,500,999]){
  // A legal fee at a low budget may require waiting until the price reaches €1M.
  const at=price>view(g2,-1,now).teams[0].max?130000:now,fee=reversePrice(g2,at)
  assert.equal(step(g2,-1,'claim',{amount:fee},at),undefined)
- assert.equal(view(g2,-1).power.cashbackCap,amount)
+ const cap=Math.max(1,Math.round(b*.07));assert.equal(view(g2,-1).power.cashbackCap,cap)
  const cash=view(g2).teams[0].money
  assert.equal(step(g2,-1,'power',{name:g2.log[0].name},at),undefined)
- assert.equal(view(g2).teams[0].money,cash+Math.max(1,Math.min(amount,Math.round(fee*.25))))
+ assert.equal(view(g2).teams[0].money,cash+Math.min(cap,fee))
 }
 const g=start(2,100,{wildcard:true})
 // Intentionally place a striker in goal; position fit must alter scoring everywhere.

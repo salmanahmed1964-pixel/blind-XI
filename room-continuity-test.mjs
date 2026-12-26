@@ -5,10 +5,10 @@ import {DatabaseSync} from 'node:sqlite'
 import {createLobby,action,view,advanceClock,hintPrices,unlockedHints} from './dist/engine.mjs'
 import worker from './dist/server/index.js'
 
-assert.deepEqual(hintPrices(999,{}),[5,10])
+assert.deepEqual(hintPrices(999,{}),[50,100])
 assert.deepEqual(hintPrices(999,{scaledHints:true}),[50,100])
 assert.deepEqual(hintPrices(11,{scaledHints:true}),[1,2])
-for(const budget of [11,100,200,999]){
+for(const budget of [30,100,200,999]){
  const [low,high]=hintPrices(budget,{scaledHints:true})
  assert.equal(unlockedHints(low-1,'classic',1,[low,high]),1)
  assert.equal(unlockedHints(low,'classic',1,[low,high]),2)

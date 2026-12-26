@@ -90,7 +90,22 @@ const quizCategories=[
  ['clubs','Bundesliga final table points','points','2023/24 season',[['Bayer Leverkusen',90],['Stuttgart',73],['Bayern Munich',72],['RB Leipzig',65],['Borussia Dortmund',63],['Eintracht Frankfurt',47],['Hoffenheim',46],['Werder Bremen',42],['Freiburg',42],['Augsburg',39],['Wolfsburg',37],['Mainz',35],['Union Berlin',33],['Cologne',27],['Darmstadt',17]]],
  ['clubs','Premier League final table points','points','2023/24 season',[['Manchester City',91],['Arsenal',89],['Liverpool',82],['Aston Villa',68],['Tottenham',66]]],
  ['awards','Men’s Ballon d’Or wins','awards','through 2024',[['Lionel Messi',8],['Cristiano Ronaldo',5],['Johan Cruyff',3],['Michel Platini',3],['Marco van Basten',3],['Franz Beckenbauer',2],['Ronaldo Nazário',2],['Alfredo Di Stéfano',2],['Kevin Keegan',2],['Karl-Heinz Rummenigge',2],['Zinedine Zidane',1],['Ronaldinho',1],['Kaká',1],['Fabio Cannavaro',1],['Karim Benzema',1],['Luka Modrić',1],['Rivaldo',1]]],
- ['keepers','Premier League Golden Glove clean sheets','clean sheets','in the season shown',[['Petr Čech · 2004/05',24],['Pepe Reina · 2005/06',20],['Edwin van der Sar · 2008/09',21],['Joe Hart · 2014/15',14],['Thibaut Courtois · 2016/17',16],['David de Gea · 2017/18',18],['Alisson · 2018/19',21],['Ederson · 2020/21',19],['David Raya · 2024/25',13]]]
+ ['keepers','Premier League Golden Glove clean sheets','clean sheets','in the season shown',[['Petr Čech · 2004/05',24],['Pepe Reina · 2005/06',20],['Edwin van der Sar · 2008/09',21],['Joe Hart · 2014/15',14],['Thibaut Courtois · 2016/17',16],['David de Gea · 2017/18',18],['Alisson · 2018/19',21],['Ederson · 2020/21',19],['David Raya · 2024/25',13]]],
+ // Season-specific historical snapshots. See QUIZ_SOURCES.md for provenance.
+ ['italy','Serie A goals','goals','2023/24 season',[['Lautaro Martínez',24],['Dušan Vlahović',16],['Olivier Giroud',15],['Victor Osimhen',15],['Albert Guðmundsson',14],['Paulo Dybala',13]]],
+ ['italy','Serie A goals','goals','2022/23 season',[['Victor Osimhen',26],['Lautaro Martínez',21],['Boulaye Dia',16],['Rafael Leão',15],['Ademola Lookman',13]]],
+ ['italy','Serie A goals','goals','2024/25 season',[['Mateo Retegui',25],['Moise Kean',19],['Ademola Lookman',15],['Riccardo Orsolini',15],['Romelu Lukaku',14]]],
+ ['france','Ligue 1 goals','goals','2023/24 season',[['Kylian Mbappé',27],['Jonathan David',19],['Alexandre Lacazette',19],['Pierre-Emerick Aubameyang',17],['Wissam Ben Yedder',16],['Thijs Dallinga',14]]],
+ ['france','Ligue 1 goals','goals','2024/25 season',[['Ousmane Dembélé',21],['Mason Greenwood',21],['Arnaud Kalimuendo',17],['Jonathan David',16]]],
+ ['assists','Serie A assists','assists','2023/24 season',[['Paulo Dybala',9],['Rafael Leão',9],['Olivier Giroud',8],['Dušan Vlahović',4],['Albert Guðmundsson',4],['Lautaro Martínez',3],['Victor Osimhen',3]]],
+ ['assists','Serie A assists','assists','2024/25 season',[['Romelu Lukaku',10],['Mateo Retegui',8],['Ademola Lookman',5],['Riccardo Orsolini',4],['Moise Kean',3]]],
+ ['assists','Ligue 1 assists','assists','2023/24 season',[['Ousmane Dembélé',8],['Pierre-Emerick Aubameyang',8],['Romain Del Castillo',8],['Angel Gomes',8],['Kylian Mbappé',7],['Téji Savanier',6],['Jonathan David',4],['Alexandre Lacazette',2]]],
+ ['keepers','Serie A goalkeeper clean sheets','clean sheets','2023/24 season',[['Yann Sommer',19],['Vanja Milinković-Savić',18],['Łukasz Skorupski',13],['Michele Di Gregorio',12],['Mike Maignan',10],['Ivan Provedel',9],['Pietro Terracciano',8],['Guillermo Ochoa',1]]],
+ ['discipline','Premier League yellow cards','yellow cards','2023/24 season · AS match data',[['João Palhinha',13],['Douglas Luiz',12],['Edson Álvarez',11],['James Tarkowski',11],['Kai Havertz',11],['Moisés Caicedo',11],['Marc Cucurella',10],['Anthony Gordon',10],['Nicolas Jackson',10],['Lucas Paquetá',10],['Darwin Núñez',9],['Pape Matar Sarr',9]]],
+ ['transfers','Reported transfer fee','€M','Reuters Aug 2023 · reported fee, rounded € millions',[['Neymar → PSG (2017)',222],['Kylian Mbappé → PSG (2018)',180],['Philippe Coutinho → Barcelona (2018)',145],['João Félix → Atlético (2019)',126],['Enzo Fernández → Chelsea (2023)',121],['Antoine Griezmann → Barcelona (2019)',120],['Jack Grealish → Man City (2021)',117],['Romelu Lukaku → Chelsea (2021)',115],['Cristiano Ronaldo → Juventus (2018)',112],['Paul Pogba → Man United (2016)',110],['Ousmane Dembélé → Barcelona (2017)',105],['Jude Bellingham → Real Madrid (2023)',103],['Gareth Bale → Real Madrid (2013)',100]]],
+ ['clubs','Italian top-flight league titles','titles','through 2023/24 · includes pre-Serie A championships',[['Juventus',36],['Inter Milan',20],['AC Milan',19],['Genoa',9],['Bologna',7],['Torino',7],['Pro Vercelli',7],['Napoli',3],['AS Roma',3],['Lazio',2],['Fiorentina',2]]],
+ ['clubs','French top-flight league titles','titles','through 2023/24',[['Paris Saint-Germain',12],['Saint-Étienne',10],['Marseille',9],['Monaco',8],['Nantes',8],['Lyon',7],['Bordeaux',6],['Reims',6],['Lille',4]]]
+
 ]
 const QUIZ_REGULAR_ROUNDS=10,QUIZ_TIE_LIMIT=8
 function quizPairs([group,label,metric,context,rows,k=1]){
@@ -101,8 +116,9 @@ function quizPairs([group,label,metric,context,rows,k=1]){
 function quizPairKey(q){return JSON.stringify([q.label,q.context,...[q.a,q.b].sort()])}
 function makeQuestions(){
  const chosen=[]
- for(const [group,count] of [['international',1],['career',1],['england',1],['germany',1],['spain',1],['continental',1],['clubs',2],['awards',1],['keepers',1]])
-  chosen.push(...shuffled(quizCategories.filter(c=>c[0]===group)).slice(0,count))
+ // Guarantee broad coverage every game, with two rotating groups.
+ const groups=['international','italy','france','assists','keepers','discipline','transfers','clubs',shuffled(['continental','awards'])[0],shuffled(['england','germany','spain','career'])[0]]
+ for(const group of groups)chosen.push(shuffled(quizCategories.filter(c=>c[0]===group))[0])
  const used=new Set()
  return shuffled(chosen).map(category=>{
   const pairs=quizPairs(category),fresh=pairs.filter(p=>!used.has(p.a)&&!used.has(p.b)),q=shuffled(fresh.length?fresh:pairs)[0]

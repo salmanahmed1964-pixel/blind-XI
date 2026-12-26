@@ -51,13 +51,13 @@ for(const count of [2,3,4]){
  for(let i=0;i<count;i++)assert.equal(view(g,i||-1).power.kind,g.powerCards[i].kind)
  // Force each kind in isolated runs for deterministic coverage.
  g.powerCards[0]={kind:'scout',used:false,hint:null,protected:null}
- let s=view(g,-1),privateText=g.bags[s.pos][0][4]
+ let s=view(g,-1),privateText=g.bags[s.pos][0].slice(4,6).join(' · ')
  assert.equal(go(g,-1,'power',{seat:1,amount:s.lot}),undefined)
  assert.equal(view(g,-1).power.hint,privateText);assert.equal(view(g,1).power.hint,null)
  assert.ok(!JSON.stringify(view(g,1)).includes(privateText));assert.ok(go(g,-1,'power',{amount:s.lot}))
  g.powerCards[0]={kind:'budget',used:false,hint:null,protected:null}
  const old=view(g).teams[0].money
- assert.equal(go(g,-1,'power'),undefined);assert.equal(view(g).teams[0].money,old+8)
+ assert.equal(go(g,-1,'power'),undefined);assert.equal(view(g).teams[0].money,old+5)
  assert.equal(view(g).teams[1].money,100)
  assert.ok(go(g,1,'simulate'))
  // Sell one signing to the opening team; cashback belongs to that team.

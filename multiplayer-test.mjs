@@ -66,7 +66,7 @@ for(const n of [2,3,4]){
 }
 for(const n of [3,4]){
  for(let trial=0;trial<150;trial++){
-  const budget=[11,50,100,173,999][trial%5]
+  const budget=[30,50,100,173,999][trial%5]
   let g=setup(n,budget);g.linked=true
   for(let lot=0;lot<11*n;lot++){
    assert.equal(view(g).lot,lot+1)

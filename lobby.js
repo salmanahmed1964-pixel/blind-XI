@@ -1,7 +1,8 @@
 const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
-function showEntry(html,name){
+function showEntry(html,name,theme){
+ const mode=theme||(['quiz','journey','lobby','results','simulation'].includes(name)?state?.gameMode||'auction':'home');document.body?.setAttribute?.('data-game-theme',mode)
  const changed=screen!==name;screen=name;if(changed&&['results','simulation'].includes(name))window.scrollTo?.(0,0);entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
  entry.innerHTML=html;syncHeader()
 }
@@ -30,14 +31,16 @@ if(typeof setInterval==='function')setInterval(()=>{if(soloGame&&soloClock(soloG
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
- <div class="welcomeCopy"><h1>Build your<br>winning <em>XI.</em></h1><p class="intro">Build a mystery XI or test your football knowledge against friends.</p>
- <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Host a game</strong><small>Play solo or host a room for friends</small></span><span class="chevron">→</span></button>
- <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a game</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
+ <div class="welcomeCopy"><h1>Football.<br><em>Your game.</em></h1><p class="intro">Build a winning XI, compare football stats, or guess the player from their career.</p>
+ <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Play with friends</strong><small>Host a private game for 2–4 players</small></span><span class="chevron">→</span></button>
+ <button id="soloChoice" class="entryChoice"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Play solo</strong><small>Higher or Lower or Career Journey</small></span><span class="chevron">→</span></button>
+ <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a room</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>
  ${loadResume()?.room?'<button id="rejoinChoice" class="quietAction">Rejoin room '+esc(loadResume().room)+' →</button>':''}
  ${typeof localPlay==='function'?'<button id="sharedChoice" class="quietAction">Play on one screen →</button>':''}
  </div>${warmupStack()}
  </div>`,'home')
- $('#hostChoice').onclick=()=>modeScreen()
+ $('#hostChoice').onclick=()=>modeScreen(false)
+ $('#soloChoice').onclick=()=>modeScreen(true)
  $('#joinChoice').onclick=()=>joinScreen()
  if(loadResume()?.room)$('#rejoinChoice').onclick=()=>{const saved=loadResume();joinScreen(saved.room,'Rejoining…');if(saved.room===home&&typeof resumeHostRoom==='function')resumeHostRoom();else transportJoin(saved.room,saved.watch).catch(e=>joinScreen(saved.room,e.message))}
  if(typeof localPlay==='function')$('#sharedChoice').onclick=()=>localPlay()
@@ -47,20 +50,20 @@ function settingsSummary(o){
  o=normalizeOptions(o)
  return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' forced-buy passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Free Agent Market':'',o.power?'Power cards':'',o.scaledHints?'Budget-scaled hints':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
-function modeScreen(){
+function modeScreen(solo=false){
  const art=[
   '<div class="modeArt auctionArt"><div class="artPitch">'+[14,39,66,89].map((y,r)=>Array.from({length:[3,3,4,1][r]},(_,c)=>`<i style="--x:${(c+1)*100/([3,3,4,1][r]+1)}%;--y:${y}%"></i>`).join('')).join('')+'</div><div class="artBid"><b>€</b><i></i><i></i></div></div>',
   '<div class="modeArt higherArt"><div class="artStat low"><span>↓</span><i></i></div><div class="artStat high"><span>↑</span><i></i></div></div>',
   '<div class="modeArt journeyArt"><div class="artRoute"><i></i><i></i><i></i><i></i></div><div class="artClub firstClub">★</div><div class="artClub secondClub">⚑</div><div class="artClub mysteryClub">?</div></div>'
  ]
- const modes=[['auctionMode','Blind XI auction','Bid, build and compete for the best starting XI.'],['higherMode','Higher or Lower','Compare football stats in ten rounds, solo or with friends.'],['journeyMode','Career Journey','Race to identify famous footballers as their club history unfolds.']]
- showEntry(`<div class="flowShell modeShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>Choose a game</h1><p>Play solo in quiz modes or invite up to three friends.</p></div><div class="modePicker">${modes.map(([id,title,desc],i)=>`<button class="modeCard" id="${id}"><div class="modeIllustration" aria-hidden="true">${art[i]}</div><div class="modeCardCopy"><strong>${title}</strong><small>${desc}</small><span class="modeArrow" aria-hidden="true">→</span></div></button>`).join('')}</div></div>`,'mode')
- $('#backHome').onclick=homeScreen;$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>quizSetup();$('#journeyMode').onclick=()=>journeySetup()
+ const modes=[['auctionMode','Blind XI auction','Bid, build and compete for the best starting XI.'],['higherMode','Higher or Lower','Compare football stats across ten fast rounds.'],['journeyMode','Career Journey','Race to identify famous footballers as their club history unfolds.']]
+ showEntry(`<div class="flowShell modeShell"><button class="backAction" id="backHome">← Back to home</button><div class="flowHeading"><h1>${solo?'Play solo':'Play with friends'}</h1><p>${solo?'Choose a football quiz to play on your own.':'Choose a game and invite up to three friends.'}</p></div><div class="modePicker ${solo?'soloModePicker':''}">${modes.map(([id,title,desc],i)=>solo&&i===0?'':`<button class="modeCard" data-mode="${['auction','higher-lower','career-journey'][i]}" id="${id}"><div class="modeIllustration" aria-hidden="true">${art[i]}</div><div class="modeCardCopy"><strong>${title}</strong><small>${desc}</small><span class="modeArrow" aria-hidden="true">→</span></div></button>`).join('')}</div></div>`,'mode')
+ $('#backHome').onclick=homeScreen;if(!solo)$('#auctionMode').onclick=()=>hostScreen();$('#higherMode').onclick=()=>solo?startSolo('higher-lower'):quizSetup();$('#journeyMode').onclick=()=>solo?startSolo('career-journey'):journeySetup()
 }
 function journeySetup(count=2,message=''){quizSetup(count,message,true)}
 function quizSetup(count=2,message='',journey=false,suddenDeath=false){
- showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions quizCountOptions">${[1,2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n===1?'Solo':n}</strong>${n===1?'':' players'}<small>${n===1?'Play on your own':(n-1)+' to invite'}</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'A mix of club and international football: league stats, Champions League, trophies, awards and goalkeepers. No auction budget needed.'}</p>${journey?'':`<div class="quizHostRules"><label class="ruleToggle" id="suddenDeathRule"><span><strong>Sudden death tiebreaker</strong><small>Only tied leaders play extra questions. After eight tied rounds, they share victory.</small></span><input id="quizSuddenDeath" type="checkbox" ${suddenDeath?'checked':''} ${count===1?'disabled':''}></label></div>`}<p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">${count===1?'Play solo':'Create lobby'} →</button></form></div>`,'setup')
- $('#backHome').onclick=modeScreen
+ showEntry(`<div class="flowShell"><button class="backAction" id="backHome">← Choose another game</button><div class="flowHeading"><h1>${journey?'Career Journey':'Higher or Lower'}</h1><p>${journey?'Ten rounds. Name the player as their club history unfolds.':'Ten rounds. Guess the higher or lower football statistic in 20 seconds. Every correct answer earns a point.'}</p></div><form class="setupPanel" id="createQuiz"><div class="fieldTitle"><label>Number of players</label><span>Including you</span></div><div class="countOptions quizCountOptions">${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${n===count?'checked':''}><span><strong>${n===1?'Solo':n}</strong>${n===1?'':' players'}<small>${n===1?'Play on your own':(n-1)+' to invite'}</small></span></label>`).join('')}</div><p class="fieldHint">${journey?'Seven longer careers, then three harder short careers. First correct guess earns a point. Permanent senior clubs through December 2024.':'Compare stats from all five major leagues, international football, transfers, discipline and club history.'}</p>${journey?'':`<div class="quizHostRules"><label class="ruleToggle" id="suddenDeathRule"><span><strong>Sudden death tiebreaker</strong><small>Only tied leaders play extra questions. After eight tied rounds, they share victory.</small></span><input id="quizSuddenDeath" type="checkbox" ${suddenDeath?'checked':''} ${count===1?'disabled':''}></label></div>`}<p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button class="yellow flowSubmit" id="quizSubmit">${count===1?'Play solo':'Create lobby'} →</button></form></div>`,'setup',journey?'career-journey':'higher-lower')
+ $('#backHome').onclick=()=>modeScreen(false)
  $('#createQuiz').onchange=()=>{const solo=Number(document.querySelector('input[name="players"]:checked')?.value)===1;$('#quizSubmit').textContent=solo?'Play solo →':'Create lobby →';if(!journey){$('#quizSuddenDeath').disabled=solo;$('#suddenDeathRule').classList?.toggle('inactiveRule',solo)}}
  $('#createQuiz').onsubmit=async e=>{e.preventDefault();if(flowBusy)return;const n=Number(document.querySelector('input[name="players"]:checked')?.value??count);if(n===1){startSolo(journey?'career-journey':'higher-lower');return}flowBusy=true;$('#quizSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…');const tieEnabled=!journey&&!!$('#quizSuddenDeath')?.checked;try{await transportHost(n,100,{gameMode:journey?'career-journey':'higher-lower',suddenDeath:tieEnabled})}catch(err){quizSetup(n,err.message,journey,tieEnabled)}finally{flowBusy=false;if(screen==='setup'){$('#quizSubmit').disabled=false;$('#backHome').disabled=false}}}
 }
@@ -73,17 +76,17 @@ function hostScreen(count=2,budget=100,message='',options={}){
  <form id="createRoom" class="setupPanel"><div class="fieldTitle"><label>Number of managers</label><span>Including you</span></div><div class="countOptions">
  ${[2,3,4].map(n=>`<label class="countOption"><input type="radio" name="players" value="${n}" ${count===n?'checked':''}><span><strong>${n}</strong> managers<small>${n-1} friend${n===2?'':'s'} to invite</small></span></label>`).join('')}</div>
  <div class="fieldTitle budgetTitle"><label for="setupBudget">Starting budget</label><span>Per manager</span></div>
- <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="11" max="999" step="1" value="${esc(budget)}"><span>M</span></div>
+ <div class="amountField setupAmount"><span>€</span><input id="setupBudget" type="number" inputmode="numeric" required min="30" max="999" step="1" value="${esc(budget)}"><span>M</span></div>
  <div class="budgetPresets">${[50,100,150,200].map(n=>`<button type="button" data-budget="${n}" class="plain">€${n}M</button>`).join('')}</div>
- <p class="fieldHint">Enter any whole amount from €11M to €999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
+ <p class="fieldHint">Enter any whole amount from €30M to €999M.</p><div class="settingsDivider"></div><div class="fieldTitle"><label>Game mode</label></div>
  <div class="modeOptions">${[['classic','Classic auction','Take turns raising bids.'],['reverse','Reverse auction','Price drops; first to claim wins.']].map(([v,t,d])=>`<label class="countOption modeOption"><input type="radio" name="auctionMode" value="${v}" ${o.mode===v?'checked':''}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('')}</div>
 
  <details id="advancedRules" class="advancedRules" ${settingsSummary(o).length-1-Number(o.passLimit===3)>0?'open':''}><summary><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><i aria-hidden="true"></i></summary><div class="advancedBody"><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
- <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label><div class="hintRuleGroup">${toggle('scaledHints','Budget-scaled hints','Unlock clues at 5% and 10% of the starting budget (rounded to whole millions).')}<div id="hintPreview" class="hintThresholds" role="status" aria-live="polite" aria-label="Hint unlock prices"><div><span>Hint 2</span><b id="hint2Price">—</b></div><div><span>Hint 3</span><b id="hint3Price">—</b></div></div></div>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
+ <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label><div class="hintRuleGroup">${toggle('scaledHints','Budget-scaled hints','Unlock clues at 5% and 10% of the starting budget. Automatically enabled from €200M.')}<p id="hintAutoStatus" class="hintAutoStatus" hidden>Automatically enabled for budgets of €200M or more.</p><div id="hintPreview" class="hintThresholds" role="status" aria-live="polite" aria-label="Hint unlock prices"><div><span>Hint 2</span><b id="hint2Price">—</b></div><div><span>Hint 3</span><b id="hint3Price">—</b></div></div></div>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
  ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager. Unsuitable positions reduce effective XI ratings.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
- ${toggle('market','Free agent market','Spend leftover cash on one same-position upgrade from unsigned players.')}
- ${toggle('power','Power cards','One private, randomly dealt ability per manager. Cash bonuses scale with starting budget.')}
+ ${toggle('market','Free agent market','Spend leftover cash on one same-position upgrade. Each manager has 30 seconds to sign or pass.')}
+ ${toggle('power','Power cards','One private ability per manager: full scouting + 3%, 5% budget boost, or cashback up to 7%.')}
  ${toggle('randomFormation','Random formation','Draw a shared formation when the host starts.')}
  </div><div class="fieldTitle budgetTitle"><label>Player pool</label><span>Optional filters</span></div>
  <div class="ruleList">${select('era','Era mode',{all:'All eras',classic:'Classic era',modern:'Modern era'})}
@@ -96,13 +99,21 @@ function hostScreen(count=2,budget=100,message='',options={}){
  document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{$('#setupBudget').value=b.dataset.budget;checkPool()})
  const readRules=()=>normalizeOptions({
   mode:document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode,
-  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power','scaledHints'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  scaledHints:manualScaledHints,
   passLimit:$('#passLimit')?.value?.trim()?Number($('#passLimit').value):(o.passLimit??3),
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
  })
+ let manualScaledHints=o.scaledHints
+ $('#rule-scaledHints').onchange=e=>{if(!e.target.disabled)manualScaledHints=e.target.checked}
  const checkPool=()=>{
   const rules=readRules();$('#passLimit').disabled=rules.mode==='reverse'
-  const rawBudget=Number($('#setupBudget').value),b=Number.isInteger(rawBudget)&&rawBudget>=11&&rawBudget<=999?rawBudget:budget,[lo,hi]=hintPrices(b,rules)
+  const rawBudget=Number($('#setupBudget').value),b=Number.isInteger(rawBudget)&&rawBudget>=MIN_BUDGET&&rawBudget<=MAX_BUDGET?rawBudget:budget
+  const forced=b>=AUTO_HINT_BUDGET,box=$('#rule-scaledHints')
+  box.disabled=forced;$('#hintAutoStatus').hidden=!forced
+  box.checked=forced||manualScaledHints
+  rules.scaledHints=scaledHintsEnabled(b,{scaledHints:box.checked})
+  const [lo,hi]=hintPrices(b,rules)
   $('#hint2Price').textContent=(rules.mode==='reverse'?'≤ €'+hi:'€'+lo)+'M'
   $('#hint3Price').textContent=(rules.mode==='reverse'?'≤ €'+lo:'€'+hi)+'M'
   const active=settingsSummary(rules).length-1-Number(rules.passLimit===3)
@@ -118,8 +129,8 @@ function hostScreen(count=2,budget=100,message='',options={}){
  $('#createRoom').onsubmit=async e=>{
   e.preventDefault();if(flowBusy)return
   const n=Number(document.querySelector('input[name="players"]:checked')?.value??count),b=Number($('#setupBudget').value)
-  const selected=readRules()
   if(!checkPool())return
+  const selected=readRules()
   if(!$('#passLimit').disabled&&$('#passLimit').value&&!['0','1','2','3'].includes($('#passLimit').value)){setFlowStatus('Choose between 0 and 3 forced-buy passes per manager.');return}
   if(!roomSettings(n,b)){setFlowStatus('Choose 2–4 managers and a valid budget.');return}
   flowBusy=true;$('#createSubmit').disabled=true;$('#backHome').disabled=true;setFlowStatus('Opening your private lobby…')
@@ -127,7 +138,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  }
 }
 function joinScreen(prefill='',message=''){
- showEntry(`<div class="flowShell joinShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Join a game</h1><p>Use the four-character room code shared by your host.</p></div>
+ showEntry(`<div class="flowShell joinShell"><button id="backHome" class="backAction">← Back to home</button><div class="flowHeading"><h1>Join a room</h1><p>Use the four-character room code shared by your host.</p></div>
  <form id="joinRoom" class="setupPanel"><label class="fieldTitle" for="roomInput">Room code</label><input id="roomInput" required class="roomInput" maxlength="${prefill.length===7?7:4}" autocomplete="off" autocapitalize="characters" value="${esc(prefill)}" placeholder="AB23"><p id="flowStatus" class="flowStatus" role="status">${esc(message)}</p><button id="joinSubmit" class="yellow flowSubmit">Join game <span>→</span></button><button id="watchSubmit" type="button" class="backAction watchAction">Watch as spectator →</button></form></div>`,'join')
  $('#backHome').onclick=()=>{transportCancel();homeScreen()}
  const connect=async watch=>{

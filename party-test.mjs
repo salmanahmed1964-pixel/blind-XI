@@ -10,14 +10,14 @@ for(let i=0;i<150;i++){
  assert.equal(qs.length,10)
  assert.equal(new Set(qs.map(q=>q.label)).size,10)
  assert.equal(qs.filter(q=>q.group==='international').length,1)
- assert.equal(qs.filter(q=>q.group==='clubs').length,2)
- assert.equal(new Set(qs.map(q=>q.group)).size,9)
+ assert.equal(qs.filter(q=>q.group==='clubs').length,1)
+ assert.equal(new Set(qs.map(q=>q.group)).size,10)
  for(const q of qs){assert.ok(q.metric&&q.context&&q.a!==q.b&&q.known!==q.answer);seen.add(q.label)}
  assert.equal(view(g).quiz.metric,qs[0].metric)
  assert.equal(view(g).quiz.context,qs[0].context)
  assert.ok(go(g,1,'reset'))
 }
-assert.equal(seen.size,21)
+assert.ok(seen.size>=25);for(const title of ['Serie A goals','Ligue 1 goals','Reported transfer fee','Premier League yellow cards','Serie A goalkeeper clean sheets','Italian top-flight league titles','French top-flight league titles'])assert.ok(seen.has(title),title)
 for(let count of [2,3,4]){
  let g=createLobby(count,100,{gameMode:'higher-lower'});g.linked=true
  assert.equal(view(g).gameMode,'higher-lower')

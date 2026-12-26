@@ -27,7 +27,7 @@ function customButton(i,disabled=false){
  return `<button class="customBid" data-act="custom" data-i="${i}" aria-label="Custom bid for ${esc(state.teams[i].name)}" ${disabled?'disabled':''}>${icon('edit')}Custom bid</button>`
 }
 function editMoney(budget,i,slot){
- const team=state.teams[i],min=budget?11:state.bid+1,max=budget?999:team.max
+ const team=state.teams[i],min=budget?MIN_BUDGET:state.bid+1,max=budget?999:team.max
  const heading=budget?'Edit budget':'Custom bid'
  const help=budget?'Set the starting budget for every team. It locks after the first bid or pass.':`<b>${esc(team.name)}</b> · ${state.bid?'Current bid €'+state.bid+'M':'Opening bid €1M'}<br>Enter your total bid in millions. €1M stays reserved for each other open spot.`
  const revision=state.rev
@@ -100,7 +100,15 @@ function clockMarkup(){
  return state.deadline&&!state.sold?`<div class="auctionClock">${icon(state.paused?'pause':'clock')} <span data-countdown>—</span><small>${state.settings.mode==='reverse'?'Until automatic signing':'Time left to act'}</small></div>`:''
 }
 function updateClock(){
- if(!state||screen!=='auction'||state.sold)return
+ if(!state||screen!=='auction')return
+ if(state.phase==='market'){
+  const seconds=Math.max(0,Math.ceil(((state.marketDeadline||0)-(Date.now()+clockOffset))/1000)),total=state.marketSeconds||MARKET_SECONDS
+  const clock=$('#marketClock'),fill=$('#marketClockFill'),track=$('#marketClockTrack')
+  if(clock)clock.textContent=seconds+'s';if(fill)fill.style.width=(Math.min(1,seconds/total)*100)+'%'
+  if(track){track.setAttribute('aria-valuenow',seconds);track.classList.toggle('critical',seconds<=5)}
+  return
+ }
+ if(state.sold)return
  const t=$('[data-countdown]'),seconds=Math.max(0,Math.ceil((state.deadline-(state.pausedAt??(Date.now()+clockOffset)))/1000));if(t)t.textContent=seconds+'s'
  $('.auctionClock')?.classList.toggle?.('critical',!state.paused&&!!state.deadline&&seconds>0&&seconds<=5)
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
@@ -150,17 +158,17 @@ function marketCenter(){
  const seat=marketSeat(),turn=state.marketTurn,mine=seat===turn&&!isSpectator(),team=state.teams[turn]
  const cash=team?Math.min(state.marketAllowance[turn],team.money):0
  const options=mine?availableUpgrades(seat):[],candidates=(state.marketCandidates||[]).slice().sort((a,b)=>b.rating-a.rating||a.name.localeCompare(b.name))
- return `<section class="lot marketPanel freeAgentMarket"><div class="marketHeading"><h2>Free Agent Market</h2><p>One optional signing per manager. Pay the listed price to upgrade your own XI. No opponent loses a player.</p></div><div class="marketTurn"><small>${mine?'Your turn':'Current manager'}</small><strong>${esc(team?.name||'Free Agent Market')}</strong><span>€${cash}M available</span></div><div class="freeAgentList">${candidates.map(p=>{
+ return `<section class="lot marketPanel freeAgentMarket"><div class="marketHeading"><h2>Free Agent Market</h2><p>One optional signing per manager. Pay the listed price to upgrade your own XI. No opponent loses a player.</p></div><div class="marketTurn"><small>${mine?'Your turn':'Current manager'}</small><strong>${esc(team?.name||'Free Agent Market')}</strong><span>€${cash}M available</span></div><div class="marketTimer"><div><span>Time to sign or pass</span><strong id="marketClock">${Math.max(0,Math.ceil(((state.marketDeadline||0)-state.serverNow)/1000))}s</strong></div><div id="marketClockTrack" class="marketClockTrack" role="progressbar" aria-label="Market turn time remaining" aria-valuemin="0" aria-valuemax="${state.marketSeconds||MARKET_SECONDS}" aria-valuenow="${Math.max(0,Math.ceil(((state.marketDeadline||0)-state.serverNow)/1000))}"><i id="marketClockFill"></i></div><small>Automatically passes when time runs out.</small></div><div class="freeAgentList">${candidates.map(p=>{
   const canSign=mine&&options.some(m=>m.want.name===p.name),status=mine?(p.price>cash?'Above budget':canSign?'Choose replacement':'No eligible upgrade'):''
   return `<article class="freeAgentCard${canSign?' affordable':''}"><div class="agentRating"><strong>${p.rating}</strong><small>${esc(p.pos)}</small></div><div class="agentIdentity"><strong>${esc(p.name)}</strong><span>€${p.price}M</span></div>${mine?`<button class="${canSign?'yellow':'plain'} agentAction" data-act="marketOffer" data-player="${esc(p.name)}" ${canSign&&online?'':'disabled'}>${esc(status)}</button>`:''}</article>`
  }).join('')}</div>${mine?'<button class="plain wide marketPass" data-act="marketPass">Keep my XI · pass turn</button>':'<p class="wait">Only the current manager can sign a free agent.</p>'}<details class="marketRules"><summary>How prices work</summary><p>Premium fees use the original starting budget: 80 OVR = 10%, 90 = 25%, 95 = 45%, 98 = 60% and 99 = 65%. Prices between tiers are interpolated. Your released player earns no refund.</p></details><h3>Completed signings</h3>${marketSummaryMarkup(state)}</section>`
 }
 function simulationButton(){return isHost()?`<button class="simLaunch wide" data-act="simulate">${state.teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can simulate the final XIs.</p>'}
-const powerLabels={scout:['Private scout','Reveal one locked clue to you alone.'],budget:['Budget boost','Add a one-time amount to your own budget.'],refund:['Signing cashback','Refund 25% of one signing. The maximum scales with your starting budget (8%, at least €1M).'],shield:['Transfer shield (retired)','Previously used to protect a signed player; free agents cannot take anyone from your team.']}
+const powerLabels={scout:['Private scout','Reveal every remaining clue on one eligible lot privately and receive a 3% starting-budget bonus.'],budget:['Budget boost','Add 5% of your starting budget immediately.'],refund:['Signing cashback','Refund the full fee of one previous signing, up to 7% of your starting budget.'],shield:['Transfer shield (retired)','Previously used to protect a signed player; free agents cannot take anyone from your team.']}
 function powerMarkup(){
  const p=state.power;if(!p)return ''
  const [title,description]=powerLabels[p.kind]||['Power card','One use per auction.']
- return `<div class="privatePower"><div class="powerTitle"><span>Private power card</span><small>${p.used?'Used':'1 use'}</small></div><strong>${title}</strong><p>${description}${p.bonus?' +€'+p.bonus+'M.':p.cashbackCap?' Maximum €'+p.cashbackCap+'M.':''}</p>${p.hint?'<div class="privateClue"><small>Your private clue</small><strong>'+esc(p.hint)+'</strong></div>':''}${p.protected?'<p>Protected: '+esc(p.protected)+'</p>':''}${!p.used?'<button class="plain powerUse" data-act="usePower" '+(!p.available||!online?'disabled':'')+'>Use power card</button>':''}</div>`
+ return `<div class="privatePower"><div class="powerTitle"><span>Private power card</span><small>${p.used?'Used':'1 use'}</small></div><strong>${title}</strong><p>${description}${p.bonus?' +€'+p.bonus+'M.':p.cashbackCap?' Maximum €'+p.cashbackCap+'M.':''}</p>${p.hint?'<div class="privateClue"><small>Your private clues</small><strong>'+esc(p.hint)+'</strong></div>':''}${p.protected?'<p>Protected: '+esc(p.protected)+'</p>':''}${!p.used?'<button class="plain powerUse" data-act="usePower" '+(!p.available||!online?'disabled':'')+'>Use power card</button>':''}</div>`
 }
 function usePower(){
  const p=state.power,seat=role<0?0:role
@@ -265,7 +273,7 @@ function render(s){
  if(s.phase==='journey'){if(s.journey.phase==='finished'){if(priorScreen==='journey')showKickoff('Full-time');renderGameResults();return}renderJourney();return}
  if(s.phase==='simulation'){if(priorScreen==='results'){if(!previousSimulation)showKickoff('Match simulation');else{renderGameResults();return}}renderSimulation();return}
  if(s.done&&s.phase!=='market'){if(priorScreen==='auction')showKickoff('Full-time');renderGameResults();return}
- screen='auction';$('#entry').hidden=true;$('#auction').hidden=false
+ screen='auction';document.body?.setAttribute?.('data-game-theme','auction');$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=!isHost()||s.started||s.settings?.mode==='reverse'
  $('#code').textContent=code
  $('#invite').hidden=!isHost();syncHeader()
@@ -288,12 +296,12 @@ function hostSetup(){
  <form id="hostForm"><label for="playerCount">Players</label>
  <select id="playerCount" name="players">${[2,3,4].map(n=>`<option value="${n}" ${state.teams.length===n?'selected':''}>${n} players · invite ${n-1}</option>`).join('')}</select>
  <label for="hostBudget">Budget per team · € millions</label>
- <div class="amountField"><span>€</span><input id="hostBudget" name="budget" required type="number" inputmode="numeric" min="11" max="999" step="1" value="${state.budget}"><span>M</span></div>
+ <div class="amountField"><span>€</span><input id="hostBudget" name="budget" required type="number" inputmode="numeric" min="30" max="999" step="1" value="${state.budget}"><span>M</span></div>
  <button class="yellow" id="hostSubmit" type="submit">Save &amp; invite</button></form>`)
  $('#hostForm').onsubmit=async e=>{
   e.preventDefault()
   const count=Number($('#playerCount').value),budget=$('#hostBudget').valueAsNumber
-  if(![2,3,4].includes(count)||!Number.isSafeInteger(budget)||budget<11||budget>999)return notice('Choose 2–4 players and a whole budget from €11M to €999M.')
+  if(![2,3,4].includes(count)||!Number.isSafeInteger(budget)||budget<MIN_BUDGET||budget>999)return notice('Choose 2–4 players and a whole budget from €30M to €999M.')
   const button=$('#hostSubmit');button.disabled=true
   try{if(await send('configure',count,undefined,budget))invite()}
   finally{button.disabled=false}
@@ -481,7 +489,7 @@ document.addEventListener('click',e=>{
  <p><b>Automatic sales.</b> Take turns bidding or passing. Passing withdraws you from the current lot. When no other manager can or will raise, the highest bidder signs the player. If everyone passes before a bid, draw a replacement. If only one manager can sign a player, they sign for €1M or spend a forced-buy pass to draw another player in that position. If you can’t afford a raise, the other team wins the bid.</p>
  <p><b>Auctioneer mode.</b> Tap the mode beside Auction room to switch. A third person runs the auction for two managers and controls sales.</p>
  <p><b>Build your XI.</b> Every manager uses the same formation chosen in the lobby. Sign all 11 positions; wide midfield slots use the winger pool. Final XI points use position-adjusted ratings; wildcards keep their original rating but lose points for unsuitable positions.</p>
- <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €11M–€999M per manager. In Classic Auction, the host selects 0–3 forced-buy passes per manager (default 3). Ordinary bidding passes are unlimited. Only skipping a player you alone can sign spends a forced-buy pass. On a timer expiry, a forced purchase signs for €1M without spending a pass.</p>
+ <p><b>Starting budget.</b> The room owner can use Edit budget before the first bid or pass. Choose €30M–€999M per manager. Hint thresholds automatically scale to 5% and 10% for budgets of €200M or more. In Classic Auction, the host selects 0–3 forced-buy passes per manager (default 3). Ordinary bidding passes are unlimited. Only skipping a player you alone can sign spends a forced-buy pass. On a timer expiry, a forced purchase signs for €1M without spending a pass.</p>
  <p><b>Rotating player hints.</b> Three clues are drawn from each player’s larger clue bank for the game. Start with one clue. By default, hint two unlocks at €5M and hint three at €10M. Budget-scaled hints use 5% and 10% of the starting budget (rounded to whole millions). In reverse auction, they unlock as the price falls through the higher and lower thresholds. The sale uncovers all three. Mystery lots hide every hint until the sale.</p>
  <p><b>Pause.</b> The host can freeze the auction, including timed bidding and descending prices, and resume for everyone.</p>
  <p><b>Bidding.</b> Raise by €1M or tap Custom bid and enter the full price in millions. Enter 15 to bid €15M. Each other open spot needs €1M in reserve.</p>

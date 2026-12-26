@@ -68,12 +68,12 @@ assert.equal(isFreeAgentUpgrade({pos:'CB',rating:84},{pos:'CB',rating:90,price:2
 assert.equal(isFreeAgentUpgrade({pos:'CB',rating:84},{pos:'LW',rating:90,price:25},100),false)
 assert.equal(isFreeAgentUpgrade({pos:'CB',rating:90},{pos:'CB',rating:89,price:25},100),false)
 // A manager with no unspent auction cash is not eligible to sign.
-g=start({market:true},2,11)
+g=start({market:true},2,30)
 while(!view(g).done){
  s=view(g)
  if(s.sold){assert.equal(move(g,'next',0),undefined);continue}
  const t=s.turn
- assert.equal(move(g,s.bid&&s.teams[t].passesLeft>0?'pass':'bid',t,{amount:s.bid&&s.teams[t].passesLeft===0?s.teams[t].max:s.bid+1}),undefined)
+ assert.equal(move(g,'bid',t,{amount:s.teams[t].max}),undefined)
 }
 assert.equal(view(g).phase,'results')
 assert.deepEqual(view(g).marketAllowance,[0,0])
