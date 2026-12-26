@@ -377,16 +377,11 @@ while(powerHost.run("state.phase==='market'")){
  await p.run("send('marketPass',state.marketTurn)");await sync(powerHost);await sync(powerGuest)
 }
 assert.ok(powerHost.nodes['#entry'].innerHTML.includes('Simulate match'))
-assert.ok(powerGuest.nodes['#entry'].innerHTML.includes('Your match tactics'))
-assert.equal(await powerGuest.run("send('matchTactic',0,'counter')"),false)
-assert.equal(await powerGuest.run("send('matchTactic',1,'counter')"),true)
-await sync(powerHost)
-assert.equal(powerHost.run('state.matchTactic'),'balanced')
-assert.equal(powerGuest.run('state.matchTactic'),'counter')
-assert.equal(powerHost.run('state.matchTacticsReady[1]'),true)
-assert.equal(await powerHost.run("send('matchTactic',0,'press')"),true)
-await sync(powerGuest)
-assert.equal(powerGuest.run('state.matchTactic'),'counter')
+for(const client of [powerHost,powerGuest]){
+ assert.ok(!client.nodes['#entry'].innerHTML.includes('Your match tactics'))
+ assert.ok(!client.run('Object.hasOwn(state,"matchTactic")'))
+}
+assert.equal(await powerGuest.run("send('matchTactic',1,'counter')"),false)
 assert.ok(powerHost.nodes['#entry'].innerHTML.includes('Bargain Hunter'));assert.ok(powerGuest.nodes['#entry'].innerHTML.includes('Defensive Wall'));assert.equal(await powerGuest.run("send('simulate')"),false)
 assert.equal(await powerHost.run("send('simulate')"),true);await sync(powerGuest)
 assert.ok(powerHost.nodes['#entry'].innerHTML.includes('What decided the match'))
@@ -394,8 +389,8 @@ for(const client of [powerHost,powerGuest]){
  assert.ok(client.nodes['#entry'].innerHTML.includes('Match scorecard'))
  assert.ok(client.nodes['#entry'].innerHTML.includes('Shots on target'))
  assert.ok(client.nodes['#entry'].innerHTML.includes('Position fit'))
- assert.equal(client.run('state.simulation.profiles[0].tactic'),'press')
- assert.equal(client.run('state.simulation.profiles[1].tactic'),'counter')
+ assert.ok(client.run('state.simulation.profiles.every(p=>!Object.hasOwn(p,"tactic"))'))
+ assert.ok(client.run('state.simulation.fixtures.every(f=>f.factors.every(side=>side.length===4))'))
 }
 assert.equal(await powerGuest.run("send('matchTactic',1,'balanced')"),false)
 assert.equal(powerHost.run('JSON.stringify(state.simulation)'),powerGuest.run('JSON.stringify(state.simulation)'))

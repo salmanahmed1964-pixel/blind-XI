@@ -366,7 +366,7 @@ async function copy(v){
  catch{let el=document.createElement('textarea');el.value=v;(modal.open?modal:document.body).append(el);el.select();let ok=document.execCommand('copy');el.remove();if(ok)notice('Copied to clipboard');else popup('Copy manually','<input readonly value="'+esc(v)+'">')}
 }
 // One room menu, shared by every game. Restarting a multiplayer room is host-only.
-let headerScreen='',ballFrame=0
+let headerScreen='',ballFrame=0,headerBallStart=null
 function closeRoomMenu(){
  const menu=$('#roomMenu'),toggle=$('#roomMenuButton')
  if(menu)menu.hidden=true
@@ -375,8 +375,9 @@ function closeRoomMenu(){
 function syncHeader(){
  const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
  const home=screen==='home',inRoom=['lobby','auction','quiz','journey','results','simulation'].includes(screen)
- if(headerScreen!==screen){closeRoomMenu();headerScreen=screen}
- if(field){field.hidden=!home;if(home)bindHeaderBall(field);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
+ const entering=headerScreen!==screen
+ if(entering){closeRoomMenu();headerScreen=screen}
+ if(field){field.hidden=!home;if(home)bindHeaderBall(field,entering);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
  if(!menu||!restart||!leaveItem)return
  restart.hidden=!home&&!inRoom
  restart.disabled=inRoom&&(isSpectator()||(!roomIsOnline()&&!isHost())||roomIsOnline()&&!online)
@@ -390,13 +391,36 @@ function syncHeader(){
  leaveItem.hidden=home
  const leaveLabel=leaveItem.querySelector?.('span');if(leaveLabel)leaveLabel.textContent=inRoom&&!state?.solo?'Leave room':'Back to home'
 }
-function bindHeaderBall(field){
+function bindHeaderBall(field,entering=false){
  const ball=$('#headerKick')
- if(!ball?.addEventListener||ball.dataset.bound)return
+ if(!ball?.addEventListener)return
+ if(ball.dataset.bound){if(entering)headerBallStart?.();return}
  ball.dataset.bound='1'
- let vx=0,vy=0,x=0,y=0,spin=0,last=0
- function bounds(){return [Math.max(0,field.clientWidth-ball.offsetWidth),Math.max(0,field.clientHeight-ball.offsetHeight)]}
+ let vx=0,vy=0,x=0,y=0,spin=0,last=0,dropping=false
+ function bounds(){return [Math.max(0,field.clientWidth-ball.offsetWidth),Math.max(0,field.clientHeight-ball.offsetHeight-2)]}
  function draw(){ball.style.left=x+'px';ball.style.top=y+'px';ball.style.transform='rotate('+spin+'deg)'}
+ const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+ function drop(t){
+  if(screen!=='home'||!field.isConnected){dropping=false;ballFrame=0;return}
+  const [w,h]=bounds(),dt=Math.min(32,Math.max(0,t-last))/1000;last=t
+  x=Math.max(0,Math.min(w,x))
+  // Gravity and a damped bounce settle the ball on the bottom of the header.
+  vy+=1500*dt;y+=vy*dt;spin+=dt*110
+  if(y>=h){
+   y=h
+   if(Math.abs(vy)<65||reduced()){dropping=false;ballFrame=0;draw();return}
+   vy=-Math.abs(vy)*.48
+  }
+  draw();ballFrame=requestAnimationFrame(drop)
+ }
+ function startDrop(){
+  if(ballFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ballFrame)
+  ballFrame=0;dropping=false
+  const [w,h]=bounds();x=w/2;y=h;spin=0;vx=0;vy=0
+  if(reduced()||typeof requestAnimationFrame!=='function'){draw();return}
+  dropping=true;y=-(ball.offsetHeight||32);last=performance.now();draw();ballFrame=requestAnimationFrame(drop)
+ }
+ headerBallStart=startDrop
  function move(t){
   if(screen!=='home'||!field.isConnected){ballFrame=0;return}
   const dt=Math.min(32,t-last||16)/1000;last=t
@@ -407,16 +431,19 @@ function bindHeaderBall(field){
   if(Math.hypot(vx,vy)>12)ballFrame=requestAnimationFrame(move);else ballFrame=0
  }
  ball.addEventListener('click',e=>{
-  if(screen!=='home'||typeof requestAnimationFrame!=='function')return
+  if(screen!=='home')return
+  if(ballFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ballFrame)
+  ballFrame=0;dropping=false
   const r=ball.getBoundingClientRect(),f=field.getBoundingClientRect(),[w,h]=bounds()
   x=Math.max(0,Math.min(w,r.left-f.left));y=Math.max(0,Math.min(h,r.top-f.top))
   const dx=e.detail===0?0:e.clientX-(r.left+r.width/2),dy=e.detail===0?0:e.clientY-(r.top+r.height/2)
   vx=Math.abs(dx)>3?-Math.sign(dx)*480:(x<w/2?1:-1)*480
   vy=Math.abs(dy)>3?-Math.sign(dy)*230:(y<h/2?1:-1)*230
-  if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){x=Math.max(0,Math.min(w,x+vx*.12));y=Math.max(0,Math.min(h,y+vy*.12));draw();return}
-  if(ballFrame)cancelAnimationFrame(ballFrame);last=performance.now();ballFrame=requestAnimationFrame(move)
+  if(reduced()||typeof requestAnimationFrame!=='function'){x=Math.max(0,Math.min(w,x+vx*.12));y=Math.max(0,Math.min(h,y+vy*.12));draw();return}
+  last=performance.now();ballFrame=requestAnimationFrame(move)
  })
- if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!field.hidden&&ball.style.left){const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=Math.max(0,Math.min(h,y));draw()}}).observe(field)
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!field.hidden&&ball.style.left){const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=dropping?Math.min(h,y):Math.max(0,Math.min(h,y));draw()}}).observe(field)
+ if(entering)startDrop()
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#roomMenu')?.hidden){closeRoomMenu();$('#roomMenuButton')?.focus?.()}})
 document.addEventListener('click',e=>{
@@ -434,7 +461,6 @@ document.addEventListener('click',e=>{
  case 'react':sendReaction(b.dataset.reaction);break
  case 'usePower':usePower();break
  case 'simulate':send('simulate');break
- case 'matchTactic':send('matchTactic',role<0?0:role,b.dataset.tactic);break
  case 'viewResults':renderGameResults();break
  case 'viewSimulation':renderSimulation();break
  case 'rematch':if(isHost())confirmAction('Rematch in this room?','Keep the same managers, room code, starting budget and settings. Ready up again in the lobby.','Start rematch',()=>send('reset'));break

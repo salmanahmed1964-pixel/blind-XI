@@ -13,7 +13,7 @@ function setup(n=2,formation='4-3-3',ratings=[90,87,88,89]){
   const p=pool.find(p=>p[0]===pos&&!used.has(p[1]));assert.ok(p)
   used.add(p[1]);return {seat,pos,name:p[1],rating:ratings[seat],price:1}
  })).flat()
- return {formation,log,order:log.map(p=>p.pos),teams:Array.from({length:n},(_,i)=>'Manager '+(i+1)),matchTactics:null,revision:0,duel:true}
+ return {formation,log,order:log.map(p=>p.pos),teams:Array.from({length:n},(_,i)=>'Manager '+(i+1)),revision:0,duel:true}
 }
 const g=setup()
 // Club/nation overlap must contribute only when there is an actual known shared link.
@@ -29,9 +29,13 @@ assert.equal(profiles[0].positionFit,100)
 const wrong=structuredClone(g);wrong.log[0].naturalPos='GK';wrong.log[0].wildcard=true
 assert.ok(matchProfiles(wrong)[0].attack<profiles[0].attack)
 assert.ok(matchProfiles(wrong)[0].positionFit<100)
-const tactic=(p,t)=>({...p,tactic:t})
-assert.ok(matchFactors(tactic(profiles[0],'counter'),tactic(profiles[1],'press')).lambda>matchFactors(tactic(profiles[0],'counter'),tactic(profiles[1],'defensive')).lambda)
-assert.ok(matchFactors(tactic(profiles[0],'possession'),tactic(profiles[1],'balanced')).control>matchFactors(tactic(profiles[0],'counter'),tactic(profiles[1],'balanced')).control)
+// Legacy tactical choices are ignored; identical seed and squads produce
+// identical match stats and analysis with or without the saved values.
+const old=structuredClone(g);old.matchTactics=['press','counter']
+assert.deepEqual(matchProfiles(old),profiles)
+assert.deepEqual(simulateMatches(old,rngSeed(72)),simulateMatches(g,rngSeed(72)))
+assert.deepEqual(matchFactors({...profiles[0],tactic:'counter'},{...profiles[1],tactic:'press'}),matchFactors(profiles[0],profiles[1]))
+assert.deepEqual(matchFactors(profiles[0],profiles[1]).components.map(c=>c.key),['attack','midfield','chemistry','shape'])
 assert.notEqual(matchFactors(profiles[0],profiles[1]).components.find(c=>c.key==='shape').value,matchFactors({...profiles[0],front:4,mid:2},profiles[1]).components.find(c=>c.key==='shape').value)
 let wins=0,upsets=0,draws=0
 const rng=rngSeed(12)
@@ -59,4 +63,4 @@ for(const n of [2,3,4])for(const formation of ['4-3-3','4-4-2','4-2-4','4-5-1',.
   assert.equal(sim.table.reduce((sum,t)=>sum+t.gf-t.ga,0),0)
  }
 }
-console.log('PASS: 248 player records; club and nation links, position suitability, tactical and formation effects, scorecard consistency, 2–4 managers, six formations; 90 vs 87:',{wins,upsets,draws})
+console.log('PASS: 248 player records; club and nation links, position suitability, legacy tactics ignored, formation effects, scorecard consistency, 2–4 managers, six formations; 90 vs 87:',{wins,upsets,draws})

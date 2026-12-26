@@ -50,13 +50,6 @@ function shuffled(a){
  return a
 }
 // These labels also ship in the lightweight hosted client.
-const matchTactics={
- balanced:['Balanced','No special strengths or weaknesses.'],
- press:['High press','Disrupt possession, but leave space for counters.'],
- possession:['Possession','Control the ball; susceptible to pressing.'],
- counter:['Counterattack','Attack the space left by aggressive sides.'],
- defensive:['Defensive block','Limit chances, at the cost of attacking threat.']
-}
 // Shared with the lightweight client. Preset kit colors are safe, readable
 // CSS values, never arbitrary user-provided styles.
 const kitPalette=[
@@ -156,7 +149,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,matchTactics:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -193,6 +186,8 @@ function createLobby(players,budget,options={},previousHints=null){
 function upgradeAuction(g){
  if(g.budget!==undefined){
   let changed=false
+  // Discard any old tactical choices; never recalculate an already completed match.
+  if(Object.hasOwn(g,'matchTactics')){delete g.matchTactics;changed=true}
   // Older rematches could leave candidate/signing arrays behind. Do not
   // touch completed results or active markets; discard stale market state
   // only while the next auction is still in progress.
@@ -305,7 +300,7 @@ function view(g,role,now=Date.now()){
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
  const marketTurn=g.marketTurn??null
- const result={...roomMeta(g),teams,settings,hintPrices:hintPrices(g.budget,settings),forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,matchTactic:g.matchTactics?.[role<0?0:role]||'balanced',matchTacticsReady:g.teams.map((_,i)=>!!g.matchTactics?.[i]),shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],marketCandidates:g.marketCandidates||[],marketSignings:g.marketSignings||[],serverNow:now,paused:g.pausedAt!=null,pausedAt:g.pausedAt??null,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
+ const result={...roomMeta(g),teams,settings,hintPrices:hintPrices(g.budget,settings),forcedBuy:!!forcedBuy,canForcedRedraw,lobby:lobbyView(g),reactionSeq:g.reactionSeq||0,reactions:(g.reactions||[]).filter(r=>r&&r.lot===index+1&&Date.now()-r.at<4000),simulation:g.simulation||null,shootout:g.phase==='lobby'?shootoutView(g):null,availableFormations:g.phase==='lobby'?eligibleFormations(g.teams.length,settings):undefined,mystery:!!mystery,hintLimit,marketTurn,marketOrder:g.marketOrder||[],marketLocked,marketAllowance:g.marketAllowance||[],marketCandidates:g.marketCandidates||[],marketSignings:g.marketSignings||[],serverNow:now,paused:g.pausedAt!=null,pausedAt:g.pausedAt??null,deadline:g.deadline||0,reverse:g.reverse,price:reversePrice(g,now),offers:g.offers||[],trades:g.trades||[],formation:g.formation||'4-3-3',phase:g.phase||'auction',lobbyEnabled:!!g.lobbyEnabled,budget:g.budget,started:g.started,duel:!!g.duel,linked:!!g.linked,turn,passed,log:g.log,sold:g.sold,lot:index+1,pos,hints:g.phase==='lobby'||mystery?[]:p.slice(3,3+shown),bid,lead,rev:g.revision,done:count===g.order.length}
  const power=privatePower(g,result,role);if(power)result.power=power
  return result
 }
@@ -433,7 +428,7 @@ function action(g,role,m,now=Date.now()){
  if(m&&['shootInvite','shootAccept','shootCancel','shootPick','shootNext'].includes(m.type))return shootoutAction(g,role,m)
  if(g.gameMode==='higher-lower')return quizAction(g,role,m||{},now)
  if(g.gameMode==='career-journey')return journeyAction(g,role,m||{},now)
- if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketSign','marketPass','power','simulate','matchTactic','kit','pause','resume'].includes(m.type))return 'Unknown action'
+ if(!m||!['bid','name','undo','sell','next','skip','reset','hint','pass','mode','budget','configure','formation','start','claim','offer','acceptTrade','rejectTrade','cancelTrade','finishMarket','steal','marketSign','marketPass','power','simulate','kit','pause','resume'].includes(m.type))return 'Unknown action'
  if(['budget','configure'].includes(m.type)&&!roomHost(g,role))return 'Only the room owner can set the budget.'
  if(g.duel){
   if(!(role===-1||Number.isInteger(role)&&role>0&&role<g.teams.length)||['sell','skip','undo'].includes(m.type))return 'The game runs this auction.'
@@ -441,7 +436,7 @@ function action(g,role,m,now=Date.now()){
   if(['name','bid','pass','claim','kit'].includes(m.type)&&((role>=0&&m.seat!==role)||(role===-1&&g.linked&&m.seat!==0)))return 'That is your opponent’s team.'
  }else{
   if(m.type==='pass')return 'Passing is available in manager mode.'
-  if(role!==-1&&(!['bid','name','matchTactic','kit'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
+  if(role!==-1&&(!['bid','name','kit'].includes(m.type)||m.seat!==role))return 'Only the auctioneer can do that.'
  }
  if(m.rev!==g.revision)return 'The room changed. Check the latest state.'
  if(m.type==='pause'||m.type==='resume'){
@@ -466,13 +461,6 @@ function action(g,role,m,now=Date.now()){
   if(g.phase==='simulation'||!Number.isInteger(seat)||seat<0||seat>=g.teams.length||!Number.isInteger(m.amount)||k<0||k>=kitPalette.length)return 'Choose a valid team and kit color.'
   if(!g.kits)g.kits=g.teams.map((_,i)=>i)
   g.kits[seat]=k;g.revision++;return
- }
- if(m.type==='matchTactic'){
-  if(g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length||!Object.hasOwn(matchTactics,m.name))return 'Choose a valid tactic after the final squads are complete.'
-  const seat=partySeat(role)
-  if(!Number.isInteger(seat)||seat<0||seat>=g.teams.length||m.seat!==seat)return 'Choose your own tactic.'
-  if(!g.matchTactics)g.matchTactics=g.teams.map(()=>null)
-  g.matchTactics[seat]=m.name;g.revision++;return
  }
  if(m.type==='simulate'){
   if(!roomHost(g,role)||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
@@ -678,33 +666,23 @@ function matchProfiles(g){
   // A club link counts more than a national link; a pair with both is capped at 1.
   const chemistry=pairs?Math.round(100*(clubLinks*.8+nationLinks*.6-both*.4)/pairs):0
   const positionFit=Math.round(100*simClamp(1-xi.reduce((n,p)=>n+p.penalty,0)/(11*12),0,1))
-  const tactic=Object.hasOwn(matchTactics,g.matchTactics?.[i])?g.matchTactics[i]:'balanced'
-  return {seat:i,name,formation,tactic,attack:simRound(attack),midfield:simRound(midfield),defense:simRound(back*.76+keeper*.24),keeper:simRound(keeper),chemistry,clubLinks,nationLinks,pairs,positionFit,overall:simRound(xi.reduce((n,p)=>n+p.rating,0)/Math.max(1,xi.length)),effectiveOverall:simRound(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length,
+  return {seat:i,name,formation,attack:simRound(attack),midfield:simRound(midfield),defense:simRound(back*.76+keeper*.24),keeper:simRound(keeper),chemistry,clubLinks,nationLinks,pairs,positionFit,overall:simRound(xi.reduce((n,p)=>n+p.rating,0)/Math.max(1,xi.length)),effectiveOverall:simRound(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length,
    roster:xi.map(({name,pos,naturalPos,rating,effective,penalty})=>({name,pos,naturalPos,rating,effective,penalty}))}
  })
 }
-// Tactical matchups have bounded strengths AND costs. Formation affects how each
-// line's quality translates to chances, e.g. extra midfield bodies or thin defence.
-const tacticEffects={
- balanced:{attack:0,defense:0,control:0},press:{attack:.16,defense:-.12,control:4},
- possession:{attack:.07,defense:.05,control:8},counter:{attack:.03,defense:.13,control:-7},
- defensive:{attack:-.32,defense:.34,control:-9}
-}
-const tacticCounters={press:{possession:.24},counter:{press:.28,possession:.15},possession:{defensive:.18},defensive:{press:.12}}
+// Formation affects how each line's quality translates to chances, e.g.
+// extra midfield bodies or thin defence. No post-auction tactic modifiers.
 function matchFactors(a,b){
- const t=tacticEffects[a.tactic]||tacticEffects.balanced,u=tacticEffects[b.tactic]||tacticEffects.balanced
  const midfieldEdge=simClamp((a.midfield-b.midfield)*.035,-.65,.65)
  const shape=simClamp((a.front-b.back+1)*.09+(a.mid-b.mid)*.08+(4-b.back)*.08+(a.front-2)*(a.attack-b.defense)*.012+(a.mid-3)*(a.midfield-b.midfield)*.012,-.4,.4)
- const tactical=simClamp(t.attack-u.defense+(tacticCounters[a.tactic]?.[b.tactic]||0)-(tacticCounters[b.tactic]?.[a.tactic]||0)*.5,-.55,.55)
  const components=[
   {key:'attack',label:'Attack vs defence',value:simClamp((a.attack-b.defense)*.065,-.95,.95)},
   {key:'midfield',label:'Midfield quality',value:midfieldEdge},
   {key:'chemistry',label:'Club & national links',value:simClamp((a.chemistry-b.chemistry)*.014,-.55,.55)},
-  {key:'shape',label:'Formation matchup',value:shape},
-  {key:'tactics',label:'Tactical matchup',value:tactical}
+  {key:'shape',label:'Formation matchup',value:shape}
  ]
  const lambda=simClamp(1.4+components.reduce((sum,c)=>sum+c.value,0),.35,3.4)
- const control=simClamp((a.midfield-b.midfield)*.85+(a.mid-b.mid)*3+(a.chemistry-b.chemistry)*.09+t.control-u.control,-19,19)
+ const control=simClamp((a.midfield-b.midfield)*.85+(a.mid-b.mid)*3+(a.chemistry-b.chemistry)*.09,-19,19)
  return {lambda,control,components}
 }
 function simulateMatches(g,rng=Math.random){
@@ -742,8 +720,7 @@ function simulateMatches(g,rng=Math.random){
    attack:()=>win.name+' had the stronger attack-versus-defence matchup ('+win.attack+' attack vs '+lose.defense+' defence; opponent '+lose.attack+' vs '+win.defense+').',
    midfield:()=>win.name+' had the midfield quality edge ('+win.midfield+' vs '+lose.midfield+'), helping create chances.',
    chemistry:()=>win.name+' benefited from stronger club and national-team links ('+win.chemistry+'% vs '+lose.chemistry+'%).',
-   shape:()=>win.name+' benefited from the '+win.formation+' vs '+lose.formation+' positional matchup.',
-   tactics:()=>matchTactics[win.tactic][0]+' gave '+win.name+' a modeled edge against '+matchTactics[lose.tactic][0]+'.'
+   shape:()=>win.name+' benefited from the '+win.formation+' vs '+lose.formation+' positional matchup.'
   }
   for(const c of edges.slice(0,2))out.push(details[c.key]())
   if(win.positionFit>lose.positionFit&&lose.roster.some(p=>p.penalty))out.push(lose.name+' lost effectiveness through out-of-position players; position fit '+lose.positionFit+'% vs '+win.positionFit+'%.')
