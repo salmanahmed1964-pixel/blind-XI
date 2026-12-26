@@ -183,7 +183,7 @@ function createLobby(players,budget,options={},previousHints=null){
  if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
   const g=fresh(teamNames([],players),true,budget,'4-3-3',true,{},previousHints)
-  g.gameMode=options.gameMode;return g
+  g.gameMode=options.gameMode;g.quizSuddenDeath=options.gameMode==='higher-lower'&&options.suddenDeath===true;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options,previousHints)
@@ -193,6 +193,13 @@ function createLobby(players,budget,options={},previousHints=null){
 function upgradeAuction(g){
  if(g.budget!==undefined){
   let changed=false
+  // Older rematches could leave candidate/signing arrays behind. Do not
+  // touch completed results or active markets; discard stale market state
+  // only while the next auction is still in progress.
+  if(!g.gameMode&&['lobby','auction'].includes(g.phase)&&g.log?.length<g.order?.length&&
+    (g.marketVersion!=null||g.marketPlayers!=null||g.marketCandidates?.length||g.marketSignings?.length||g.marketOrder?.length||g.marketTurn!=null||g.marketCash!=null||g.marketAllowance!=null||g.marketLocked?.length||g.offers?.length||g.trades?.length)){
+   Object.assign(g,{marketVersion:null,marketPlayers:null,marketCandidates:[],marketSignings:[],marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,offers:[],trades:[]});changed=true
+  }
   // Old in-progress stealing markets end without further steals. Keep already
   // completed transactions and final ownership exactly as saved.
   if(g.phase==='market'&&g.marketVersion!==2){

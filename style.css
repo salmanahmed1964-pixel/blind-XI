@@ -1091,3 +1091,39 @@ button,input,select,textarea{font-family:var(--font)}
  .auctionLot .auctionClock.critical,.squadTeam .teamBadge.badgeSigned>.crest,.squadTeam .slotNew{animation:none!important}
 }
 .setupPanel .fieldTitle label{font-size:.87rem;letter-spacing:0;text-transform:none}
+
+/* Optional playoff and answer review for Higher or Lower. */
+.quizHostRules{margin:15px 0 4px;border:1px solid #3d5442;border-radius:13px;background:#15271d;overflow:hidden}
+.quizHostRules .ruleToggle{border:0;padding:15px 16px;gap:15px;text-transform:none;letter-spacing:0}
+.quizHostRules .ruleToggle strong{font-size:.98rem;font-weight:750;letter-spacing:0;text-transform:none}
+.quizHostRules .ruleToggle small{font-size:.84rem;line-height:1.45;letter-spacing:0;text-transform:none}
+.quizHostRules .ruleToggle input{width:42px;height:25px}
+.quizHostRules .ruleToggle input::after{width:17px;height:17px;top:3px;left:3px}
+.quizHostRules .ruleToggle input:checked::after{transform:translateX(17px)}
+.quizHostRules .inactiveRule,.quizHostRules .ruleToggle:has(input:disabled){opacity:.63;cursor:default}
+.suddenDeathBanner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:13px 16px;border:1px solid #797646;background:#2a3020;border-radius:12px;font-size:.9rem;line-height:1.45;color:#dce1c8}
+.suddenDeathBanner strong{color:#f0db9b;font-weight:800;white-space:nowrap}.suddenDeathCount strong{color:#f0db9b}
+.quizEliminated{opacity:.68}.quizEliminated .quizAvatar{filter:saturate(.55)}
+.quizReview{margin-top:20px;padding:clamp(16px,3vw,26px)}
+.quizReview .panelTitle{gap:10px;flex-wrap:wrap}
+.reviewSummaries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:15px 0 21px}
+.reviewSummaryCard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px 15px;background:#192d21;border:1px solid #3b5340;border-radius:12px;min-width:0}
+.reviewSummaryCard.myReview{border-color:#829e57}.reviewSummaryCard strong{font-size:.93rem;color:#dce7d9;overflow-wrap:anywhere}
+.reviewSummaryCard>b{font:800 1.65rem/1.15 var(--heading);color:var(--accent)}.reviewSummaryCard small{font-size:.78rem;line-height:1.4}
+.reviewRounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.quizReviewRound{min-width:0;padding:13px 15px;border:1px solid #3e5543;background:#16251c;border-radius:13px}
+.reviewRoundHead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#b6c9b8;font-size:.82rem;font-weight:650;margin-bottom:8px}
+.reviewAnswer{font-weight:800;color:#d1f59b;background:#30452c;border-radius:7px;padding:5px 9px}
+.reviewCategory{display:block;font-size:1rem;line-height:1.3;color:#edf5ed}.reviewContext{font-size:.78rem;color:#b0c1b2;margin:4px 0 12px;line-height:1.35}
+.reviewValues{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.reviewValues>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:10px;background:#21372a;border-radius:9px}
+.reviewValues span{font-weight:700;font-size:.87rem;line-height:1.25;overflow-wrap:anywhere}
+.reviewValues b{font:800 1.45rem/1.15 var(--heading);color:#e7f6d8}
+.reviewValues small{display:block;font-size:.72rem;line-height:1.3;font-weight:500;color:#c4d4bf}
+.reviewManagers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.reviewChoice{display:flex;flex-direction:column;gap:3px;border:1px solid #3b5140;border-radius:8px;background:#1b2c22;padding:7px 9px;font-size:.79rem;min-width:0}
+.reviewChoice span{overflow-wrap:anywhere;line-height:1.25;color:#c0cfc0}
+.reviewChoice b{font-size:.85rem;line-height:1.25}.reviewChoice.right b{color:#c4f18a}.reviewChoice.wrong b{color:#ffb4a7}.reviewChoice.missed b,.reviewChoice.watching b{color:#c7cfc6}.reviewChoice.ownChoice{border-color:#779d59}
+.reviewExtraHeading{margin:22px 0 12px;font:750 1.2rem/1.3 var(--heading);color:#f0db9b}
+@media(max-width:700px){.reviewRounds{grid-template-columns:1fr}.suddenDeathBanner{align-items:flex-start;flex-direction:column;gap:5px}.quizReviewRound{padding:12px}.reviewValues b{font-size:1.35rem}.reviewSummaries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.reviewSummaries{grid-template-columns:1fr}.reviewValues{gap:6px}.reviewValues>div{padding:9px 8px}.reviewChoice{padding:7px}}
