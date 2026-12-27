@@ -99,3 +99,66 @@ Test with `node pages-build.mjs && node site-build.mjs && node room-continuity-t
 New rooms use four-character alphanumeric codes (ambiguous I and O are excluded), retrying when a generated code is occupied. Existing seven-character invitation links and saved rooms remain compatible; new room codes are not authentication secrets, and seat keys remain 26 characters. Career Journey accepts minor spelling errors using edit distance: up to two edits for names of six or more normalized characters, one for four or five, exact for shorter aliases. Exact matches to a different known player and ambiguous fuzzy matches are rejected.
 
 Career Journey expansion uses the existing curated career metadata with additional permanent senior spells, cross-checked against selected official club/association profiles and public career records. The game uses the December 2024 snapshot, not live transfers. References: [Manchester City – Joe Hart career](https://www.mancity.com/news/mens/joe-hart-retirement-63844207), [FFF – Fabien Barthez](https://www.fff.fr/equipe-nationale/joueur/8457-barthez-fabien/fiche.html), [MLS – Juninho Pernambucano](https://www.mlssoccer.com/players/juninho-pernambucano/), [Transfermarkt – Victor Osimhen](https://www.transfermarkt.com/victor-osimhen/transfers/spieler/401923), [Transfermarkt – Khvicha Kvaratskhelia](https://www.transfermarkt.com/khvicha-kvaratskhelia/transfers/spieler/502670). Club-only loan spells, reserve teams and repeat spells are excluded.
+
+## Cloudflare PartyServer edition (Phase 1, staged backend)
+
+The existing Pages, LAN and D1 builds still work as before. The additional
+PartyServer edition serves the same game UI from a Cloudflare Worker and stores
+each four-character room in its own SQLite-backed Durable Object. The server
+runs the existing auction, quiz, Career Journey, lobby, shootout, market and
+simulation rules; the host's browser is no longer the room's network authority.
+
+- Actions use authenticated same-origin HTTP requests. State is committed before
+  acknowledgement and is pushed immediately to authenticated WebSocket clients.
+  Each client receives only its role-specific view. Browser polling remains a
+  fallback and never automatically replays non-idempotent actions such as bids.
+- Room state, host/guest/spectator reservations and alarms survive object
+  hibernation/restart. Alarms advance clocks even if nobody is polling, including
+  reverse auction hints, auction expiry, career clues and free-agent turns.
+- A disconnect does not release a manager's seat. Reconnect with the same
+  browser's saved token; the moderator can still transfer privileges or release
+  a guest seat. Disconnected moderators keep their role unless it is transferred
+  through the existing game rules. A room without activity expires after seven days.
+- The existing game mode, manager count and starting settings are chosen at room
+  creation. The old manual auctioneer mode is not exposed in authoritative rooms.
+- Private data remains server-side, but solo quiz practice contains public
+  football facts, and players can consult other sources. This is not a
+  cheat-proof ranked game. Before public matchmaking, add edge rate limits,
+  anti-bot controls, reporting/moderation and load/abuse testing.
+
+### Build/test on a computer with Node.js 24 and npm
+
+```sh
+npm ci
+npm run test:party-server
+npm run test:party-runtime
+npm run dev:party
+```
+
+The runtime test bundles the Worker with Wrangler's dry-run option and runs it
+in Miniflare, exercising real PartyServer WebSockets and Durable Objects. It
+does not deploy anything. The local development URL is http://localhost:8787/.
+
+For manual verification, open two separate browser profiles, host a room in
+one, join by code in the other, ready up, and start. Close the host's tab during
+a timed round and reconnect with the same profile to check that the game survived.
+
+### Deploy a separate staging/live Worker
+
+Use a Cloudflare account authorized to deploy Workers and Durable Objects.
+The default Worker name is `blind-xi-party` (change it in `wrangler.jsonc`
+if that name already belongs to an unrelated Worker). No D1 database binding is
+required for this edition.
+
+```sh
+npx wrangler login
+npm run deploy:party
+```
+
+Wrangler prints the actual Worker URL; open that URL for testing and share it
+with friends. All participants must use the same deployment: the existing
+GitHub Pages PeerJS rooms and old D1 rooms are separate and are not migrated
+automatically. Leave the existing Pages site untouched during beta testing;
+after verifying the new deployment, switch the public entry point or attach
+a custom domain. Never commit Cloudflare API tokens or account credentials.
+Measure production capacity and costs before advertising the site widely.

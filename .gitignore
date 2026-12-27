@@ -58,8 +58,6 @@ yarn-error.log*
 /scripts/
 /duel-tests.txt
 /wifi-tests.txt
-/package-lock.json
-/package.json
 /tsconfig.json
 /cloudflare-env.d.ts
 /components.json

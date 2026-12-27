@@ -3,7 +3,7 @@ function random(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),x
 function keep(name,v){try{localStorage.setItem('blindxi-live-'+name,v)}catch{}return v}
 function stored(name,n){let v;try{v=localStorage.getItem('blindxi-live-'+name)}catch{}return v&&v.length===n?v:keep(name,random(n))}
 const key=stored('seat',26)
-let home=(()=>{let v;try{v=localStorage.getItem('blindxi-live-home')}catch{}return /^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(v||'')?v:keep('home',random(4))})(),taken=[false,false],clock,busy=false,session=0,loading=false
+let home=(()=>{let v;try{v=localStorage.getItem('blindxi-live-home')}catch{}return /^(?:[A-HJ-NP-Z2-9]{4}|[A-HJ-NP-Z2-9]{7})$/.test(v||'')?v:keep('home',random(4))})(),taken=[false,false],clock,busy=false,session=0,loading=false,roomVersion=-1
 const target=new URLSearchParams(location.search).get('room')?.toUpperCase()
 const link=c=>location.origin+location.pathname+'?room='+c
 document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.replace(/~(\w+)~/g,(_,k)=>icon(k)))
@@ -11,7 +11,7 @@ document.querySelectorAll('nav,.top').forEach(el=>el.innerHTML=el.innerHTML.repl
 async function request(room,params,limit=15000){
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),limit)
  try{
-  const res=await fetch('/auction/room',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},cache:'no-store',body:JSON.stringify({...params,code:room,key}),signal:ctrl.signal})
+  const res=await fetch(typeof partyPath==='function'?partyPath(room):'/auction/room',{method:'POST',headers:{'content-type':'application/json','accept':'application/json'},cache:'no-store',body:JSON.stringify({...params,code:room,key}),signal:ctrl.signal})
   if(!res.headers.get('content-type')?.includes('application/json')){
    throw new TypeError('The room server is unavailable (HTTP '+res.status+'). Please retry in a moment.')
   }
@@ -31,7 +31,8 @@ async function openSeat(room,type,settings={}){
  }
 }
 function accept(d){
- if(d.code!==code||d.state&&state&&d.state.rev<state.rev)return
+ if(d.code!==code||d.state&&state&&d.state.rev<state.rev||Number.isSafeInteger(d.version)&&d.version<roomVersion)return
+ if(Number.isSafeInteger(d.version))roomVersion=d.version
  const wasOffline=!online
  online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false);setSpectators(d.spectators||0)
  if(d.state&&(!state||state.rev!==d.state.rev||(state.reactionSeq||0)!==(d.state.reactionSeq||0)||(state.lobby?.seq||0)!==(d.state.lobby?.seq||0)||wasOffline))render(d.state)
@@ -55,7 +56,7 @@ function poll(){
    }
   }
   if(epoch===session)poll()
- },document.hidden?5000:role===-1&&!taken.some(Boolean)?2000:1000)
+ },document.hidden?5000:typeof partyPushReady==='function'&&partyPushReady()?15000:role===-1&&!taken.some(Boolean)?2000:1000)
 }
 async function enter(room,owner=false,settings={},interactive=false){
  if(loading)return
@@ -68,11 +69,12 @@ async function enter(room,owner=false,settings={},interactive=false){
   for(let retry=0;owner&&d.collision&&retry<5;retry++){room=home=keep('home',random(4));d=await openSeat(room,'host',settings)}
   if(epoch!==session)return
   if(!d.state)throw Error('Room unavailable. Please try again.')
-  session++;online=false;state=null;code=d.code
+  session++;online=false;state=null;roomVersion=-1;code=d.code
   modal.close();modal.innerHTML=''
   $('#invite').disabled=false;$('.code').disabled=false
   accept(d);rememberResume(room,role===-2)
   try{history.replaceState(null,'',link(room))}catch{}
+  if(typeof partySubscribe==='function')partySubscribe(room)
   poll()
  }catch(e){
   if(epoch!==session)return
@@ -94,6 +96,7 @@ async function send(type,seat,name,amount){
   if(epoch===session){accept(d);return true}
   return false
  }catch(e){
+  if(epoch!==session)return false
   if(e.released){leave();return false}
   notice(e.message)
   try{const d=await request(code,{type:'sync'});if(epoch===session)accept(d)}catch{}
@@ -134,7 +137,7 @@ function joinBox(room='',msg=''){
  }
 }
 function resumeHostRoom(){enter(home,true,{},true).catch(e=>joinScreen(home,e.message))}
-function transportCancel(){soloGame=null;session++;clearTimeout(clock);online=false;state=null}
+function transportCancel(){soloGame=null;session++;clearTimeout(clock);if(typeof partyStop==='function')partyStop();online=false;state=null;roomVersion=-1}
 async function transportHost(n,b,options={}){
  home=keep('home',random(4));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }

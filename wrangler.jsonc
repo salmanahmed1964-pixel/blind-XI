@@ -1,0 +1,18 @@
+{
+  "name": "blind-xi-party",
+  "main": "dist/party/index.js",
+  "compatibility_date": "2026-07-03",
+  "assets": {
+    "directory": "./dist/party/public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "AuctionRoom", "class_name": "AuctionRoom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AuctionRoom"] }
+  ]
+}
