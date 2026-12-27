@@ -56,8 +56,8 @@ async function start(code,players,host){
 // real Miniflare sockets. This deliberately disables polling; the guest must
 // receive state changes through party-client.js.
 function browserContext(search=''){
- const nodes={},storage=new Map()
- const document={querySelector(s){return nodes[s]??={innerHTML:'',style:{},value:'',classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(){}}
+ const nodes={},storage=new Map(),events=new Map()
+ const document={querySelector(s){return nodes[s]??={innerHTML:'',style:{},value:'',classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(type,fn){const handlers=events.get(type)||[];handlers.push(fn);events.set(type,handlers)}}
  class SocketAdapter{
   constructor(url){
    const target=new URL(url);target.protocol='http:'
@@ -79,7 +79,11 @@ function browserContext(search=''){
  vm.createContext(ctx)
  const run=script=>vm.runInContext(script,ctx)
  run(page.split('<script>')[1].split('</script>')[0])
- return {run,nodes}
+ return {run,nodes,clickAction(act,i){
+  const button={dataset:{act,...(i===undefined?{}:{i:String(i)})}}
+  const target={closest:s=>s==='button[data-act]'?button:null}
+  for(const listener of events.get('click')||[])listener({target})
+ }}
 }
 try{
  const html=await mf.dispatchFetch(base+'/')
@@ -171,6 +175,33 @@ try{
  await waitFor(()=>b.run("state.phase==='auction'"))
  assert.equal(await a.run("send('bid',0,undefined,5)"),true)
  await waitFor(()=>b.run('state.bid===5'))
+ // Test the real delegated click handler, not send('next') directly.
+ // No data-i attribute exists on Next player; JSON must omit seat entirely.
+ b.clickAction('bid',1)
+ await waitFor(()=>a.run('state.bid===6'))
+ a.clickAction('pass',0)
+ await waitFor(()=>a.run('state.sold')&&b.run('state.sold'))
+ assert.equal(a.run('state.log.at(-1).seat'),1)
+ assert.equal(a.run('state.teams[1].money'),94)
+ const firstLot=a.run('state.lot')
+ a.clickAction('next')
+ await waitFor(()=>a.run('!state.sold&&state.lot===2')&&b.run('!state.sold&&state.lot===2'))
+ assert.equal(firstLot,1)
+ // Let the host win the second lot, then advance from the guest.
+ b.clickAction('bid',1)
+ await waitFor(()=>a.run('state.bid===1'))
+ a.clickAction('bid',0)
+ await waitFor(()=>b.run('state.bid===2'))
+ b.clickAction('pass',1)
+ await waitFor(()=>a.run('state.sold')&&b.run('state.sold'))
+ b.clickAction('next')
+ await waitFor(()=>a.run('!state.sold&&state.lot===3')&&b.run('!state.sold&&state.lot===3'))
+ assert.equal(a.run('state.log.length'),2)
+ assert.equal(a.run('state.teams[0].money'),98)
+ assert.equal(a.run('state.teams[1].money'),94)
+ assert.notEqual(a.nodes['#toast']?.textContent,'Invalid room request.')
+ assert.notEqual(b.nodes['#toast']?.textContent,'Invalid room request.')
+ console.log('PASS: actual Next player button advances from both host and guest without invalid optional seat; signings and budgets retained')
  a.run('transportCancel()');b.run('transportCancel()')
  console.log('PASS: built browser client creates, joins, readies, starts and updates through WebSocket without polling')
 

@@ -478,7 +478,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#roomMenu')?.hi
 document.addEventListener('click',e=>{
  if(!e.target.closest('#roomMenu,#roomMenuButton'))closeRoomMenu()
  const b=e.target.closest('button[data-act]');if(!b)return
- let a=b.dataset.act,i=Number(b.dataset.i)
+ // Room-wide actions (such as Next player) have no manager index.
+ // Omitting seat keeps JSON from serializing Number(undefined) as null.
+ const a=b.dataset.act,i=b.dataset.i===undefined?undefined:Number(b.dataset.i)
  switch(a){
  case 'auctionPause':closeRoomMenu();if(isHost()&&state?.phase==='auction')send(state.paused?'resume':'pause');break
  case 'roomMenu':{const menu=$('#roomMenu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));break}
