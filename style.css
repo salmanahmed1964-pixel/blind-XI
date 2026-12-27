@@ -1371,3 +1371,89 @@ body[data-game-theme="auction"] .lotProgress span{background:#91a598}
 @media(max-width:800px){
  .journeyRoundView .journeyGuessStatus.is-incorrect strong{font-size:.82rem}
 }
+
+/* The mobile dashboard stays compact. Wide screens use the available width and
+   height for generous grouping, readable controls and an aligned scoreboard. */
+@media(min-width:1000px){
+ main:has(.journeyRoundView){width:min(1520px,calc(100% - 80px))}
+ #entry:has(.journeyRoundView){max-width:none}
+ .journeyRoundView{max-width:none}
+ .journeyRoundHeader{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr)}
+ .journeyRoundView:has(.journeyScoreRows[data-count="1"]) .journeyRoundWinner{display:none}
+}
+@media(min-width:1000px) and (min-height:720px){
+ #entry:has(.journeyRoundView){
+  --journey-edge:clamp(16px,2.3dvh,27px);
+  --journey-gap:clamp(14px,2.1dvh,24px);
+  --journey-panel-pad:clamp(18px,2.6dvh,32px);
+  padding:var(--journey-edge) 0;
+ }
+ .journeyRoundView{
+  display:flex;flex-direction:column;
+  min-height:min(840px,calc(100dvh - 85px - var(--journey-edge) - var(--journey-edge) - 10px));
+ }
+ .journeyRoundHeader{gap:var(--journey-gap);margin-bottom:var(--journey-gap)}
+ .journeyRoundHeader .quizHeading{gap:20px}
+ .journeyRoundHeader .quizHeading h1{font-size:clamp(2.4rem,3.3vw,3.45rem);line-height:1.06;margin:5px 0 0}
+ .journeyRoundHeader .roundCount strong{font-size:1.9rem}
+ .journeyRoundHeader .quizTimer,.journeyRoundHeader .quizRoundStatus{padding:14px 20px;border-radius:15px}
+ .journeyRoundHeader .timerHeading{font-size:1rem;margin-bottom:8px}
+ .journeyRoundHeader .timerHeading strong{font-size:1.95rem}
+ .journeyRoundHeader .quizTrack{height:10px}
+ .journeyRoundGrid{flex:1 0 auto;grid-template-rows:minmax(min-content,1fr) auto;gap:var(--journey-gap)}
+ .journeyRoundGrid>.lobbyPanel{padding:var(--journey-panel-pad);border-radius:18px}
+ .journeyRoundGrid .journeyBoard{display:flex;flex-direction:column;gap:var(--journey-gap)}
+ .journeyRoundView .quizQuestion{font-size:clamp(1.8rem,2.35vw,2.35rem);line-height:1.15}
+ .journeyRoundView .quizCategory{font-size:.9rem;margin-bottom:8px}
+ .journeyRoundView .journeyFacts{gap:10px;margin:clamp(14px,2.3dvh,24px) 0 0}
+ .journeyRoundView .journeyFacts>span{gap:6px;padding:12px 13px;min-height:clamp(62px,8.5dvh,88px)}
+ .journeyRoundView .journeyFacts small{font-size:.88rem}
+ .journeyRoundView .journeyFacts strong{font-size:clamp(1.05rem,1.4vw,1.3rem)}
+ .journeyRoundView .journeyForm{margin-top:auto}
+ .journeyRoundView .journeyForm label{font-size:.95rem;margin-bottom:9px}
+ .journeyRoundView .journeyInputRow{gap:12px}
+ .journeyRoundView .journeyForm input,.journeyRoundView .journeyForm button{height:clamp(50px,6.4dvh,64px);font-size:1.07rem}
+ .journeyRoundView .journeyForm input{padding:12px 15px}
+ .journeyRoundView .journeyForm button{padding:0 25px;min-width:110px}
+ .journeyRoundView .journeyGuessStatus{margin-top:10px;min-height:36px;font-size:.94rem;padding:7px 10px}
+ .journeyRoundView .journeyGuessStatus.is-incorrect strong{font-size:1rem}
+ .journeyRoundView .journeyTimelineHeading{margin-bottom:clamp(12px,2dvh,22px)}
+ .journeyRoundView .journeyTimelineHeading h3{font-size:1.4rem}
+ .journeyRoundView .journeyTimelineHeading span{font-size:.95rem}
+ .journeyRoundView .journeyTimelineCompact{gap:clamp(9px,1.4dvh,16px)}
+ .journeyRoundView .journeyTimelineCompact .journeyClub{min-height:clamp(58px,8.5dvh,86px);padding:11px 13px;gap:11px}
+ .journeyRoundView .journeyTimelineCompact .journeyClub>b{width:34px;height:34px;font-size:.93rem}
+ .journeyRoundView .journeyTimelineCompact .journeyClub strong{font-size:clamp(1rem,1.25vw,1.15rem);line-height:1.25}
+ .journeyRoundView .journeyHint{margin-top:var(--journey-gap);padding:12px}
+ .journeyRoundView .journeyHint p{font-size:1rem}
+ .journeyRoundView .journeyFoot{padding-top:var(--journey-gap);font-size:.8rem}
+ .journeyRoundView .journeyRevealCard{margin:0}
+ .journeyRoundView .journeyRevealFront,.journeyRoundView .journeyRevealBack{min-height:clamp(60px,8.5dvh,90px);padding:12px;font-size:clamp(1.5rem,2.6vw,2.1rem)!important}
+ .journeyRoundView .journeyRoundWinner,.journeyRoundView .roundFeedback{margin:0;padding:clamp(11px,1.7dvh,18px);gap:12px}
+ .journeyRoundView .roundFeedback .feedbackIcon{flex-basis:34px;height:34px;font-size:1.4rem}
+ .journeyRoundView .roundFeedback .feedbackCopy{gap:5px}
+ .journeyRoundView .roundFeedback .feedbackCopy>strong{font-size:1.22rem}
+ .journeyRoundView .roundFeedback .feedbackCopy>span{font-size:.93rem}
+ .journeyRoundView .roundFeedback .feedbackPoints{font-size:.86rem;padding:6px 9px}
+ .journeyRoundView .journeyRoundWinner strong{font-size:1rem}
+ .journeyRoundView .journeyRoundWinner small{font-size:.8rem}
+ .journeyRoundView .flowSubmit{margin:auto 0 0;min-height:clamp(48px,6dvh,58px);height:auto;padding:12px 16px;font-size:1rem}
+ .journeyRoundView .journeyScores{gap:clamp(18px,3vw,40px);padding:14px var(--journey-panel-pad)}
+ .journeyRoundView .journeyScores .panelTitle{gap:6px}
+ .journeyRoundView .journeyScores .panelTitle h2{font-size:1.25rem}
+ .journeyRoundView .journeyScoreRows{gap:12px}
+ .journeyRoundView .journeyScoreRows[data-count="1"]{max-width:min(480px,62%)}
+ .journeyRoundView .journeyScoreRows .quizManager{min-height:54px;padding:9px 12px;gap:10px}
+ .journeyRoundView .journeyScoreRows .quizManager strong{font-size:1rem}
+ .journeyRoundView .journeyScoreRows .quizManager small{font-size:.79rem}
+ .journeyRoundView .journeyScoreRows .quizAvatar,.journeyRoundView .journeyScoreRows .quizAvatar svg{width:29px}
+ .journeyRoundView .journeyScoreRows .quizAvatar svg{height:31px}
+ .journeyRoundView .journeyScoreRows .quizManager b{font-size:1.45rem}
+}
+/* Two-column long careers on narrower laptops should still fit at normal zoom. */
+@media(min-width:1000px) and (max-width:1099px) and (min-height:720px){
+ .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)){gap:7px}
+ .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)) .journeyClub{min-height:clamp(44px,6.3dvh,56px);padding:6px 8px;gap:7px}
+ .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)) .journeyClub>b{width:26px;height:26px;font-size:.78rem}
+ .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)) .journeyClub strong{font-size:.95rem}
+}
