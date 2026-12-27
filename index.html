@@ -1420,6 +1420,131 @@ body[data-game-theme="auction"] .lotProgress span{background:#91a598}
 .marketClockTrack.critical i{background:#ffb89a}
 @media(max-width:700px){.modeShell .modePicker.soloModePicker{grid-template-columns:1fr}.homeActions .entryChoice{min-height:64px}.marketTimer>div:first-child{font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){.marketClockTrack i{transition:none}.modeCard:hover:not(:disabled){transform:none}}
+
+/* Career Journey: a single compact round dashboard, with no scrolling needed
+   for normal phone and desktop heights. Keep natural flow for zoom/short screens. */
+#entry:has(.journeyRoundView){max-width:1260px;min-height:0;padding:clamp(10px,2vh,22px) 0 16px}
+.journeyRoundView{max-width:1260px}
+.journeyRoundHeader{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;margin-bottom:14px}
+.journeyRoundHeader .quizHeading{margin:0;align-items:center;gap:12px}
+.journeyRoundHeader .quizHeading h1{font-size:clamp(1.85rem,3vw,2.8rem);margin-top:3px}
+.journeyRoundHeader .roundCount strong{font-size:1.55rem}
+.journeyRoundHeader .quizTimer,.journeyRoundHeader .quizRoundStatus{margin:0;padding:10px 14px}
+.journeyRoundHeader .timerHeading{margin-bottom:6px;font-size:.86rem}
+.journeyRoundHeader .timerHeading strong{font-size:1.65rem}
+.journeyRoundHeader .quizTrack{height:8px}
+.journeyRoundGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);grid-template-areas:"guess clues" "scores clues";gap:12px;align-items:start}
+.journeyRoundGrid>.lobbyPanel{margin:0;padding:clamp(12px,1.6vw,20px);min-width:0}
+.journeyRoundGrid .journeyBoard{grid-area:guess;align-self:start}
+.journeyRoundGrid .journeyClues{grid-area:clues;align-self:stretch;display:flex;flex-direction:column}
+.journeyRoundGrid .journeyScores{grid-area:scores}
+.journeyRoundView .quizPrompt{text-align:left;margin:0}
+.journeyRoundView .quizQuestion{font-size:clamp(1.25rem,2.05vw,1.85rem);line-height:1.16;margin:0}
+.journeyRoundView .quizCategory{font-size:.82rem;margin-bottom:5px}
+.journeyRoundView .journeyFacts{grid-template-columns:1.1fr 1.35fr .6fr;gap:6px;margin:12px 0 10px}
+.journeyRoundView .journeyFacts>span{gap:2px;padding:8px 9px;background:var(--mode-surface);border-color:var(--mode-line);align-content:center;min-width:0}
+.journeyRoundView .journeyFacts small{font-size:.75rem;line-height:1.2;color:#c1b4be}
+.journeyRoundView .journeyFacts strong{font-size:clamp(.94rem,1.4vw,1.1rem);line-height:1.2;overflow-wrap:anywhere}
+.journeyRoundView .journeyForm{margin:0}
+.journeyRoundView .journeyForm label{font-size:.83rem;margin-bottom:5px;font-weight:700}
+.journeyRoundView .journeyForm input,.journeyRoundView .journeyForm button{height:46px;font-size:1rem}
+.journeyRoundView .journeyForm input{padding:8px 10px}
+.journeyRoundView .journeyForm button{padding:0 15px}
+.journeyRoundView .journeyGuessStatus{display:flex;align-items:center;gap:5px;min-height:30px;margin:7px 0 0;padding:4px 8px;text-align:left;color:#cabfc7;font-size:.85rem;line-height:1.3;border:1px solid transparent;border-radius:8px}
+.journeyRoundView .journeyGuessStatus.is-incorrect{color:#ffb0a9;border-color:#86564e;background:#392723}
+.journeyRoundView .journeyGuessStatus.is-incorrect span{font-size:1.25rem;line-height:1}
+.journeyRoundView .journeyTimelineHeading{margin:0 0 10px;align-items:center;gap:6px}
+.journeyRoundView .journeyTimelineHeading h3{font-size:1.12rem}
+.journeyRoundView .journeyTimelineHeading span{font-size:.8rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.journeyRoundView .journeyTimelineCompact{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.journeyRoundView .journeyTimelineCompact .journeyClub{min-height:44px;padding:6px 8px;gap:8px}
+.journeyRoundView .journeyTimelineCompact .journeyClub>b{width:26px;height:26px;font-size:.78rem}
+.journeyRoundView .journeyTimelineCompact .journeyClub strong{font-size:.96rem;line-height:1.2;overflow-wrap:anywhere}
+.journeyRoundView .journeyTimelineCompact .journeyClub.unknown strong{font-weight:400;color:#ad9faa}
+.journeyRoundView .journeyHint{margin:8px 0 0;padding:7px 9px}
+.journeyRoundView .journeyHint p{font-size:.88rem;line-height:1.3;margin:2px 0 0}
+.journeyRoundView .journeyFoot{margin:auto 0 0;padding-top:9px;text-align:left;font-size:.7rem;line-height:1.25;color:#b6aab5}
+.journeyRoundView .journeyScores .panelTitle{margin-bottom:7px}
+.journeyRoundView .journeyScoreRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.journeyRoundView .journeyScoreRows[data-count="1"]{grid-template-columns:1fr}
+.journeyRoundView .journeyScoreRows .quizManager{padding:6px 7px;min-height:40px;gap:7px;border:1px solid var(--mode-line);border-radius:8px;background:var(--mode-surface)}
+.journeyRoundView .journeyScoreRows .quizManager strong{font-size:.91rem;line-height:1.13;display:block}
+.journeyRoundView .journeyScoreRows .quizManager small{font-size:.72rem;line-height:1.2}
+.journeyRoundView .journeyScoreRows .quizAvatar{width:24px}
+.journeyRoundView .journeyScoreRows .quizAvatar svg{width:24px;height:27px}
+.journeyRoundView .journeyScoreRows .quizManager b{font-size:1.14rem}
+.journeyRoundView .journeyRevealCard{margin:0 0 8px}
+.journeyRoundView .journeyRevealFront,.journeyRoundView .journeyRevealBack{min-height:48px;padding:8px;font-size:clamp(1.2rem,2.5vw,1.7rem)!important}
+.journeyRoundView .journeyRoundWinner,.journeyRoundView .roundFeedback{margin:8px 0;padding:8px;gap:8px;min-height:0}
+.journeyRoundView .roundFeedback .feedbackIcon{flex-basis:27px;height:27px;font-size:1.15rem}
+.journeyRoundView .roundFeedback .feedbackCopy{gap:2px}
+.journeyRoundView .roundFeedback .feedbackCopy>strong{font-size:1.1rem}
+.journeyRoundView .roundFeedback .feedbackCopy>span{font-size:.84rem}
+.journeyRoundView .roundFeedback .feedbackPoints{font-size:.77rem;padding:4px 6px;margin:0}
+.journeyRoundView .journeyRoundWinner .quizAvatar{width:26px}
+.journeyRoundView .journeyRoundWinner .quizAvatar svg{width:26px;height:28px}
+.journeyRoundView .journeyRoundWinner>div{gap:1px}
+.journeyRoundView .journeyRoundWinner small{font-size:.7rem}
+.journeyRoundView .journeyRoundWinner strong{font-size:.88rem}
+.journeyRoundView .flowSubmit{margin:8px 0 0;min-height:44px;height:44px;padding:8px 12px;font-size:.92rem}
+@media(min-width:1100px){.journeyRoundView .journeyTimelineCompact{grid-template-columns:repeat(3,minmax(0,1fr))}.journeyRoundView .journeyTimelineCompact .journeyClub{min-height:54px}}
+@media(max-width:800px){
+ .journeyRoundHeader{grid-template-columns:1fr;gap:7px;margin-bottom:8px}
+ .journeyRoundHeader .quizHeading h1{font-size:1.7rem}
+ .journeyRoundHeader .quizHeading .eyebrow{font-size:.61rem;line-height:1.1}
+ .journeyRoundHeader .roundCount strong{font-size:1.2rem}
+ .journeyRoundHeader .roundCount>span{font-size:.67rem}
+ .journeyRoundHeader .roundCount small{font-size:.8rem}
+ .journeyRoundHeader .quizTimer,.journeyRoundHeader .quizRoundStatus{padding:7px 10px;border-radius:10px}
+ .journeyRoundHeader .timerHeading{margin-bottom:4px;font-size:.8rem}
+ .journeyRoundHeader .timerHeading strong{font-size:1.4rem}
+ .journeyRoundHeader .quizTrack{height:6px}
+ .journeyRoundGrid{grid-template-columns:1fr;grid-template-areas:"guess" "clues" "scores";gap:8px}
+ .journeyRoundGrid>.lobbyPanel{padding:10px;border-radius:12px}
+ .journeyRoundView .journeyFacts{margin:8px 0 7px}
+ .journeyRoundView .journeyFacts>span{padding:6px 7px}
+ .journeyRoundView .journeyFacts strong{font-size:.96rem}
+ .journeyRoundView .journeyForm label{font-size:.76rem;margin-bottom:3px;line-height:1.2}
+ .journeyRoundView .journeyForm input,.journeyRoundView .journeyForm button{height:44px}
+ .journeyRoundView .journeyGuessStatus{min-height:25px;margin:4px 0 0;padding:3px 6px;font-size:.79rem}
+ .journeyRoundView .journeyTimelineHeading{margin-bottom:6px}
+ .journeyRoundView .journeyTimelineHeading h3,.journeyRoundView .journeyScores .panelTitle h2{font-size:.96rem}
+ .journeyRoundView .journeyTimelineHeading span{font-size:.72rem}
+ .journeyRoundView .journeyTimelineCompact{gap:5px}
+ .journeyRoundView .journeyTimelineCompact .journeyClub{min-height:35px;padding:4px 6px;gap:6px}
+ .journeyRoundView .journeyTimelineCompact .journeyClub>b{width:22px;height:22px;font-size:.7rem}
+ .journeyRoundView .journeyTimelineCompact .journeyClub strong{font-size:.83rem;line-height:1.16}
+ .journeyRoundView .journeyFoot{padding-top:6px;font-size:.63rem}
+ .journeyRoundView .journeyScores .panelTitle{margin-bottom:5px}
+ .journeyRoundView .journeyScoreRows .quizManager{padding:4px 5px;min-height:32px}
+ .journeyRoundView .journeyScoreRows .quizManager strong{font-size:.78rem}
+ .journeyRoundView .journeyScoreRows .quizManager small{font-size:.63rem}
+ .journeyRoundView .journeyScoreRows .quizAvatar,.journeyRoundView .journeyScoreRows .quizAvatar svg{width:21px}
+}
+@media(max-width:800px) and (max-height:770px){
+ body:has(.journeyRoundView) nav{height:54px}
+ body:has(.journeyRoundView) nav .brand{font-size:1.55rem}
+ body:has(.journeyRoundView) nav .brand svg{width:30px;height:30px}
+ #entry:has(.journeyRoundView){padding:7px 0 9px}
+ .journeyRoundHeader .quizHeading h1{font-size:1.5rem}
+ .journeyRoundHeader{gap:5px;margin-bottom:6px}
+ .journeyRoundGrid{gap:6px}
+ .journeyRoundGrid>.lobbyPanel{padding:8px}
+ .journeyRoundView .journeyFacts{margin:6px 0}
+ .journeyRoundView .journeyFacts>span{padding:5px 6px}
+ .journeyRoundView .journeyTimelineCompact .journeyClub{min-height:32px;padding:3px 5px}
+ .journeyRoundView .journeyFoot{padding-top:4px}
+ .journeyRoundView .journeyScoreRows .quizManager{min-height:30px}
+}
+@media(max-width:800px){
+ .journeyLive .journeyScoreRows .quizManager>div>small{display:none}
+}
+@media(max-width:800px) and (max-height:620px){
+ body:has(.journeyRoundView) nav{height:48px}
+ .journeyRoundView .journeyClues .journeyFoot{display:none}
+ .journeyRoundView .journeyTimelineCompact .journeyClub{min-height:30px}
+ .journeyRoundView .journeyTimelineCompact .journeyClub>b{width:20px;height:20px}
+}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
@@ -4482,9 +4607,13 @@ function journeyRevealName(q,fresh){
 function journeyWinnerMarkup(q){
  return q.winner===null||!Number.isInteger(q.winner)?'':`<div class="journeyRoundWinner"><span class="quizAvatar t${q.winner}">${crest(q.winner)}</span><div><small>Round winner</small><strong>${state.solo?'You guessed correctly!':esc(state.teams[q.winner].name)+' guessed first!'}</strong></div><b>+1 PT</b></div>`
 }
-function journeyTimelineMarkup(q,live,fresh){
- return `${live?'':'<div class="journeyTimelineHeading"><h3>Complete club journey</h3><span>'+q.clubCount+' permanent senior '+(q.clubCount===1?'club':'clubs')+'</span></div>'}<div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'} ${!live&&fresh&&i>=q.shown?'journeyNewClub':''}" ${!live&&fresh&&i>=q.shown?'style="--club-delay:'+Math.min(180,(i-q.shown)*45)+'ms"':''}><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':!live&&i===q.clubCount-1?'Last listed club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>`
+function journeyTimelineMarkup(q,live,fresh,compact=false){
+ const heading=compact
+  ?'<div class="journeyTimelineHeading"><h3>'+(live?'Club journey':'Complete club journey')+'</h3><span>'+q.clubs.length+' / '+q.clubCount+(live?' revealed':' clubs')+'</span></div>'
+  :live?'':'<div class="journeyTimelineHeading"><h3>Complete club journey</h3><span>'+q.clubCount+' permanent senior '+(q.clubCount===1?'club':'clubs')+'</span></div>'
+ return heading+`<div class="journeyTimeline${compact?' journeyTimelineCompact':''}">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'} ${!live&&fresh&&i>=q.shown?'journeyNewClub':''}" ${!live&&fresh&&i>=q.shown?'style="--club-delay:'+Math.min(180,(i-q.shown)*45)+'ms"':''}><b>${compact||i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong>${compact?'':`<small>${i===0?'First club':!live&&i===q.clubCount-1?'Last listed club':'Next club'}</small>`}</div>${compact?'':i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>`
 }
+
 function renderQuiz(){
  const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('quiz',q)
  observeQuizSuccess('quiz',q)
@@ -4522,25 +4651,28 @@ function updateQuizClock(){
 if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 
 // Race mode. Preserve the draft when a rival guesses or the next club appears.
-let journeyDraft='',journeyToken='',journeyFocus=false
+let journeyDraft='',journeyToken='',journeyFocus=false,journeySelection=null
 function renderJourney(){
  const q=state.journey,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('journey',q)
  observeQuizSuccess('journey',q)
- const token=q.id+':'+(q.round-1),key=code+':'+token
- if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
- else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
- const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
+ const token=q.id+':'+(q.round-1),key=code+':'+token,entering=screen!=='journey',newRound=journeyToken!==key
+ if(newRound){journeyDraft='';journeyFocus=false;journeySelection=null;journeyToken=key}
+ else if(screen==='journey'&&$('#journeyAnswer')){
+  const previous=$('#journeyAnswer')
+  journeyDraft=previous.value;journeyFocus=document.activeElement===previous
+  journeySelection=journeyFocus?[previous.selectionStart,previous.selectionEnd]:null
+ }
  const scoreRows=state.teams.map((t,i)=>`<div class="quizManager ${!live&&q.winner===i?'journeyManagerWinner':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${!live&&q.winner===i?'correctAnswer':!live&&q.winner!==null?'incorrectAnswer':''}">${!live&&q.winner===i?'Correct · +1 point':live?'In the race':q.winner===null?'No point':'Round lost'}</small></div><b>${q.scores[i]}</b></div>`).join('')
- showEntry(`<div class="quizWrap journeyWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
- ${live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
- <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span>${live?'<h2 class="quizQuestion">Who is this footballer?</h2>':journeyRevealName(q,fresh)}<div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>
- ${live?'':journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)}${journeyTimelineMarkup(q,live,fresh)}
- ${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}
- ${live?(isSpectator()?'<p class="wait">Watching the managers guess…</p>':`<form id="journeyForm" class="journeyForm">${q.wrong?roundFeedback('incorrect','Not quite — try again!','You can keep guessing as more clues appear. Small spelling errors are accepted.'):''}<label for="journeyAnswer">Your guess</label><div><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" spellcheck="false" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div>${q.wrong?'':`<p id="journeyStatus" role="status">${state.solo?'Guess before time runs out.':'First correct answer wins this round.'}</p>`}</form>`):`${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p>Waiting for the host…</p>'}`}
- </section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${state.solo?'1 point / correct':'First to answer'}</span></div>${scoreRows}</section></div><p class="journeyFoot">Permanent first-team clubs through December 2024; loan-only spells and repeats excluded.</p></div>`,'journey')
+ const timer=live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`
+ const guess=live?(isSpectator()?'<p class="wait">Watching the managers guess…</p>':`<form id="journeyForm" class="journeyForm"><label for="journeyAnswer">Your guess</label><div class="journeyInputRow"><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" spellcheck="false" aria-describedby="journeyStatus" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div><p id="journeyStatus" class="journeyGuessStatus${q.wrong?' is-incorrect':''}" role="status">${q.wrong?'<span aria-hidden="true">×</span> <strong>Not quite — try again!</strong>':state.solo?'Guess before time runs out.':'First correct answer wins this round.'}</p></form>`):`${journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)}${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p class="wait">Waiting for the host…</p>'}`
+ showEntry(`<div class="quizWrap journeyWrap journeyRoundView ${live?'journeyLive':'journeyRevealed'}"><div class="journeyRoundHeader"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>${timer}</div>
+ <div class="journeyRoundGrid"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt">${q.round>7?'<span class="quizCategory">Final challenge · short career</span>':''}${live?'<h2 class="quizQuestion">Who is this footballer?</h2>':journeyRevealName(q,fresh)}<div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>${guess}</section>
+ <section class="lobbyPanel journeyClues" aria-label="Club journey">${journeyTimelineMarkup(q,live,fresh,true)}${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}<p class="journeyFoot">Permanent senior clubs through December 2024 · loans excluded</p></section>
+ <section class="lobbyPanel quizScores journeyScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${state.solo?'1 point / correct':'First to answer'}</span></div><div class="journeyScoreRows" data-count="${state.teams.length}">${scoreRows}</div></section></div></div>`,'journey')
+ if(entering||newRound)window.scrollTo?.(0,0)
  if(live){
   const input=$('#journeyAnswer'),form=$('#journeyForm')
-  if(input&&journeyFocus){input.focus?.();input.setSelectionRange?.(input.value.length,input.value.length)}
+  if(input&&journeyFocus){input.focus?.({preventScroll:true});input.setSelectionRange?.(...(journeySelection||[input.value.length,input.value.length]))}
   if(form)form.onsubmit=e=>{e.preventDefault();if(isSpectator()||!online||Date.now()+clockOffset<q.retryAt)return;const answer=input.value.trim();if(!answer)return;journeyDraft='';input.value='';send('journeyGuess',undefined,answer,token)}
  }
  if($('#journeyNext'))$('#journeyNext').onclick=()=>send(done?'reset':'journeyNext')
