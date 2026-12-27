@@ -59,7 +59,7 @@ export class AuctionRoom extends Server {
     if(total>MAX_MESSAGE){await reader.cancel();return roomJson({error:'Request too large.'},413)}
     data+=decoder.decode(value,{stream:true})
    }
-   m=JSON.parse(data+decoder.decode())
+   m=normalizeRoomMessage(JSON.parse(data+decoder.decode()))
   }catch{return roomJson({error:'Invalid request.'},400)}
   if(!validRoomMessage(m,this.name))return roomJson({error:'Invalid room request.'},400)
   return this.serial(async()=>{

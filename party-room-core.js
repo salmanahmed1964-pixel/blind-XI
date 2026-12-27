@@ -7,6 +7,16 @@ const ROOM_TTL=7*24*60*60*1000
 const PRESENCE_TTL=32000
 const ROOM_ACTIONS=new Set(('host join watch sync leave drop bid name undo sell next skip reset hint pass mode budget configure formation start claim offer acceptTrade rejectTrade cancelTrade finishMarket steal marketSign marketPass power simulate kit pause resume transferHost restartVote lobbyReady lobbyChat lobbyReact roomChat roomReact react shootInvite shootAccept shootCancel shootPick shootNext quizGuess quizNext journeyGuess journeyNext').split(' '))
 const PRESENT_ACTIONS=new Set(['host','join','watch','sync'])
+// Previously cached clients serialized a missing manager index (NaN) as null.
+// Normalize only room-wide progression actions, never manager-specific bids,
+// passes, claims or ownership-sensitive commands.
+const LEGACY_NULL_SEAT_ACTIONS=new Set(['next','skip','sell','quizNext','journeyNext','shootNext'])
+function normalizeRoomMessage(m){
+ if(m&&m.seat===null&&LEGACY_NULL_SEAT_ACTIONS.has(m.type)){
+  const {seat,...rest}=m;return rest
+ }
+ return m
+}
 
 function validRoomMessage(m,code){
  return m&&typeof m==='object'&&!Array.isArray(m)&&ROOM_CODE.test(code)&&m.code===code&&typeof m.key==='string'&&SEAT_KEY.test(m.key)&&ROOM_ACTIONS.has(m.type)

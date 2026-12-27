@@ -163,6 +163,38 @@ try{
  const next=await waitFor(()=>journeySocket.messages.find(m=>m.state?.journey?.shown>journey.state.journey.shown),13000)
  assert.equal(next.state.journey.answer,undefined)
  console.log('PASS: Career Journey clue alarm broadcasts without polling')
+ // Compatibility for a tab that still has the previous click handler.
+ // JSON.stringify({seat: NaN}) sends seat:null; never accept that for a seat-specific action.
+ const oldCode='NPQR',oldHost=await create(oldCode,2)
+ const oldStart=await start(oldCode,2,oldHost)
+ const oldRev=oldStart.state.rev
+ assert.equal((await post(oldCode,keys[0],'bid',{seat:null,amount:5,rev:oldRev})).status,400)
+ assert.equal((await post(oldCode,keys[0],'pass',{seat:null,rev:oldRev})).status,400)
+ const premature=await post(oldCode,keys[0],'next',{seat:null,rev:oldRev})
+ assert.equal(premature.status,200);assert.equal(premature.error,'Finish this lot first.')
+ const oldBid=await ok(oldCode,keys[0],'bid',{seat:0,amount:5,rev:oldRev})
+ const oldSold=await ok(oldCode,keys[1],'pass',{seat:1,rev:oldBid.state.rev})
+ assert.equal(oldSold.state.sold,true)
+ await ok(oldCode,keys[4],'watch')
+ const denied=await post(oldCode,keys[4],'next',{seat:null,rev:oldSold.state.rev})
+ assert.ok(denied.error)
+ const [oldAdvance,duplicateAdvance]=await Promise.all([
+  post(oldCode,keys[0],'next',{seat:null,rev:oldSold.state.rev}),
+  post(oldCode,keys[1],'next',{rev:oldSold.state.rev})
+ ])
+ const advancedRoom=[oldAdvance,duplicateAdvance].filter(r=>!r.error)
+ assert.equal(advancedRoom.length,1)
+ assert.equal(advancedRoom[0].state.lot,2)
+ // Explicitly test the stale-browser path alone, not just a winning race.
+ const oldSecond=await ok(oldCode,keys[1],'bid',{seat:1,amount:1,rev:advancedRoom[0].state.rev})
+ const oldSecondSold=await ok(oldCode,keys[0],'pass',{seat:0,rev:oldSecond.state.rev})
+ assert.equal(oldSecondSold.state.sold,true)
+ const legacyNext=await ok(oldCode,keys[1],'next',{seat:null,rev:oldSecondSold.state.rev})
+ assert.equal(legacyNext.state.lot,3)
+ assert.equal(legacyNext.state.log.length,2)
+ assert.equal(legacyNext.state.teams[0].money,95)
+ assert.equal(legacyNext.state.teams[1].money,99)
+ console.log('PASS: legacy null-seat Next player, current client, stale duplicate rejection, spectator and invalid seat protection')
  const a=browserContext(),b=browserContext()
  await a.run('transportHost(2,100,{})')
  const uiCode=a.run('code')
