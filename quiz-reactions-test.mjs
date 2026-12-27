@@ -59,6 +59,32 @@ assert.match(markup,/journeyFlip/);assert.match(markup,/Complete club journey/);
 assert.equal((markup.match(/journeyClub known/g)||[]).length,secret.clubs.length)
 assert.doesNotMatch(markup,/Hidden club/)
 run('renderJourney()');assert.doesNotMatch(nodes['#entry'].innerHTML,/journeyFlip|journeyNewClub/)
+// A long career must not place the input below the entire club list.
+const longCareer=prepare('career-journey',4)
+const longView=view(longCareer,-1)
+const clubs=['Malmö','Ajax','Juventus','Inter Milan','Barcelona','AC Milan','Paris Saint-Germain','Manchester United','LA Galaxy','Birmingham City','Borussia Neunkirchen']
+longView.journey={...longView.journey,id:999,clubCount:clubs.length,clubs:clubs.slice(0,2),shown:2,wrong:1,scores:[0,0,0,0]}
+ctx.longView=longView
+run('state=longView;role=-1;renderJourney()')
+markup=nodes['#entry'].innerHTML
+assert.match(markup,/journeyRoundView journeyLive/)
+assert.match(markup,/journeyRoundHeader/)
+assert.ok(markup.indexOf('id="journeyTimer"')<markup.indexOf('id="journeyAnswer"'))
+assert.ok(markup.indexOf('id="journeyAnswer"')<markup.indexOf('journeyTimelineCompact'),'guess field must precede the full clue list in mobile reading order')
+assert.match(markup,/journeyGuessStatus is-incorrect/)
+assert.match(markup,/Not quite — try again!/)
+assert.doesNotMatch(markup,/First club|Next club<\/small>|Small spelling errors are accepted/,'omit redundant card labels and oversized wrong-answer feedback')
+assert.equal((markup.match(/journeyClub known/g)||[]).length,2)
+assert.equal((markup.match(/journeyClub unknown/g)||[]).length,9)
+assert.match(markup,/journeyScoreRows" data-count="4"/)
+longView.journey.clubs=clubs
+longView.journey.shown=clubs.length
+run('renderJourney()')
+markup=nodes['#entry'].innerHTML
+assert.equal((markup.match(/journeyClub known/g)||[]).length,11)
+assert.doesNotMatch(markup,/Hidden club/)
+assert.equal((markup.match(/id="journeyAnswer"/g)||[]).length,1)
+assert.match(markup,/11 \/ 11 revealed/)
 const solo=createSoloQuiz('career-journey',100000)
 for(let r=0;r<10;r++){assert.equal(move(solo,0,'journeyGuess',{name:solo.journey.questions[r].name,amount:solo.journey.id+':'+r}),undefined);if(r<9)assert.equal(move(solo,0,'journeyNext'),undefined)}
 ctx.solo=view(solo,-1);run('state=solo;role=-1;renderGameResults()')

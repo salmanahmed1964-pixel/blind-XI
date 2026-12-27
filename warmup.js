@@ -198,9 +198,13 @@ function journeyRevealName(q,fresh){
 function journeyWinnerMarkup(q){
  return q.winner===null||!Number.isInteger(q.winner)?'':`<div class="journeyRoundWinner"><span class="quizAvatar t${q.winner}">${crest(q.winner)}</span><div><small>Round winner</small><strong>${state.solo?'You guessed correctly!':esc(state.teams[q.winner].name)+' guessed first!'}</strong></div><b>+1 PT</b></div>`
 }
-function journeyTimelineMarkup(q,live,fresh){
- return `${live?'':'<div class="journeyTimelineHeading"><h3>Complete club journey</h3><span>'+q.clubCount+' permanent senior '+(q.clubCount===1?'club':'clubs')+'</span></div>'}<div class="journeyTimeline">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'} ${!live&&fresh&&i>=q.shown?'journeyNewClub':''}" ${!live&&fresh&&i>=q.shown?'style="--club-delay:'+Math.min(180,(i-q.shown)*45)+'ms"':''}><b>${i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong><small>${i===0?'First club':!live&&i===q.clubCount-1?'Last listed club':'Next club'}</small></div>${i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>`
+function journeyTimelineMarkup(q,live,fresh,compact=false){
+ const heading=compact
+  ?'<div class="journeyTimelineHeading"><h3>'+(live?'Club journey':'Complete club journey')+'</h3><span>'+q.clubs.length+' / '+q.clubCount+(live?' revealed':' clubs')+'</span></div>'
+  :live?'':'<div class="journeyTimelineHeading"><h3>Complete club journey</h3><span>'+q.clubCount+' permanent senior '+(q.clubCount===1?'club':'clubs')+'</span></div>'
+ return heading+`<div class="journeyTimeline${compact?' journeyTimelineCompact':''}">${Array.from({length:q.clubCount},(_,i)=>`<div class="journeyClub ${i<q.clubs.length?'known':'unknown'} ${!live&&fresh&&i>=q.shown?'journeyNewClub':''}" ${!live&&fresh&&i>=q.shown?'style="--club-delay:'+Math.min(180,(i-q.shown)*45)+'ms"':''}><b>${compact||i<q.clubs.length?String(i+1).padStart(2,'0'):'?'}</b><div><strong>${i<q.clubs.length?esc(q.clubs[i]):'Hidden club'}</strong>${compact?'':`<small>${i===0?'First club':!live&&i===q.clubCount-1?'Last listed club':'Next club'}</small>`}</div>${compact?'':i<q.clubs.length?'<span>✓</span>':'<span>·</span>'}</div>`).join('')}</div>`
 }
+
 function renderQuiz(){
  const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('quiz',q)
  observeQuizSuccess('quiz',q)
@@ -238,25 +242,28 @@ function updateQuizClock(){
 if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 
 // Race mode. Preserve the draft when a rival guesses or the next club appears.
-let journeyDraft='',journeyToken='',journeyFocus=false
+let journeyDraft='',journeyToken='',journeyFocus=false,journeySelection=null
 function renderJourney(){
  const q=state.journey,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('journey',q)
  observeQuizSuccess('journey',q)
- const token=q.id+':'+(q.round-1),key=code+':'+token
- if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
- else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
- const winners=state.teams.filter((_,i)=>q.scores[i]===Math.max(...q.scores)).map(t=>t.name)
+ const token=q.id+':'+(q.round-1),key=code+':'+token,entering=screen!=='journey',newRound=journeyToken!==key
+ if(newRound){journeyDraft='';journeyFocus=false;journeySelection=null;journeyToken=key}
+ else if(screen==='journey'&&$('#journeyAnswer')){
+  const previous=$('#journeyAnswer')
+  journeyDraft=previous.value;journeyFocus=document.activeElement===previous
+  journeySelection=journeyFocus?[previous.selectionStart,previous.selectionEnd]:null
+ }
  const scoreRows=state.teams.map((t,i)=>`<div class="quizManager ${!live&&q.winner===i?'journeyManagerWinner':''}"><span class="quizAvatar t${i}">${crest(i)}</span><div><strong>${esc(t.name)}${i===me&&!state.solo?' <small>(you)</small>':''}</strong><small class="${!live&&q.winner===i?'correctAnswer':!live&&q.winner!==null?'incorrectAnswer':''}">${!live&&q.winner===i?'Correct · +1 point':live?'In the race':q.winner===null?'No point':'Round lost'}</small></div><b>${q.scores[i]}</b></div>`).join('')
- showEntry(`<div class="quizWrap journeyWrap"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>
- ${live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`}
- <div class="quizLayout"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt"><span class="quizCategory">${q.round>7?'Final challenge · short career':'Club history · permanent senior teams'}</span>${live?'<h2 class="quizQuestion">Who is this footballer?</h2>':journeyRevealName(q,fresh)}<div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>
- ${live?'':journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)}${journeyTimelineMarkup(q,live,fresh)}
- ${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}
- ${live?(isSpectator()?'<p class="wait">Watching the managers guess…</p>':`<form id="journeyForm" class="journeyForm">${q.wrong?roundFeedback('incorrect','Not quite — try again!','You can keep guessing as more clues appear. Small spelling errors are accepted.'):''}<label for="journeyAnswer">Your guess</label><div><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" spellcheck="false" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div>${q.wrong?'':`<p id="journeyStatus" role="status">${state.solo?'Guess before time runs out.':'First correct answer wins this round.'}</p>`}</form>`):`${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p>Waiting for the host…</p>'}`}
- </section><section class="lobbyPanel quizScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${state.solo?'1 point / correct':'First to answer'}</span></div>${scoreRows}</section></div><p class="journeyFoot">Permanent first-team clubs through December 2024; loan-only spells and repeats excluded.</p></div>`,'journey')
+ const timer=live?`<div class="quizTimer" id="journeyTimer"><div class="timerHeading"><span>${q.finalCluePending?'Final clue in':q.shown===q.clubCount?'Final chance · guess the player':'Next club revealed in'}</span><strong id="journeyClock">—</strong></div><div class="quizTrack" role="progressbar" id="journeyTrack" aria-label="Time to next clue" aria-valuemin="0" aria-valuemax="${q.duration/1000}"><i id="journeyFill"></i></div></div>`:`<div class="quizRoundStatus"><span>${done?'Game complete':'Round complete'}</span><span>${q.round} / ${q.total} rounds</span></div>`
+ const guess=live?(isSpectator()?'<p class="wait">Watching the managers guess…</p>':`<form id="journeyForm" class="journeyForm"><label for="journeyAnswer">Your guess</label><div class="journeyInputRow"><input id="journeyAnswer" required maxlength="80" autocomplete="off" autocapitalize="words" placeholder="Type a player name" spellcheck="false" aria-describedby="journeyStatus" value="${esc(journeyDraft)}"><button class="yellow" id="journeySubmit" type="submit" ${online?'':'disabled'}>Guess →</button></div><p id="journeyStatus" class="journeyGuessStatus${q.wrong?' is-incorrect':''}" role="status">${q.wrong?'<span aria-hidden="true">×</span> <strong>Not quite — try again!</strong>':state.solo?'Guess before time runs out.':'First correct answer wins this round.'}</p></form>`):`${journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)}${host?`<button class="yellow flowSubmit" id="journeyNext">${done?'Return to lobby':'Next career'} →</button>`:'<p class="wait">Waiting for the host…</p>'}`
+ showEntry(`<div class="quizWrap journeyWrap journeyRoundView ${live?'journeyLive':'journeyRevealed'}"><div class="journeyRoundHeader"><div class="quizHeading"><div><div class="eyebrow"><span></span> ${state.solo?'Solo practice':'Room '+esc(code)}</div><h1>Career Journey</h1></div><div class="roundCount"><span>Round</span><strong>${q.round}<small> / ${q.total}</small></strong></div></div>${timer}</div>
+ <div class="journeyRoundGrid"><section class="lobbyPanel quizBoard journeyBoard"><div class="quizPrompt">${q.round>7?'<span class="quizCategory">Final challenge · short career</span>':''}${live?'<h2 class="quizQuestion">Who is this footballer?</h2>':journeyRevealName(q,fresh)}<div class="journeyFacts"><span><small>Nationality</small><strong>${esc(q.nation)}</strong></span><span><small>Position</small><strong>${esc(q.position)}</strong></span><span><small>Clubs</small><strong>${q.clubCount}</strong></span></div></div>${guess}</section>
+ <section class="lobbyPanel journeyClues" aria-label="Club journey">${journeyTimelineMarkup(q,live,fresh,true)}${q.hardHint?`<div class="journeyHint"><strong>Final clue</strong><p>${esc(q.hardHint)}</p></div>`:''}<p class="journeyFoot">Permanent senior clubs through December 2024 · loans excluded</p></section>
+ <section class="lobbyPanel quizScores journeyScores"><div class="panelTitle"><h2>Scoreboard</h2><span class="statusPill">${state.solo?'1 point / correct':'First to answer'}</span></div><div class="journeyScoreRows" data-count="${state.teams.length}">${scoreRows}</div></section></div></div>`,'journey')
+ if(entering||newRound)window.scrollTo?.(0,0)
  if(live){
   const input=$('#journeyAnswer'),form=$('#journeyForm')
-  if(input&&journeyFocus){input.focus?.();input.setSelectionRange?.(input.value.length,input.value.length)}
+  if(input&&journeyFocus){input.focus?.({preventScroll:true});input.setSelectionRange?.(...(journeySelection||[input.value.length,input.value.length]))}
   if(form)form.onsubmit=e=>{e.preventDefault();if(isSpectator()||!online||Date.now()+clockOffset<q.retryAt)return;const answer=input.value.trim();if(!answer)return;journeyDraft='';input.value='';send('journeyGuess',undefined,answer,token)}
  }
  if($('#journeyNext'))$('#journeyNext').onclick=()=>send(done?'reset':'journeyNext')
