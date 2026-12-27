@@ -203,6 +203,7 @@ function journeyTimelineMarkup(q,live,fresh){
 }
 function renderQuiz(){
  const q=state.quiz,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('quiz',q)
+ observeQuizSuccess('quiz',q)
  const metric=q.metric||'total',context=q.context||q.label,eligible=q.eligible||state.teams.map((_,i)=>i)
  const canAnswer=!isSpectator()&&eligible.includes(me)&&!q.locked[me]&&online
  const scoreRows=state.teams.map((t,i)=>{
@@ -240,6 +241,7 @@ if(typeof setInterval==='function')setInterval(updateQuizClock,100)
 let journeyDraft='',journeyToken='',journeyFocus=false
 function renderJourney(){
  const q=state.journey,me=mySeat(),host=isHost(),live=q.phase==='guess',done=q.phase==='finished',fresh=freshRoundReaction('journey',q)
+ observeQuizSuccess('journey',q)
  const token=q.id+':'+(q.round-1),key=code+':'+token
  if(journeyToken!==key){journeyDraft='';journeyFocus=false;journeyToken=key}
  else if(screen==='journey'&&$('#journeyAnswer')){journeyDraft=$('#journeyAnswer').value;journeyFocus=document.activeElement===$('#journeyAnswer')}
@@ -325,6 +327,7 @@ function quizReviewMarkup(q,teams,me){
 function renderGameResults(){
  const s=state,auction=!s.gameMode,teams=s.teams,host=isHost(),me=mySeat(),q=s.quiz||s.journey
  const quizMode=s.gameMode==='higher-lower',journeyMode=s.gameMode==='career-journey',fresh=!auction&&freshRoundReaction(quizMode?'quiz':'journey',q)
+ if(quizMode||journeyMode)observeQuizSuccess(quizMode?'quiz':'journey',q)
  const resolved=!auction&&s.gameMode==='higher-lower'&&Array.isArray(q?.winners)?q.winners:null
  const isWinner=t=>resolved?resolved.includes(t.seat):t.score===Math.max(...teams.map(x=>x.score))
  const sorted=teams.map((t,i)=>({...t,seat:i})).sort((a,b)=>Number(isWinner(b))-Number(isWinner(a))||b.score-a.score||a.seat-b.seat)

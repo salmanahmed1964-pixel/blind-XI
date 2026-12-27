@@ -31,7 +31,7 @@ if(typeof setInterval==='function')setInterval(()=>{if(soloGame&&soloClock(soloG
 function homeScreen(){
  state=null;lastLobby='';flowBusy=false;flowError=''
  showEntry(`<div class="welcome">
- <div class="welcomeCopy"><h1>Football.<br><em>Your game.</em></h1><p class="intro">Build a winning XI, compare football stats, or guess the player from their career.</p>
+ <div class="welcomeCopy"><h1>More than<br><em>a game.</em></h1><p class="intro">Build a winning XI, compare football stats, or guess the player from their career.</p>
  <div class="homeActions"><button id="hostChoice" class="entryChoice primary"><span class="choiceIcon">${icon('invite')}</span><span><strong>Play with friends</strong><small>Host a private game for 2–4 players</small></span><span class="chevron">→</span></button>
  <button id="soloChoice" class="entryChoice"><span class="choiceIcon">${icon('gavel')}</span><span><strong>Play solo</strong><small>Higher or Lower or Career Journey</small></span><span class="chevron">→</span></button>
  <button id="joinChoice" class="entryChoice"><span class="choiceIcon">${icon('users')}</span><span><strong>Join a room</strong><small>Enter a room code from your host</small></span><span class="chevron">→</span></button></div>

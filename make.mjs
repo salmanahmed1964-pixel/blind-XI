@@ -5,7 +5,8 @@ let data=''
 for(let f of ['defenders','midfield','forwards','extra','expansion','journeys','hint-bank','match-data'])data+=get('lib/'+f+'.ts').replaceAll('export const','const')+'\n'
 data+='const pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'
 const engine=data+get('party.js')+'\n'+get('game.js')+'\n'
-const client=engine+['draw.js','controls.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
+const quizAudio='const quizSoundAssets='+JSON.stringify(Object.fromEntries(['quiz','journey'].map(k=>[k,read('public/audio/'+k+'-correct.mp3').toString('base64')])))+';\n'
+const client=engine+quizAudio+['draw.js','controls.js','quiz-sounds.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
 new Function(client)
 const css=embedFonts(get('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64')))
 const html=get('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>client)

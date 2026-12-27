@@ -384,7 +384,7 @@ function syncHeader(){
  const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
  const home=screen==='home',inRoom=['lobby','auction','quiz','journey','results','simulation'].includes(screen)
  const entering=headerScreen!==screen
- if(entering){closeRoomMenu();headerScreen=screen}
+ if(entering){closeRoomMenu();headerScreen=screen;if(!['quiz','journey','results'].includes(screen)&&typeof resetQuizSoundRound==='function')resetQuizSoundRound()}
  if(field){field.hidden=!home;if(home)bindHeaderBall(field,entering);else if(ballFrame&&typeof cancelAnimationFrame==='function'){cancelAnimationFrame(ballFrame);ballFrame=0}}
  if(!menu||!restart||!leaveItem)return
  restart.hidden=!home&&!inRoom
@@ -404,53 +404,66 @@ function bindHeaderBall(field,entering=false){
  if(!ball?.addEventListener)return
  if(ball.dataset.bound){if(entering)headerBallStart?.();return}
  ball.dataset.bound='1'
- let vx=0,vy=0,x=0,y=0,spin=0,last=0,dropping=false
+ let vx=0,vy=0,x=0,y=0,spin=0,last=0,enteringDrop=false,grounded=false
  function bounds(){return [Math.max(0,field.clientWidth-ball.offsetWidth),Math.max(0,field.clientHeight-ball.offsetHeight-2)]}
  function draw(){ball.style.left=x+'px';ball.style.top=y+'px';ball.style.transform='rotate('+spin+'deg)'}
  const reduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- function drop(t){
-  if(screen!=='home'||!field.isConnected){dropping=false;ballFrame=0;return}
-  const [w,h]=bounds(),dt=Math.min(32,Math.max(0,t-last))/1000;last=t
-  x=Math.max(0,Math.min(w,x))
-  // Gravity and a damped bounce settle the ball on the bottom of the header.
-  vy+=1500*dt;y+=vy*dt;spin+=dt*110
-  if(y>=h){
-   y=h
-   if(Math.abs(vy)<65||reduced()){dropping=false;ballFrame=0;draw();return}
-   vy=-Math.abs(vy)*.48
+ function stop(){if(ballFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ballFrame);ballFrame=0}
+ function settle(){
+  const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=h;vx=vy=0;grounded=true;enteringDrop=false;stop();draw()
+ }
+ function step(dt,w,h){
+  if(Math.abs(vx)>0.1){
+   x+=vx*dt
+   if(x<0||x>w){x=Math.max(0,Math.min(w,x));vx=w===0?0:(x===0?1:-1)*Math.abs(vx)*.72}
+   vx*=Math.exp(-(grounded?3.8:.35)*dt)
   }
-  draw();ballFrame=requestAnimationFrame(drop)
+  if(!grounded){
+   vy+=1800*dt;y+=vy*dt
+   if(enteringDrop&&y>=0)enteringDrop=false
+   if(!enteringDrop&&y<0){y=0;vy=Math.abs(vy)*.52}
+   if(y>=h){
+    y=h;enteringDrop=false
+    if(vy<65||h===0){vy=0;grounded=true}
+    else{vy=-Math.abs(vy)*.64;vx*=.87}
+   }
+  }else y=h
+  // Roll proportional to travel and let the ball spin in the air.
+  spin=(spin+vx*dt*180/(Math.PI*Math.max(1,ball.offsetWidth/2))+(enteringDrop?70*dt:0))%360
+ }
+ function move(t){
+  ballFrame=0
+  if(screen!=='home'||!field.isConnected)return
+  if(reduced()){settle();return}
+  const [w,h]=bounds()
+  let remaining=Math.min(40,Math.max(0,t-last))/1000;last=t
+  while(remaining>0){const dt=Math.min(.008,remaining);step(dt,w,h);remaining-=dt}
+  if(grounded&&Math.abs(vx)<8){settle();return}
+  draw();ballFrame=requestAnimationFrame(move)
  }
  function startDrop(){
-  if(ballFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ballFrame)
-  ballFrame=0;dropping=false
-  const [w,h]=bounds();x=w/2;y=h;spin=0;vx=0;vy=0
+  stop()
+  const [w,h]=bounds();x=w/2;y=h;spin=0;vx=vy=0;grounded=true;enteringDrop=false
   if(reduced()||typeof requestAnimationFrame!=='function'){draw();return}
-  dropping=true;y=-(ball.offsetHeight||32);last=performance.now();draw();ballFrame=requestAnimationFrame(drop)
+  grounded=false;enteringDrop=true;y=-(ball.offsetHeight||32);last=performance.now();draw();ballFrame=requestAnimationFrame(move)
  }
  headerBallStart=startDrop
- function move(t){
-  if(screen!=='home'||!field.isConnected){ballFrame=0;return}
-  const dt=Math.min(32,t-last||16)/1000;last=t
-  const [w,h]=bounds();x+=vx*dt;y+=vy*dt
-  if(x<0||x>w){x=Math.max(0,Math.min(w,x));vx=(x===0?1:-1)*Math.abs(vx)*.84}
-  if(y<0||y>h){y=Math.max(0,Math.min(h,y));vy=(y===0?1:-1)*Math.abs(vy)*.84}
-  vx*=Math.pow(.55,dt);vy*=Math.pow(.55,dt);spin+=vx*dt*2;draw()
-  if(Math.hypot(vx,vy)>12)ballFrame=requestAnimationFrame(move);else ballFrame=0
- }
  ball.addEventListener('click',e=>{
   if(screen!=='home')return
-  if(ballFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(ballFrame)
-  ballFrame=0;dropping=false
-  const r=ball.getBoundingClientRect(),f=field.getBoundingClientRect(),[w,h]=bounds()
-  x=Math.max(0,Math.min(w,r.left-f.left));y=Math.max(0,Math.min(h,r.top-f.top))
-  const dx=e.detail===0?0:e.clientX-(r.left+r.width/2),dy=e.detail===0?0:e.clientY-(r.top+r.height/2)
-  vx=Math.abs(dx)>3?-Math.sign(dx)*480:(x<w/2?1:-1)*480
-  vy=Math.abs(dy)>3?-Math.sign(dy)*230:(y<h/2?1:-1)*230
-  if(reduced()||typeof requestAnimationFrame!=='function'){x=Math.max(0,Math.min(w,x+vx*.12));y=Math.max(0,Math.min(h,y+vy*.12));draw();return}
-  last=performance.now();ballFrame=requestAnimationFrame(move)
+  stop()
+  const f=field.getBoundingClientRect(),[w,h]=bounds()
+  x=Math.max(0,Math.min(w,x));y=Math.max(0,Math.min(h,y))
+  const dx=e.detail===0||!Number.isFinite(e.clientX)?0:e.clientX-(f.left+x+ball.offsetWidth/2)
+  const direction=Math.abs(dx)>3?-Math.sign(dx):(x<w/2?1:-1)
+  vx=direction*480;vy=-340;grounded=false;enteringDrop=false
+  if(reduced()||typeof requestAnimationFrame!=='function'){x+=vx*.12;settle();return}
+  last=performance.now();draw();ballFrame=requestAnimationFrame(move)
  })
- if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(!field.hidden&&ball.style.left){const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=dropping?Math.min(h,y):Math.max(0,Math.min(h,y));draw()}}).observe(field)
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+  if(!field.hidden&&ball.style.left){
+   const [w,h]=bounds();x=Math.max(0,Math.min(w,x));y=grounded?h:enteringDrop?Math.min(h,y):Math.max(0,Math.min(h,y));draw()
+  }
+ }).observe(field)
  if(entering)startDrop()
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#roomMenu')?.hidden){closeRoomMenu();$('#roomMenuButton')?.focus?.()}})
