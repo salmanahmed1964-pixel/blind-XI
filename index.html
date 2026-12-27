@@ -1545,6 +1545,27 @@ body[data-game-theme="auction"] .lotProgress span{background:#91a598}
  .journeyRoundView .journeyTimelineCompact .journeyClub{min-height:30px}
  .journeyRoundView .journeyTimelineCompact .journeyClub>b{width:20px;height:20px}
 }
+/* Keep number/unit pairs on one baseline, and balance the two round panels.
+   The scoreboard uses a single row on wide screens rather than leaving a gap. */
+.journeyRoundHeader .roundCount strong,.journeyRoundHeader .timerHeading strong{display:inline-flex;align-items:baseline;gap:3px;line-height:1.05;white-space:nowrap;flex-shrink:0}
+.journeyRoundHeader .roundCount strong small,.journeyRoundHeader .timerHeading strong small{display:inline;line-height:1;font-weight:500;margin:0}
+.journeyRoundView .journeyGuessStatus.is-incorrect strong{font-size:.92rem}
+@media(min-width:801px){
+ .journeyRoundGrid{grid-template-areas:"guess clues" "scores scores"}
+ .journeyRoundGrid .journeyBoard{align-self:stretch}
+ .journeyRoundView .journeyScores{display:flex;align-items:center;gap:16px}
+ .journeyRoundView .journeyScores .panelTitle{margin:0;flex:0 0 auto;align-items:flex-start;flex-direction:column;gap:4px}
+ .journeyRoundView .journeyScoreRows{flex:1;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .journeyRoundView .journeyScoreRows[data-count="1"]{grid-template-columns:1fr;max-width:360px;margin-left:auto}
+ .journeyRoundView .journeyScoreRows[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .journeyRoundView .journeyScoreRows[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1100px){
+ .journeyRoundView .journeyTimelineCompact:not(:has(.journeyClub:nth-child(7))){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .journeyRoundView .journeyGuessStatus.is-incorrect strong{font-size:.82rem}
+}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 58 48" width="52" aria-hidden="true"><g fill="#c7f36c"><path d="M0 12H23L17 18H6ZM4 23H15L14 29H8ZM9 34H16L20 39H13Z"/><circle cx="35" cy="24" r="21"/></g><path fill="#101916" d="M27 21L36 15L44 21L41 31H30ZM30 6L37 9L44 6L36 4ZM16 22L23 18L24 10L18 15ZM22 38L23 30L16 27L19 35ZM32 43L37 37L44 40L39 44ZM54 30L49 24L52 16L55 23Z"/><path d="M36 7V16M20 16L30 22M21 34L31 29M38 28L39 40M41 23L51 21" stroke="#101916" stroke-width="2.4"/></svg><span class="brandWord">BLIND<b>XI</b></span></div>
