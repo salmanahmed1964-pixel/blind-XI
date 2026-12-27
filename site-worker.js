@@ -67,7 +67,7 @@ async function transact(db,m){
    const saved=await db.prepare('UPDATE rooms SET payload=?,version=version+1,updated=? WHERE code=? AND version=?').bind(JSON.stringify(r),now,code,row.version).run()
    if(!saved.meta.changes)continue
   }
-  const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)&&(m.lobbySeq||0)===(g.phase==='lobby'?g.lobbyState?.seq||0:0)
+  const unchanged=type==='sync'&&m.rev===g.revision&&(m.reactionSeq||0)===(g.reactionSeq||0)&&(m.lobbySeq||0)===(g.lobbyState?.seq||0)
   return {code,role,state:unchanged?null:view(g,role),connected:r.seen.map(t=>now-t<32000),taken:r.keys.map(Boolean),spectators:r.watchers.length}
  }
  return {error:'Another bid arrived. Try again.'}

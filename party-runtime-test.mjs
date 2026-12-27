@@ -111,6 +111,17 @@ try{
  assert.equal(watched.state.power,undefined)
  assert.equal(watched.state.bags,undefined)
  assert.ok(!JSON.stringify(watched).includes(keys[0]))
+ // Chat remains available after kickoff and pushes independently of bids.
+ const chatEpoch=s.state.chat.epoch
+ const chat=await ok(code,keys[1],'roomChat',{name:'Hello from the auction!',amount:chatEpoch,seat:0})
+ assert.equal(chat.state.rev,s.state.rev)
+ assert.equal(chat.state.chat.messages.at(-1).seat,1)
+ assert.equal((await hs.wait(m=>m.state?.chat?.seq===chat.state.chat.seq)).state.chat.messages.at(-1).text,'Hello from the auction!')
+ assert.equal((await ss.wait(m=>m.state?.chat?.seq===chat.state.chat.seq)).state.chat.messages.at(-1).text,'Hello from the auction!')
+ assert.ok((await post(code,keys[4],'roomReact',{name:'var',amount:chatEpoch})).error)
+ const sticker=await ok(code,keys[0],'roomReact',{name:'bottle',amount:chatEpoch})
+ assert.equal(sticker.state.rev,s.state.rev)
+ assert.equal((await gs.wait(m=>m.state?.chat?.seq===sticker.state.chat.seq)).state.chat.messages.at(-1).text,'bottle')
  const bidder=s.state.turn,rev=s.state.rev
  const [one,two]=await Promise.all([post(code,keys[bidder],'bid',{seat:bidder,amount:5,rev}),post(code,keys[bidder],'bid',{seat:bidder,amount:6,rev})])
  const success=[one,two].filter(r=>!r.error)

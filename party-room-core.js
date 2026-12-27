@@ -5,7 +5,7 @@ const ROOM_CODE=/^[A-HJ-NP-Z2-9]{4}$/
 const SEAT_KEY=/^[A-HJ-NP-Z2-9]{26}$/
 const ROOM_TTL=7*24*60*60*1000
 const PRESENCE_TTL=32000
-const ROOM_ACTIONS=new Set(('host join watch sync leave drop bid name undo sell next skip reset hint pass mode budget configure formation start claim offer acceptTrade rejectTrade cancelTrade finishMarket steal marketSign marketPass power simulate kit pause resume transferHost restartVote lobbyReady lobbyChat lobbyReact react shootInvite shootAccept shootCancel shootPick shootNext quizGuess quizNext journeyGuess journeyNext').split(' '))
+const ROOM_ACTIONS=new Set(('host join watch sync leave drop bid name undo sell next skip reset hint pass mode budget configure formation start claim offer acceptTrade rejectTrade cancelTrade finishMarket steal marketSign marketPass power simulate kit pause resume transferHost restartVote lobbyReady lobbyChat lobbyReact roomChat roomReact react shootInvite shootAccept shootCancel shootPick shootNext quizGuess quizNext journeyGuess journeyNext').split(' '))
 const PRESENT_ACTIONS=new Set(['host','join','watch','sync'])
 
 function validRoomMessage(m,code){
@@ -101,7 +101,7 @@ function doRoomAction(original,m,now=Date.now(),liveKeys=new Set()){
  }else if(!r.seen[seat]||now-r.seen[seat]>=10000){
   r.seen[seat]=now;dirty=true
  }
- if(clock&&!PRESENT_ACTIONS.has(m.type)&&!['journeyGuess','react','leave','drop'].includes(m.type))return finish({error:'The timer expired. Check the latest state.'},dirty,true)
+ if(clock&&!PRESENT_ACTIONS.has(m.type)&&!['journeyGuess','react','roomChat','roomReact','leave','drop'].includes(m.type))return finish({error:'The timer expired. Check the latest state.'},dirty,true)
  if(m.type==='leave'){
   if(role===-2)r.watchers=r.watchers.filter(w=>w.key!==m.key)
   else if(role>=1){

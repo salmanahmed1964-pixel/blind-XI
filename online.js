@@ -35,7 +35,7 @@ function accept(d){
  if(Number.isSafeInteger(d.version))roomVersion=d.version
  const wasOffline=!online
  online=true;role=d.role;connected=d.connected;taken=d.taken||d.connected.map(()=>false);setSpectators(d.spectators||0)
- if(d.state&&(!state||state.rev!==d.state.rev||(state.reactionSeq||0)!==(d.state.reactionSeq||0)||(state.lobby?.seq||0)!==(d.state.lobby?.seq||0)||wasOffline))render(d.state)
+ if(d.state&&(!state||state.rev!==d.state.rev||(state.reactionSeq||0)!==(d.state.reactionSeq||0)||chatSequence(state)!==chatSequence(d.state)||wasOffline))render(d.state)
  if(state?.phase==='lobby')renderLobby();if($('#seats'))updateSeats()
 }
 function poll(){
@@ -45,7 +45,7 @@ function poll(){
   if(epoch!==session)return
   if(!busy&&!loading&&!document.hidden){
    try{
-    const d=await request(code,{type:'sync',rev:online?state.rev:-1,reactionSeq:state?.reactionSeq||0,lobbySeq:state?.lobby?.seq||0})
+    const d=await request(code,{type:'sync',rev:online?state.rev:-1,reactionSeq:state?.reactionSeq||0,lobbySeq:chatSequence(state)})
     if(epoch===session)accept(d)
    }catch(e){
     if(epoch!==session)return
@@ -102,6 +102,18 @@ async function send(type,seat,name,amount){
   try{const d=await request(code,{type:'sync'});if(epoch===session)accept(d)}catch{}
   return false
  }finally{busy=false}
+}
+async function sendChatCommand(type,value,epoch){
+ if(!state||!online||loading||role===-2)return false
+ const room=code,generation=session
+ try{
+  const d=await request(room,{type,name:value,amount:epoch})
+  if(generation!==session)return false
+  accept(d);return true
+ }catch(e){
+  if(generation===session)notice(e.message)
+  return false
+ }
 }
 function updateSeats(){
  const el=$('#seats')

@@ -332,7 +332,7 @@ await lobbyHost.run("send('lobbyReady',undefined,String(state.lobby.epoch),1)")
 for(const {events} of sockets)events.data({type:'lobbyReady',name:String(epoch),amount:1})
 assert.equal(lobbyHost.run('lobbyReady()'),true)
 sockets[0].events.data({type:'lobbyChat',name:'Hello teammates!',amount:epoch})
-assert.ok(lobbyGuests.every(g=>g.nodes['#entry'].innerHTML.includes('Hello teammates!')))
+assert.ok(lobbyGuests.every(g=>g.nodes['#chatLog'].innerHTML.includes('Hello teammates!')))
 
 assert.equal(await lobbyHost.run("send('start')"),true)
 assert.ok(lobbyGuests.every(g=>g.run("state.phase==='auction'&&state.formation==='4-2-4'")))

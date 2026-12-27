@@ -35,6 +35,12 @@ function lobbyView(g){
  if(g.phase!=='lobby')return null
  const l=lobbyData(g);return {epoch:l.epoch,ready:l.ready.slice(),seq:l.seq,messages:l.messages.slice()}
 }
+const roomEmojiKeys=['var','bus','bargain','bottle','topbins','redcard']
+// One room transcript survives kickoff and rematches; chat never advances the game revision.
+function roomChatView(g){
+ if(!g.lobbyEnabled||g.solo)return null
+ const l=lobbyData(g);return {epoch:l.epoch,seq:l.seq,messages:l.messages.slice()}
+}
 function resetLobbyRound(g,prior=g.lobbyState){
  if(!g.lobbyEnabled)return
  g.lobbyState={epoch:(prior?.epoch||0)+1,ready:g.teams.map(()=>false),seq:prior?.seq||0,messages:prior?.messages||[],lastChat:g.teams.map(()=>0)}
@@ -52,13 +58,20 @@ function lobbyAction(g,role,m,now){
   if(l.ready[me]!==!!m.amount){l.ready[me]=!!m.amount;g.revision++}
   return
  }
- if(m.amount!==l.epoch)return 'This lobby has changed.'
+ return roomChatAction(g,role,m,now)
+}
+function roomChatAction(g,role,m,now){
+ const me=partySeat(role)
+ if(!g.lobbyEnabled||g.solo||me<0||me>=g.teams.length||m.present?.[me]!==true)return 'Join as a connected manager to chat.'
+ const l=lobbyData(g)
+ if(m.amount!==l.epoch)return 'This room has changed.'
  const value=typeof m.name==='string'?m.name.trim().replace(/\s+/g,' '):''
  if(!value||value.length>180||/[\x00-\x1f\x7f]/.test(value))return 'Enter a message of 1–180 characters.'
- if(m.type==='lobbyReact'&&!['⚽','🔥','👏','😂','👀','💪'].includes(value))return 'Choose a lobby reaction.'
+ const reaction=m.type==='roomReact'||m.type==='lobbyReact'
+ if(reaction&&!roomEmojiKeys.includes(value)&&!(m.type==='lobbyReact'&&['⚽','🔥','👏','😂','👀','💪'].includes(value)))return 'Choose a football reaction.'
  if(l.lastChat[me]&&now-l.lastChat[me]<900)return 'Wait a moment before sending another message.'
  l.lastChat[me]=now||1
- l.messages.push({id:++l.seq,seat:me,name:g.teams[me],text:value,reaction:m.type==='lobbyReact',at:now})
+ l.messages.push({id:++l.seq,seat:me,name:g.teams[me],text:value,reaction,at:now})
  l.messages=l.messages.slice(-50)
 }
 // Multiplayer knowledge game and lobby shootout. All private moves stay in the
@@ -229,7 +242,7 @@ function quizView(g){
  return {id:q.id,round:q.round+1,total:QUIZ_REGULAR_ROUNDS,phase:q.phase,scores:q.scores.slice(),streaks:quizStreaks(g),locked:q.guesses.map(x=>x!==null),eligible,deadline:q.deadline,label,metric,context,a,b,known,tiebreak:tie,tiebreakRound:tie?q.round-QUIZ_REGULAR_ROUNDS+1:0,tiebreakLimit:QUIZ_TIE_LIMIT,nextTiebreak:q.phase==='reveal'&&q.round>=QUIZ_REGULAR_ROUNDS-1,contenders:(q.contenders||[]).slice(),...(q.phase!=='guess'?{answer,guesses:q.guesses.slice(),correct:answer>known?'higher':'lower'}:{}),...(q.phase==='finished'?{history:(q.history||[]).map(x=>({...x,guesses:x.guesses.slice(),eligible:x.eligible.slice()})),winners:q.winners||g.teams.map((_,i)=>i).filter(i=>q.scores[i]===Math.max(...q.scores))}:{})}
 }
 function quizRoomView(g){
- return {...roomMeta(g),gameMode:'higher-lower',quizSuddenDeath:!!g.quizSuddenDeath,phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
+ return {...roomMeta(g),gameMode:'higher-lower',quizSuddenDeath:!!g.quizSuddenDeath,phase:g.phase,teams:g.teams.map((name,i)=>({name,score:g.quiz?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),quiz:quizView(g),lobby:lobbyView(g),chat:roomChatView(g),shootout:g.phase==='lobby'?shootoutView(g):null}
 }
 function quizAction(g,role,m,now){
  const me=partySeat(role)
@@ -328,7 +341,7 @@ function journeyClock(g,now){
 }
 function journeyRoomView(g,role){
  const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
- return {...roomMeta(g),gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
+ return {...roomMeta(g),gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),chat:roomChatView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{})}:null}
 }
 function journeyAction(g,role,m,now){
  const me=partySeat(role),j=g.journey

@@ -163,3 +163,5 @@ automatically. Leave the existing Pages site untouched during beta testing;
 after verifying the new deployment, switch the public entry point or attach
 a custom domain. Never commit Cloudflare API tokens or account credentials.
 Cloudflare Workers Builds: connect the original GitHub repository, select production branch `main` and project root `/`, set build command `npm run build:party`, and keep deploy command `npx wrangler deploy`. The build emits the main HTML, private Worker and separately loaded Phaser static asset. Measure production capacity and costs before advertising the site widely.
+
+Room chat is docked alongside the desktop waiting lobby and remains available from the header during every multiplayer mode and results. The shared transcript keeps the latest 50 messages across rematches. Six original football stickers are shipped with the client; spectators can read chat but cannot post. Chat uses an independent sequence and a 900 ms per-manager send cooldown, so it does not invalidate bids or guesses.

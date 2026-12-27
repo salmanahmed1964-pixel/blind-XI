@@ -197,10 +197,15 @@ const reactionLabels={fire:'Fire',clap:'Applause',goal:'Goal',shock:'Surprised',
 function reactionSeat(){return role>=0?role:state?.linked?0:state?.turn??0}
 function currentReaction(i){return state?.reactions?.find(r=>r.seat===i&&r.lot===state.lot)}
 function reactionAge(r){return Math.max(0,Date.now()+clockOffset-r.at)}
+function displayReaction(i){
+ const previous=currentReaction(i),sticker=state?.phase==='auction'&&state.chat?.messages?.findLast(m=>m.seat===i&&m.reaction&&Object.hasOwn(roomEmojis,m.text))
+ if(sticker&&(!previous||sticker.at>=previous.at))return {id:'chat-'+sticker.id,kind:sticker.text,at:sticker.at,sticker:true}
+ return previous
+}
 function reactionBubble(i){
- const r=currentReaction(i),emoji=r&&reactionChoices[r.kind]
+ const r=displayReaction(i),emoji=r&&(r.sticker?chatSticker(r.kind):reactionChoices[r.kind]),label=r&&(r.sticker?roomEmojis[r.kind][0]:reactionLabels[r.kind])
  if(!emoji||reactionAge(r)>=3600)return ''
- return `<span class="reactionBubble" style="animation-delay:-${Math.round(reactionAge(r))}ms" aria-label="${esc(state.teams[i].name)}: ${reactionLabels[r.kind]}">${emoji}</span>`
+ return `<span class="reactionBubble" style="animation-delay:-${Math.round(reactionAge(r))}ms" aria-label="${esc(state.teams[i].name)}: ${esc(label)}">${emoji}</span>`
 }
 let sentReactionAt=0
 function reactionEnabled(){
@@ -208,13 +213,13 @@ function reactionEnabled(){
  return !isSpectator()&&!!state?.duel&&state.phase==='auction'&&!state.sold&&!state.paused&&(online||(!state.linked&&role<0))&&(!r||reactionAge(r)>=1800)&&Date.now()-sentReactionAt>=1800
 }
 function reactionsDock(){
- if(!state.duel||state.sold||state.paused||state.phase!=='auction')return ''
+ if(roomIsOnline()||!state.duel||state.sold||state.paused||state.phase!=='auction')return ''
  return `<div class="reactionDock"><span>React</span><div class="reactionButtons">${Object.entries(reactionChoices).map(([key,emoji])=>`<button type="button" data-act="react" data-reaction="${key}" aria-label="React: ${reactionLabels[key]}" title="${reactionLabels[key]}" ${reactionEnabled()?'':'disabled'}>${emoji}</button>`).join('')}</div></div>`
 }
 function refreshReactionButtons(){document.querySelectorAll('[data-reaction]').forEach(b=>{b.disabled=!reactionEnabled()})}
 function refreshReactions(){
  document.querySelectorAll('[data-reaction-seat]').forEach(el=>{
-  const i=Number(el.dataset.reactionSeat),r=currentReaction(i),key=r?String(r.id):''
+  const i=Number(el.dataset.reactionSeat),r=displayReaction(i),key=r?String(r.id):''
   if(el.dataset.reactionId===key)return
   el.dataset.reactionId=key;el.innerHTML=reactionBubble(i)
  })
@@ -262,9 +267,11 @@ function center(){
 }
 function render(s){
  const priorScreen=screen,fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
- const reactionOnly=screen==='auction'&&auctionVisual?.code===code&&state&&state.rev===s.rev&&(state.reactionSeq||0)!==(s.reactionSeq||0)
+ const sameGame=state&&state.rev===s.rev&&state.phase===s.phase
+ const chatOnly=sameGame&&chatSequence(state)!==chatSequence(s)
+ const reactionOnly=screen==='auction'&&auctionVisual?.code===code&&sameGame&&(state.reactionSeq||0)!==(s.reactionSeq||0)
  const previousSimulation=state?.simulation;state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
- if(reactionOnly){refreshReactions();return}
+ if(chatOnly||reactionOnly){if(screen==='auction')refreshReactions();syncRoomChat();return}
  recentSale=screen==='auction'&&auctionVisual?.code===code&&s.log?.length>auctionVisual.count?s.log.at(-1):null
  auctionVisual={code,count:s.log?.length||0}
  if(fromLobby)showKickoff()
@@ -381,6 +388,7 @@ function closeRoomMenu(){
  toggle?.setAttribute?.('aria-expanded','false')
 }
 function syncHeader(){
+ syncRoomChat()
  const field=$('#headerPlayfield'),menu=$('#roomMenu'),restart=$('#menuRestart'),leaveItem=$('#menuLeave')
  const home=screen==='home',inRoom=['lobby','auction','quiz','journey','results','simulation'].includes(screen)
  const entering=headerScreen!==screen

@@ -1,6 +1,97 @@
 const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
+// Original Blind XI reaction illustrations. Each has a text equivalent for accessibility.
+const roomEmojis={
+ var:['VAR says no','<rect x="5" y="7" width="38" height="29" rx="6" fill="#9fd5ef"/><rect x="9" y="11" width="30" height="21" rx="3" fill="#1d3c51"/><path d="M19 37l-4 6h18l-4-6" fill="#9fd5ef"/><path d="M15 18l7 2m11-2l-7 2" stroke="#ecfafc" stroke-width="2.7"/><path d="M19 27h10" stroke="#ecfafc" stroke-width="2.5"/><path d="M38 6l5-4m-1 11l5-1" stroke="#ffcf7b" stroke-width="2.5"/>'],
+ bus:['Park the bus','<rect x="5" y="11" width="38" height="27" rx="7" fill="#8acbbb"/><path d="M9 23V15h11v8Zm15 0v-8h11l4 8Z" fill="#263b48"/><path d="M13 26l4 2 4-2m8 0l4 2 4-2" stroke="#182b29" stroke-width="2.6"/><path d="M9 33h30" stroke="#e8fff3" stroke-width="2"/><circle cx="14" cy="38" r="5" fill="#172027"/><circle cx="34" cy="38" r="5" fill="#172027"/><circle cx="14" cy="38" r="2" fill="#d8e7e4"/><circle cx="34" cy="38" r="2" fill="#d8e7e4"/><path d="M3 8h7l-7 7h7" stroke="#d3f7d9" stroke-width="2.4" fill="none"/>'],
+ bargain:['Absolute bargain','<rect x="6" y="14" width="35" height="25" rx="6" fill="#e7ae66"/><path d="M10 15l9-10 16 8" fill="#86d6a0"/><path d="M21 8l10 5" stroke="#e5ffdc" stroke-width="2"/><rect x="29" y="21" width="15" height="9" rx="3" fill="#b8794a"/><circle cx="34" cy="25.5" r="1.8" fill="#ffe9ad"/><path d="M12 22h7m3 0h7" stroke="#382923" stroke-width="4"/><path d="M16 29q5 8 12 0" fill="#fff5df" stroke="#382923" stroke-width="1.5"/><path d="M39 3v8m-4-4h8" stroke="#f8e988" stroke-width="2.5"/>'],
+ bottle:['Bottled it','<path d="M17 5h14v6l-3 3v6c7 4 9 8 9 16v5c0 3-3 4-13 4s-13-1-13-4v-5c0-8 2-12 9-16v-6l-3-3Z" fill="#95c7ed"/><path d="M13 27h22v11H13z" fill="#e7efff"/><path d="M16 8h16" stroke="#476482" stroke-width="4"/><path d="M16 29l6 3m10-3l-6 3" stroke="#283b57" stroke-width="2.6"/><path d="M20 37q4-5 8 0" stroke="#283b57" stroke-width="2.2" fill="none"/><path d="M10 28l-5 7m33-7l5 7" stroke="#70cafa" stroke-width="3"/>'],
+ topbins:['Top bins','<path d="M9 11h33v25H9Z" fill="#46604d" stroke="#e0ecba" stroke-width="2.5"/><path d="M17 12v23m8-23v23m8-23v23M10 20h32M10 28h32" stroke="#b4cba0" stroke-width="1"/><path d="M3 39l16-13M7 44l14-13M2 31l13-8" stroke="#ffbb59" stroke-width="2.8"/><circle cx="30" cy="16" r="12" fill="#f9f7e9" stroke="#1c2a25" stroke-width="1.6"/><path d="M30 9l6 4-2 6h-7l-2-6Zm-9 10 5 5-3 2m14-18 4 6-5 1" fill="#263c37"/><path d="M43 4v8m-4-4h8" stroke="#fbe978" stroke-width="2.5"/>'],
+ redcard:['Off you go','<path d="M18 28l-9 8 7 8 13-11" fill="#f2bf8f"/><rect x="14" y="5" width="24" height="32" rx="4" transform="rotate(9 26 21)" fill="#f27778" stroke="#ffaf9f" stroke-width="1.8"/><path d="M19 15l6 2m7-3l-5 3" stroke="#5d2730" stroke-width="2.7"/><path d="M22 27l5-3 5 3" fill="none" stroke="#5d2730" stroke-width="2.7"/><path d="M8 5l-4 6m38 18l4 3M39 1l3 5" stroke="#ffd88a" stroke-width="2.5"/>']
+}
+function chatSequence(s){return s?.chat?.seq??s?.lobby?.seq??0}
+function chatSticker(key){const item=roomEmojis[key];return item?'<svg class="chatSticker" viewBox="0 0 48 48" role="img" aria-label="'+esc(item[0])+'" stroke-linecap="round" stroke-linejoin="round">'+item[1]+'</svg>':esc(key)}
+let chatRoom=null,chatScreen='',chatOpen=false,chatReadSeq=0,chatRenderedSeq=-1,chatPending=false,chatBound=false,chatGeneration=0,chatCanSend=null
+function showChatPanel(open,focus=false){
+ chatOpen=!!open
+ const panel=$('#roomChatPanel'),toggle=$('#roomChatToggle')
+ if(!panel||!toggle)return
+ panel.hidden=!chatOpen;toggle.setAttribute?.('aria-expanded',String(chatOpen))
+ document.body?.setAttribute?.('data-chat-dock',chatOpen?(screen==='lobby'?'lobby':'game'):'closed')
+ if(chatOpen){chatReadSeq=chatSequence(state);const log=$('#chatLog');if(log)log.scrollTop=log.scrollHeight;if(focus&&!isSpectator())$('#chatInput')?.focus?.()}
+ else if(focus)toggle.focus?.()
+ updateChatBadge()
+}
+function updateChatBadge(){
+ const badge=$('#roomChatUnread');if(!badge)return
+ const count=Math.max(0,chatSequence(state)-chatReadSeq)
+ badge.hidden=chatOpen||!count;badge.textContent=count>99?'99+':String(count)
+ $('#roomChatToggle')?.setAttribute?.('aria-label',count&&!chatOpen?'Room chat, '+count+' unread messages':'Room chat')
+}
+function chatMessageMarkup(m){
+ const mine=m.seat===mySeat(),label=m.reaction&&roomEmojis[m.text]?.[0]
+ return '<div class="chatMessage '+(mine?'mine':'')+' t'+Number(m.seat)+'"><div class="chatSender">'+crest(m.seat)+'<strong>'+esc(m.name)+'</strong>'+(mine?' <small>you</small>':'')+'</div><p class="'+(m.reaction?'chatEmoji':'')+'">'+(m.reaction?chatSticker(m.text):esc(m.text))+(label?'<span>'+esc(label)+'</span>':'')+'</p></div>'
+}
+function chatControls(){
+ const can=!!online&&!isSpectator()&&!chatPending
+ if(chatCanSend===can)return
+ chatCanSend=can
+ const input=$('#chatInput'),sendButton=$('#chatSend');if(input)input.disabled=!online||isSpectator();if(sendButton)sendButton.disabled=!can
+ document.querySelectorAll('[data-chat-reaction]').forEach(b=>b.disabled=!can)
+}
+async function postRoomChat(type,value){
+ const chat=state?.chat||state?.lobby
+ if(!chat||!online||isSpectator()||chatPending||!value)return false
+ const generation=chatGeneration
+ chatPending=true;chatControls()
+ try{
+  const ok=await (typeof sendChatCommand==='function'?sendChatCommand(type,value,chat.epoch):send(type,undefined,value,chat.epoch))
+  if(generation!==chatGeneration)return false
+  const note=$('#chatNote');if(note)note.textContent=ok?'':'Could not send. Try again shortly.'
+  return ok!==false
+ }finally{if(generation===chatGeneration){chatPending=false;chatControls()}}
+}
+function syncRoomChat(){
+ const panel=$('#roomChatPanel'),toggle=$('#roomChatToggle'),log=$('#chatLog'),input=$('#chatInput'),form=$('#chatForm'),tray=$('#chatReactions')
+ if(!panel||!toggle||!log||!input||!form||!tray)return
+ const chat=state?.chat||state?.lobby,active=!!chat&&!!code&&roomIsOnline()&&['lobby','auction','quiz','journey','results','simulation'].includes(screen)
+ toggle.hidden=!active
+ if(!active){
+  panel.hidden=true;document.body?.setAttribute?.('data-chat-dock','closed')
+  if(chatRoom!==null){chatGeneration++;chatRoom=null;chatPending=false;chatCanSend=null;chatRenderedSeq=-1;input.value='';log.innerHTML=''}
+  return
+ }
+ if(!chatBound){
+  chatBound=true
+  tray.innerHTML=Object.entries(roomEmojis).map(([key,item])=>'<button type="button" data-chat-reaction="'+key+'" aria-label="'+esc(item[0])+'" title="'+esc(item[0])+'">'+chatSticker(key)+'</button>').join('')
+  tray.querySelectorAll?.('[data-chat-reaction]').forEach(b=>b.onclick=()=>postRoomChat('roomReact',b.dataset.chatReaction))
+  toggle.onclick=()=>showChatPanel(!chatOpen,chatOpen?true:false)
+  const close=$('#roomChatClose');if(close)close.onclick=()=>showChatPanel(false,true)
+  form.onsubmit=async e=>{e.preventDefault();const value=input.value.trim(),g=chatGeneration;if(!value||chatPending)return;input.value='';const ok=await postRoomChat('roomChat',value);if(!ok&&g===chatGeneration&&!input.value)input.value=value;if(g===chatGeneration&&chatOpen&&!isSpectator())input.focus?.()}
+  panel.addEventListener?.('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();showChatPanel(false,true)}})
+ }
+ const newRoom=chatRoom!==code
+ if(newRoom){chatGeneration++;chatRoom=code;chatRenderedSeq=-1;chatReadSeq=chat.seq;chatPending=false;chatCanSend=null;input.value='';const note=$('#chatNote');if(note)note.textContent=''}
+ if(newRoom||chatScreen!==screen){
+  const previous=chatScreen;chatScreen=screen
+  if(newRoom||screen==='lobby'||previous==='lobby'){
+   const wide=typeof matchMedia==='function'&&matchMedia('(min-width: 1200px)').matches
+   chatOpen=screen==='lobby'&&wide
+  }
+  showChatPanel(chatOpen)
+ }
+ const status=$('#roomChatStatus');if(status)status.textContent=!online?'Reconnecting…':isSpectator()?'Watching · read only':'Room '+code+' · '+state.teams.length+' managers'
+ if(chatRenderedSeq!==chat.seq){
+  const atBottom=chatRenderedSeq<0||log.scrollHeight-log.scrollTop-log.clientHeight<40,oldScroll=log.scrollTop
+  log.innerHTML=chat.messages.length?chat.messages.map(chatMessageMarkup).join(''):'<p class="chatEmpty">No messages yet. Say hello!</p>'
+  if(atBottom)log.scrollTop=log.scrollHeight;else log.scrollTop=oldScroll
+  chatRenderedSeq=chat.seq
+ }
+ if(chatOpen)chatReadSeq=chat.seq
+ updateChatBadge();chatControls()
+}
+
 function showEntry(html,name,theme){
  if(screen==='home')disposeWarmup()
  const mode=theme||(['quiz','journey','lobby','results','simulation'].includes(name)?state?.gameMode||'auction':'home');document.body?.setAttribute?.('data-game-theme',mode)
@@ -154,19 +245,15 @@ function joinScreen(prefill='',message=''){
 function setFlowStatus(msg){
  const el=$('#flowStatus');if(el)el.textContent=msg
 }
-function lobbySnapshot(){return JSON.stringify([state?.rev,state?.lobby?.seq,role,code,online,connected,taken,spectatorCount])}
+function lobbySnapshot(){return JSON.stringify([state?.rev,role,code,online,connected,taken,spectatorCount])}
 function lobbySeatOnline(i){return typeof partyPushReady==='function'?online&&!!connected[i]:i===0?online:!!connected[i]}
 function lobbyConnected(){return !!state&&online&&state.teams.every((_,i)=>lobbySeatOnline(i))}
 function lobbyReady(){return lobbyConnected()&&state.lobby?.ready.every(Boolean)}
-function lobbyChatMarkup(){
- const l=state.lobby||{messages:[]},me=mySeat()
- return `<section class="lobbyPanel chatPanel"><div class="panelTitle"><h2>Lobby chat</h2><span class="statusPill">${l.messages.length} messages</span></div><div id="chatLog" class="chatLog" role="log" aria-label="Lobby messages" aria-live="polite">${l.messages.length?l.messages.map(m=>`<div class="chatMessage ${m.seat===me?'mine':''} t${m.seat}"><div class="chatSender">${crest(m.seat)}<strong>${esc(m.name)}</strong>${m.seat===me?' <small>you</small>':''}</div><p class="${m.reaction?'chatEmoji':''}">${esc(m.text)}</p></div>`).join(''):'<p class="chatEmpty">Say hello while everyone gets ready.</p>'}</div><div class="chatReactions" aria-label="Quick reactions">${['⚽','🔥','👏','😂','👀','💪'].map(e=>`<button type="button" data-chat-reaction="${e}" aria-label="Send ${e} reaction" ${online&&!isSpectator()?'':'disabled'}>${e}</button>`).join('')}</div><form id="chatForm" class="chatForm"><input id="chatInput" autocomplete="off" maxlength="180" aria-label="Lobby message" placeholder="Message your friends…" ${online&&!isSpectator()?'':'disabled'}><button class="yellow" type="submit" ${online&&!isSpectator()?'':'disabled'}>Send ↑</button></form></section>`
-}
 function renderLobby(force=false){
  if(!state||state.phase!=='lobby')return
  const stamp=lobbySnapshot()
  if(!force&&screen==='lobby'&&lastLobby===stamp)return
- const oldInput=screen==='lobby'?$('#chatInput'):null,oldLog=screen==='lobby'?$('#chatLog'):null,draft=oldInput?.value||'',focused=oldInput&&document.activeElement===oldInput,atBottom=!oldLog||oldLog.scrollHeight-oldLog.scrollTop-oldLog.clientHeight<32,scroll=oldLog?.scrollTop||0,selection=[oldInput?.selectionStart,oldInput?.selectionEnd]
+
  lastLobby=stamp;const host=isHost(),ready=lobbyReady(),allConnected=lobbyConnected(),n=state.teams.length,joined=state.teams.filter((_,i)=>lobbySeatOnline(i)).length,me=mySeat(),flags=state.lobby?.ready||[],mineReady=!!flags[me],readyCount=flags.filter((v,i)=>v&&lobbySeatOnline(i)).length,startLabel=ready?'Start':!online?'Connecting…':!allConnected?'Waiting for players':'Waiting for ready-up'
  const journey=state.gameMode==='career-journey',quiz=journey||state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
  showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div></div>
@@ -185,17 +272,12 @@ function renderLobby(force=false){
  }).join('')}</div>
  <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':startLabel} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
- </section>`} ${lobbyChatMarkup()}</div></div>`,'lobby')
+ </section>`} </div></div>`,'lobby')
  $('#copyLobbyCode').onclick=()=>copy(code)
  $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
  document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))
  document.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>transportDrop(Number(b.dataset.release)))
  const readyBtn=$('#readyToggle');if(readyBtn&&!isSpectator())readyBtn.onclick=()=>send('lobbyReady',undefined,String(state.lobby?.epoch),mineReady?0:1)
- const input=$('#chatInput'),log=$('#chatLog'),form=$('#chatForm')
- if(input){input.value=draft;if(focused){input.focus?.();if(selection[0]!=null)input.setSelectionRange?.(...selection)}}
- if(log)log.scrollTop=atBottom?log.scrollHeight:scroll
- if(form)form.onsubmit=async e=>{e.preventDefault();const value=input.value.trim();if(!value)return;input.value='';const ok=await send('lobbyChat',undefined,value,state.lobby.epoch);if(ok===false&&$('#chatInput')&&!$('#chatInput').value)$('#chatInput').value=value}
- document.querySelectorAll('[data-chat-reaction]').forEach(b=>b.onclick=()=>send('lobbyReact',undefined,b.dataset.chatReaction,state.lobby.epoch))
  bindLobbyShootout()
  if(host)$('#startRound').onclick=()=>send('start')
  if(host&&!online&&typeof transportRetry==='function'&&$('#retryLobby'))$('#retryLobby').onclick=()=>transportRetry()
