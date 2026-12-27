@@ -6,77 +6,14 @@ function pitchScene({id='',crossbar=false,disabled=false,verb='Shoot',message='P
  <div class="penaltyArc"></div><div class="penaltySpot"></div><div class="penaltyBall" aria-hidden="true"><i></i></div>
  <div class="penaltyResult" role="status">${esc(message)}</div></div>`
 }
-function warmupCard(cross=false){
- const id=cross?'crossbar':'penalty',name=cross?'Crossbar challenge':'Penalty challenge'
- return `<article class="welcomeVisual penaltyVisual warmCard ${cross?'rear':'front'}" id="${id}Card" ${cross?'inert aria-hidden="true"':''}>
- <div class="penaltyHeader"><div><span class="eyebrow"><span></span> Warm-up</span><h2>${name}</h2></div><div class="penaltyScore"><strong id="${id}Score">0/5</strong><small>${cross?'Hits':'Goals'} / 5 shots</small></div></div>
- ${pitchScene({id:id+'Scene',crossbar:cross,message:cross?'Stop the power marker in the target zone':'Pick a target in the goal'})}
- ${cross?'<div class="powerControl"><div class="powerMeter" aria-label="Power meter"><i class="powerSweet"></i><i id="powerMarker"></i></div><button class="yellow" id="crossbarShoot">Shoot</button></div>':''}
- <div class="penaltyFoot"><div class="attemptDots" id="${id}Dots" aria-label="Shot results">${'<i></i>'.repeat(5)}</div><button id="${id}Reset" class="plain" type="button">Restart</button></div></article>`
-}
-function warmupStack(){
- return `<div class="warmupStack"><div class="warmTabs" role="tablist" aria-label="Warm-up games"><button role="tab" aria-selected="true" aria-controls="penaltyCard" data-warm="penalty">Penalty</button><button role="tab" aria-selected="false" aria-controls="crossbarCard" data-warm="crossbar">Crossbar</button></div><div class="warmCards">${warmupCard()}${warmupCard(true)}</div></div>`
-}
-function miniConfetti(scene){
- const layer=document.createElement('div');layer.className='miniConfetti';layer.setAttribute('aria-hidden','true')
- for(let i=0;i<28;i++){const conf=document.createElement('i');conf.style.setProperty('--x',((i*37)%99)+'%');conf.style.setProperty('--delay',(i%7)*.07+'s');conf.style.setProperty('--spin',(i%2?1:-1)*(210+i*11)+'deg');conf.style.setProperty('--color',['#c7f36c','#f5df86','#74d9b5','#f2f5e9'][i%4]);layer.append(conf)}
- scene.append(layer);setTimeout(()=>layer.remove(),2300)
-}
-function bindWarmup(){
- let active='penalty'
- const tabs=[...document.querySelectorAll('[data-warm]')]
- const games={}
- const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- for(const id of ['penalty','crossbar']){
-  const cross=id==='crossbar',scene=$('#'+id+'Scene'),score=$('#'+id+'Score'),dots=$('#'+id+'Dots'),result=scene.querySelector('.penaltyResult'),buttons=cross?[$('#crossbarShoot')]:[...scene.querySelectorAll('[data-shot]')]
-  let hits=0,shots=0,busy=false,generation=0,start=Date.now(),power=0,raf=0
-  const message=cross?'Stop the marker in the green zone':'Pick a target in the goal'
-  function tick(){
-   if(active!==id||screen!=='home'||!scene.isConnected)return
-   if(!busy&&shots<5){const t=((Date.now()-start)%1500)/750;power=t<=1?t:2-t;$('#powerMarker').style.left=power*100+'%'}
-   raf=requestAnimationFrame(tick)
-  }
-  function update(){score.textContent=hits+'/5';buttons.forEach(b=>b.disabled=busy||shots>=5)}
-  function clear(){scene.classList.remove('shooting','goal','saved','barHit','barHigh','barLow');for(const k of ['--shot-x','--keeper-x'])scene.style.removeProperty(k)}
-  function reset(){
-   generation++;hits=shots=0;busy=false;start=Date.now();power=0
-   clear();scene.querySelector('.miniConfetti')?.remove();dots.innerHTML='<i></i>'.repeat(5);result.textContent=message;update()
-  }
-  function shoot(zone){
-   if(active!==id||busy||shots>=5)return
-   busy=true;update();clear()
-   const turn=++generation,dive=Math.floor(Math.random()*3),goal=cross?power>=.44&&power<=.64:zone!==dive
-   if(cross)scene.classList.add(goal?'barHit':power>.64?'barHigh':'barLow')
-   scene.style.setProperty('--shot-x',cross?0:zone-1);scene.style.setProperty('--keeper-x',dive-1);scene.classList.add('shooting');result.textContent='Shot taken…'
-   setTimeout(()=>{
-    if(turn!==generation||screen!=='home'||!scene.isConnected)return
-    shots++;if(goal)hits++;dots.children[shots-1]?.classList.add(goal?'hit':'miss');scene.classList.add(goal?'goal':'saved')
-    result.textContent=shots===5?(hits===5?'PERFECT 5/5!':hits+'/5 · Round complete'):goal?(cross?'CROSSBAR!':'GOAL!'):(cross?'MISSED!':'SAVED!')
-    if(shots===5&&hits===5)miniConfetti(scene)
-    update()
-    setTimeout(()=>{if(turn!==generation||screen!=='home'||!scene.isConnected)return;busy=false;if(shots<5){clear();result.textContent=message;start=Date.now()}update()},reduced?30:850)
-   },reduced?30:600)
-  }
-  buttons.forEach(b=>b.onclick=()=>shoot(cross?1:Number(b.dataset.shot)))
-  $('#'+id+'Reset').onclick=reset
-  games[id]={activate(){if(cross&&typeof requestAnimationFrame==='function'){start=Date.now();if(raf)cancelAnimationFrame(raf);tick()}},deactivate(){if(raf&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(raf)}}
- }
- for(const tab of tabs)tab.onclick=()=>{
-  const next=tab.dataset.warm;if(next===active)return
-  games[active].deactivate();active=next
-  for(const id of ['penalty','crossbar']){
-   const el=$('#'+id+'Card'),on=id===active;el.classList.toggle('front',on);el.classList.toggle('rear',!on);el.inert=!on;el.setAttribute('aria-hidden',String(!on))
-  }
-  tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.warm===active)))
-  games[active].activate()
- }
-}
+function warmupStack(){return trainingMarkup()}
+function bindWarmup(){bindTraining()}
 function lobbyShootout(){
  const d=state.shootout,me=mySeat(),host=isHost()
- const available=state.teams.map((t,i)=>({t,i})).filter(({i})=>i!==me&&(i===0?online:connected[i]))
+ const available=state.teams.map((t,i)=>({t,i})).filter(({i})=>i!==me&&lobbySeatOnline(i))
  let body=''
  if(!d){
-  body=`<p>Challenge one manager to five penalties each. Everyone else can watch.</p>${!isSpectator()&&available.length?`<div class="shootInviteRow"><select id="shootOpponent" aria-label="Opponent">${available.map(({t,i})=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><button class="yellow" id="shootInvite">Challenge</button></div>`:'<span class="statusPill">Waiting for another manager</span>'}`
+  body=`<div class="shootLobbyRow"><p>Challenge a friend to five penalties each. Everyone else can watch.</p>${!isSpectator()&&available.length?`<div class="shootInviteRow"><select id="shootOpponent" aria-label="Opponent">${available.map(({t,i})=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><button class="yellow" id="shootInvite">Challenge</button></div>`:'<span class="statusPill">Waiting for another manager</span>'}</div>`
  }else{
   const i=d.seats.indexOf(me),participants=d.seats.map(s=>state.teams[s].name),shooter=d.kick%2,token=d.id+':'+d.kick
   const score=`<div class="shootScores">${participants.map((name,j)=>`<div><small>${esc(name)}</small><strong>${d.scores[j]}</strong><span>${Math.floor((d.kick+(d.phase==='reveal'||d.phase==='finished'?1:0)+(j===0?1:0))/2)} / 5 shots</span></div>`).join('')}</div>`
@@ -91,7 +28,7 @@ function lobbyShootout(){
    <div class="shootInviteRow">${d.phase==='reveal'&&i>=0?`<button class="yellow" id="shootNext" data-token="${token}">Next kick</button>`:''}${close}</div>`
   }
  }
- return `<section class="lobbyPanel shootPanel"><div class="panelTitle"><h2>Penalty shootout</h2><span class="statusPill">${d?'Live warm-up':'2 players'}</span></div>${body}</section>`
+ return `<section class="lobbyPanel shootPanel lobbyWarmup ${!d?'shootIdle':d.phase==='invite'?'shootPending':'shootActive'}" aria-label="Lobby penalty shootout"><div class="panelTitle"><h2><span class="shootLobbyIcon" aria-hidden="true">⚽</span> Penalty shootout</h2><span class="statusPill">${d?d.phase==='invite'?'Challenge pending':'Live warm-up':'2 players'}</span></div>${body}</section>`
 }
 let lastShootAnimation=''
 function bindLobbyShootout(){

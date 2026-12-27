@@ -1458,3 +1458,98 @@ body[data-game-theme="auction"] .lotProgress span{background:#91a598}
  .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)) .journeyClub>b{width:26px;height:26px;font-size:.78rem}
  .journeyRoundView .journeyTimelineCompact:has(.journeyClub:nth-child(7)) .journeyClub strong{font-size:.95rem}
 }
+
+/* Phaser training ground — a single compact frame, with accessible HTML controls. */
+.trainingStack{padding:0 11px 11px 0;min-width:0;max-width:710px;width:100%;justify-self:end}
+.trainingTabs{margin:0 auto 14px;max-width:390px;width:100%;padding:5px;gap:5px;background:#101b17;border:1px solid #314c3d;border-radius:14px}
+.trainingTabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:47px;padding:8px 14px;white-space:nowrap;font-size:.97rem;background:transparent;color:#a6b9ad;border:1px solid transparent}
+.trainingTabs button[aria-pressed="true"]{background:#c7f36c;color:#122018;box-shadow:0 3px 16px #baf36c16;border-color:#d8ff9a}
+.trainingTabIcon{font-size:23px;line-height:1;font-weight:700}
+.trainingTabIcon.barIcon{width:23px;height:12px;border:2px solid currentColor;border-bottom:0;border-radius:2px 2px 0 0}
+.trainingCard{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:14px;border:1px solid #3b5145;border-radius:24px;padding:20px;background:#101b17;box-shadow:0 24px 60px #020d0870;min-width:0}
+.trainingCard::before{content:"";position:absolute;z-index:-1;inset:8px -10px -10px 7px;border:1px solid #405644;border-radius:24px;background:#23372a;transform:rotate(1.7deg);pointer-events:none;box-shadow:0 14px 36px #0003}
+.trainingCard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(145deg,#16251d,#101a16 62%);border-radius:inherit}
+.trainingHead{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:62px}
+.trainingKicker{display:flex;align-items:center;gap:7px;color:#aebfb2;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
+.trainingKicker i{width:7px;height:7px;border-radius:50%;background:#c7f36c;box-shadow:0 0 12px #bff36883}
+.trainingHead h2{font-family:var(--display,inherit);font-weight:800;font-size:clamp(1.42rem,2.2vw,1.95rem);line-height:1.1;letter-spacing:-.045em;margin:5px 0 0}
+.trainingScore{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-variant-numeric:tabular-nums}
+.trainingScore strong{font-size:clamp(2.05rem,3vw,2.85rem);line-height:1;color:#c7f36c;font-weight:800;letter-spacing:-.08em}
+.trainingScore strong span{font-size:.6em;color:#8caa96;margin-left:3px;font-weight:650;letter-spacing:-.07em}
+.trainingScore small{color:#a8baae;font-weight:600;font-size:.76rem}
+.trainingStage{aspect-ratio:800 / 520;position:relative;overflow:hidden;background:#142c22;border-radius:15px;border:1px solid #536d575e;isolation:isolate;box-shadow:0 3px 20px #030b075e;min-width:0}
+.trainingCanvas{position:absolute;inset:0;overflow:hidden}.trainingCanvas canvas{display:block;touch-action:none}
+.trainingStageTag{position:absolute;left:12px;top:10px;padding:5px 7px;border:1px solid #c7e3c34a;border-radius:5px;background:#0c1b17bd;color:#d6e4d5;font-size:.61rem;font-weight:700;letter-spacing:.13em;pointer-events:none}
+.trainingLoading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#14271e;color:#bacbbd;z-index:10;font-weight:650;font-size:.9rem}.trainingLoading[hidden]{display:none}
+.trainingBootBall{font-size:38px;animation:trainingSpin 1s linear infinite}@keyframes trainingSpin{to{transform:rotate(360deg)}}
+.trainingTargets{position:absolute;inset:0;pointer-events:none}.trainingTargets[hidden]{display:none}
+.trainingTarget{position:absolute;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:clamp(34px,12%,72px);aspect-ratio:1;border-radius:50%;border:1.5px solid #d3edbba6;background:#11251b80;box-shadow:0 0 0 5px #c9f0a415;cursor:pointer;padding:0;pointer-events:auto;min-height:0;transition:background .18s,border-color .18s,box-shadow .18s,opacity .16s}
+.trainingTarget i{width:26%;aspect-ratio:1;border-radius:50%;background:#d4ff8c;box-shadow:0 0 12px #c7f36caa}
+.trainingTarget:hover:not(:disabled),.trainingTarget:focus-visible{background:#b9ed6338;border:2px solid #e3ffab;box-shadow:0 0 0 8px #c7f36c29,0 0 20px #c7f36c60}
+.trainingTarget:focus-visible{outline:2px solid white;outline-offset:3px}
+.trainingTarget:disabled{opacity:.12;pointer-events:none}.trainingBusy .trainingTarget{opacity:0}
+.trainingOutcome{position:absolute;inset:auto 15% 7%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;color:#f6efe1;pointer-events:none;text-shadow:0 2px 12px #07160d;animation:trainingResult .22s ease-out}
+.trainingOutcome[hidden]{display:none}.trainingOutcome b{font-size:clamp(1.2rem,3vw,2.6rem);font-weight:900;line-height:1;letter-spacing:-.06em;background:#101f18d9;border:1px solid #87908483;border-radius:9px;padding:9px 15px;box-shadow:0 8px 25px #030c0755}
+.trainingOutcome span{font-size:.62rem;letter-spacing:.12em;color:#e5ecd8;font-weight:800;background:#0b1615ce;border-radius:5px;padding:4px 7px}
+.trainingOutcome.success b{border-color:#c7f36c;color:#d4ff98}.trainingOutcome.miss b{color:#ffd0b3;border-color:#dbb18b}.trainingOutcome.perfect b{background:#c7f36c;color:#132315;text-shadow:none;border-color:#e0ffa9}
+@keyframes trainingResult{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:none}}
+.trainingControls{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;min-height:58px}
+.trainingStack[data-mode="crossbar"] .trainingControls{grid-template-columns:minmax(0,1fr) 112px;gap:9px 12px}
+.trainingGuide{display:flex;flex-direction:column;gap:4px;min-width:0}
+.trainingGuide>span{font-size:.98rem;line-height:1.2;color:#ebf3e9;font-weight:750;letter-spacing:-.02em}
+.trainingGuide small{font-size:.78rem;line-height:1.35;color:#a9bbaf}
+.trainingStack[data-mode="crossbar"] .trainingGuide{grid-column:1/-1}
+.trainingPower{min-width:0}.trainingPower[hidden],.trainingShoot[hidden]{display:none}
+.trainingPowerTop{display:flex;align-items:center;justify-content:space-between;font-size:.74rem;font-weight:650;color:#aec3b3;margin-bottom:6px}.trainingPowerTop b{font-size:.84rem;font-variant-numeric:tabular-nums;color:#ecf4e9}
+.trainingMeter{height:17px;position:relative;overflow:hidden;border-radius:5px;background:linear-gradient(90deg,#283d33,#415846 50%,#3d4037);border:1px solid #64796a}
+.trainingSweet{position:absolute;inset:0 auto 0 var(--sweet-start);width:var(--sweet-width);background:#bcf064;box-shadow:0 0 13px #c7f36c58}
+.trainingMarker{position:absolute;top:0;bottom:0;left:0;width:4px;transform:translateX(-50%);background:#fff;box-shadow:0 0 4px #000}
+.trainingPower.onTarget .trainingPowerTop b{color:#c7f36c}.trainingShoot{min-height:48px;height:48px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:.94rem;border-radius:10px}
+.trainingShoot span{font-size:1.1rem}
+.trainingFoot{display:flex;align-items:center;gap:11px;border-top:1px solid #334339;padding-top:13px;min-height:46px}
+.trainingAttempts{display:flex;gap:5px;align-items:center}
+.trainingAttempt{height:25px;width:25px;display:grid;place-items:center;border:1px solid #3c5546;border-radius:6px;color:#799486;background:#18291e;font-size:1.1rem;line-height:1;font-weight:700}
+.trainingAttempt.current{border-color:#a2b99e;color:#e0eadb}.trainingAttempt.won{background:#c7f36c23;border-color:#9ccc60;color:#d3ff91}.trainingAttempt.lost{background:#b8786722;border-color:#94665c;color:#f4b9ad}
+.trainingCounter{color:#9eb0a4;font-size:.74rem;white-space:nowrap;margin-right:auto}
+.trainingReset{display:flex;align-items:center;justify-content:center;gap:6px;min-height:39px;border:1px solid #43594a;border-radius:8px;padding:7px 10px;font-size:.77rem;font-weight:700;background:#18251d;color:#c0d0c1;white-space:nowrap}
+.trainingReset span{font-size:1.2rem;line-height:1}.trainingReset:hover{border-color:#8fbd7d;color:#e1f4d5}
+.trainingSR{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.trainingStack[data-mode="crossbar"] .trainingCard::before{transform:rotate(-1.2deg) translate(-6px,0)}
+.trainingCard::before{transition:transform .44s cubic-bezier(.2,.75,.25,1)}
+@media(max-width:980px){.trainingCard{padding:17px;gap:12px}.trainingHead{min-height:55px}.trainingFoot{gap:7px}.trainingAttempt{width:22px;height:23px}.trainingCounter{font-size:.68rem}}
+@media(max-width:680px){.trainingStack{padding:0 8px 11px 0;max-width:none}.trainingCard{padding:14px;border-radius:20px;gap:12px}.trainingCard::before{border-radius:20px}.trainingHead h2{font-size:1.5rem}.trainingStage{border-radius:12px}.trainingHead{min-height:50px}.trainingCounter{font-size:.7rem}.trainingTarget{width:clamp(37px,13%,62px)}.trainingTabs{margin-bottom:12px}}
+@media(max-width:360px){.trainingCard{padding:11px}.trainingFoot{gap:5px}.trainingAttempts{gap:3px}.trainingAttempt{width:20px;height:22px}.trainingReset{padding:6px;gap:3px}.trainingCounter{font-size:.64rem}.trainingStack[data-mode="crossbar"] .trainingControls{grid-template-columns:minmax(0,1fr) 94px}}
+@media(prefers-reduced-motion:reduce){.trainingCard::before,.trainingTarget{transition:none}.trainingOutcome,.trainingBootBall{animation:none}}
+/* Larger touch area than the visible aiming ring keeps mobile controls forgiving. */
+.trainingTarget{width:clamp(40px,11.5%,68px);background:transparent;border:0;box-shadow:none}
+.trainingTarget::before{content:"";position:absolute;inset:12%;border:1.5px solid #d9edbfaa;border-radius:50%;background:#10251b70;box-shadow:0 0 0 4px #c7f36c12;transition:background .18s,box-shadow .18s}
+.trainingTarget i{position:relative;z-index:1;width:24%}
+.trainingTarget:hover:not(:disabled),.trainingTarget:focus-visible{background:transparent;border:0;box-shadow:none}
+.trainingTarget:hover:not(:disabled)::before,.trainingTarget:focus-visible::before{background:#b9ed634a;border:2px solid #e3ffab;box-shadow:0 0 0 6px #c7f36c29,0 0 15px #c7f36c60}
+.trainingControls{min-height:103px;align-content:center}
+.trainingTabs button:disabled{opacity:.65;cursor:wait}
+@media(max-width:680px){.trainingTarget{width:clamp(41px,13%,62px)}.trainingControls{min-height:97px}}
+@media(prefers-reduced-motion:reduce){.trainingTarget::before{transition:none}}
+
+/* A compact, discoverable shootout immediately under the waiting-lobby heading. */
+.lobbyWarmup{margin:0 0 18px;position:relative;min-width:0;padding:16px 20px;border-color:#586e59!important;background:linear-gradient(110deg,#203326,#15231c 65%)!important}
+.lobbyWarmup .panelTitle{gap:12px;margin-bottom:8px}
+.lobbyWarmup .panelTitle h2{display:flex;align-items:center;gap:9px;font-size:clamp(1.1rem,1.8vw,1.4rem);margin:0}
+.shootLobbyIcon{display:inline-grid;place-items:center;width:30px;height:30px;font-size:1rem;border:1px solid #68825a66;background:#b6e46d15;border-radius:8px}
+.lobbyWarmup .shootLobbyRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lobbyWarmup .shootLobbyRow p{margin:0;font-size:.91rem;line-height:1.4}
+.lobbyWarmup .shootLobbyRow .shootInviteRow{flex:none;margin:0;gap:8px}
+.lobbyWarmup .shootLobbyRow select{min-width:145px;max-width:210px}
+.lobbyWarmup .shootInviteRow button{min-height:43px}
+.lobbyWarmup.shootActive .shootStage{max-width:min(100%,520px)}
+.lobbyWarmup.shootActive .shootScores{max-width:520px;margin:12px auto}
+.lobbyWarmup.shootActive>.shootInviteRow{max-width:520px;margin:13px auto 0}
+@media(max-width:680px){
+ .lobbyWarmup{padding:13px 14px;margin:0 0 15px}
+ .lobbyWarmup .panelTitle{margin-bottom:8px}
+ .lobbyWarmup .shootLobbyRow{flex-wrap:wrap;gap:9px}
+ .lobbyWarmup .shootLobbyRow p{width:100%;font-size:.83rem}
+ .lobbyWarmup .shootLobbyRow .shootInviteRow{flex:1;width:100%;min-width:0;flex-wrap:nowrap}
+ .lobbyWarmup .shootLobbyRow select{flex:1;min-width:0;max-width:none}
+ .lobbyWarmup .shootInviteRow button{min-height:42px;padding:8px 12px}
+}

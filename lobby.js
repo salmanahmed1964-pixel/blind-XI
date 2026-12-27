@@ -2,6 +2,7 @@ const entry=$('#entry')
 let screen='home',sharedScreen=false,lastLobby='',flowError='',flowBusy=false
 const labels={'4-3-3':'Balanced','4-4-2':'Two strikers','4-2-4':'Attack-minded','4-5-1':'Midfield control','3-5-2':'Three at the back','5-3-2':'Defensive'}
 function showEntry(html,name,theme){
+ if(screen==='home')disposeWarmup()
  const mode=theme||(['quiz','journey','lobby','results','simulation'].includes(name)?state?.gameMode||'auction':'home');document.body?.setAttribute?.('data-game-theme',mode)
  const changed=screen!==name;screen=name;if(changed&&['results','simulation'].includes(name))window.scrollTo?.(0,0);entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
  entry.innerHTML=html;syncHeader()
@@ -169,6 +170,7 @@ function renderLobby(force=false){
  lastLobby=stamp;const host=isHost(),ready=lobbyReady(),allConnected=lobbyConnected(),n=state.teams.length,joined=state.teams.filter((_,i)=>lobbySeatOnline(i)).length,me=mySeat(),flags=state.lobby?.ready||[],mineReady=!!flags[me],readyCount=flags.filter((v,i)=>v&&lobbySeatOnline(i)).length,startLabel=ready?'Start':!online?'Connecting…':!allConnected?'Waiting for players':'Waiting for ready-up'
  const journey=state.gameMode==='career-journey',quiz=journey||state.gameMode==='higher-lower',shape=state.formation||'4-3-3',enabled=state.availableFormations||availableFormations(n),randomShape=state.settings?.randomFormation
  showEntry(`<div class="lobbyWrap"><div class="lobbyHeading"><div><div class="eyebrow"><span class="${online?'':'offline'}"></span>${online?'Private lobby':'Connecting…'}</div><h1>Waiting lobby</h1><p>${quiz?(host?'Invite your friends, then start the quiz.':'You’re in. The host will start the quiz.'):(host?'Invite your friends. Choose a formation once everyone is here.':'You’re in. The host will choose the formation and start.')}</p></div></div>
+ ${lobbyShootout()}
  <div class="lobbyStats"><div><small>Managers</small><strong>${joined}<span> / ${n}</span></strong></div>${quiz?`<div><small>Game mode</small><strong class="lobbyGameName">${journey?'Career Journey':'Higher or Lower'}</strong></div><div><small>Rounds</small><strong>10</strong></div>`:`<div><small>Budget per manager</small><strong>€${state.budget}<span>M</span></strong></div><div><small>Round formation</small><strong>${randomShape?'Random':shape}</strong></div>`}</div><div class="settingsChips">${quiz?(journey?'<span>Progressive clues</span><span>First correct answer wins</span>':'<span>20s per round</span><span>1 point per correct answer</span>'):settingsSummary(state.settings).map(t=>'<span>'+esc(t)+'</span>').join('')}</div>
  <div class="lobbyGrid"><section class="lobbyPanel"><div class="panelTitle"><h2>Managers</h2><span class="statusPill ${ready?'ready':''}">${ready?'Everyone ready':readyCount+' / '+n+' ready'}</span></div>
  <div class="seatList">${state.teams.map((t,i)=>{
@@ -183,7 +185,7 @@ function renderLobby(force=false){
  }).join('')}</div>
  <p class="fieldHint">${randomShape?'A formation will be randomly drawn from the available options at kickoff.':'Wide midfield positions use the winger pool. The formation stays fixed throughout the auction.'}</p>
  ${host?`<button id="startRound" class="yellow flowSubmit" ${ready?'':'disabled'}>${ready?'Start auction':startLabel} <span>→</span></button>`:'<div class="waitingHost"><i></i> Waiting for the host to start</div>'}
- </section>`} ${lobbyChatMarkup()}${lobbyShootout()}</div></div>`,'lobby')
+ </section>`} ${lobbyChatMarkup()}</div></div>`,'lobby')
  $('#copyLobbyCode').onclick=()=>copy(code)
  $('#copyLobbyLink').onclick=()=>copy(typeof inviteURL==='function'?inviteURL(code):location.origin+location.pathname+'?room='+code)
  document.querySelectorAll('[data-formation]').forEach(b=>b.onclick=()=>send('formation',undefined,b.dataset.formation))

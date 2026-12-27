@@ -4,9 +4,10 @@ A football blind auction for 2–4 managers. Build a starting XI in a host-selec
 
 ## Run the multiplayer version
 
-Use Node.js 24. No npm install is needed for the game or its tests. From the repository root run
+Use Node.js 24. Install pinned dependencies once per checkout with `npm ci` (including Phaser for the landing warm-ups). From the repository root run
 
 ```sh
+npm ci
 node site-build.mjs
 node site-test.mjs --serve
 ```
@@ -57,7 +58,7 @@ The original two-manager Classic auction remains the default. Rules stay fixed d
 - Quiz statistics use fixed completed seasons / historical totals rather than live feeds. Additional sources: [Premier League all-time stats](https://www.premierleague.com/en/stats/all-time), [2023/24 goals](https://www.premierleague.com/en/news/4027257), [2023/24 assists](https://www.premierleague.com/en/news/4021251), [Golden Glove archive](https://www.premierleague.com/en/news/1206130), [Bundesliga 2023/24 goals](https://www.bundesliga.com/en/bundesliga/stats/players/goals/2023-2024), [Bundesliga shots](https://www.bundesliga.com/en/bundesliga/stats/players/goal-shots/2023-2024), [Bundesliga table](https://www.bundesliga.com/en/bundesliga/matchday/2023-2024/1/bayer-04-leverkusen-vs-rb-leipzig/table), [La Liga 2023/24 goals (AS)](https://en.as.com/resultados/futbol/primera/2023_2024/ranking/jugadores/goles/), [UEFA Champions League goals](https://www.uefa.com/uefachampionsleague/news/0257-0e910cf2494a-5185150de9d4-1000--all-time-top-scorers/), [appearances](https://www.uefa.com/uefachampionsleague/news/025a-0e9f8a3d1e40-d534e8b4a897-1000--all-time-champions-league-most-appearances/), [2023/24 goals](https://www.uefa.com/uefachampionsleague/news/0285-1906eba1bea4-31faa14228af-1000--cha/), [European Cup honours](https://www.uefa.com/uefachampionsleague/news/0275-1541637ad1db-88aeeefefefd-1000--all-time-honours-board-which-teams-have-won-the-european/), [Europa League honours](https://www.uefa.com/uefaeuropaleague/news/0275-152d42886a65-efc6ff0e2d60-1000--uefa-cup-uefa-europa-league-roll-of-honour/), [Ballon d’Or winners](https://www.uefa.com/ballondor/news/0287-195e642735da-0594342b9554-1000%E2%80%93history-of-the-ballon-d-or-all-the-winners/). Club title/final counts and awards are capped at the date shown.
 - The top-right game menu centralizes restart and leave. Only the host can reset a room; guests can leave, while the home menu restarts the selected warm-up.
 - **Lobby penalty shootout**: challenge a connected manager; they must accept. Alternating shooters and keepers privately choose left, centre or right. A matching dive saves the kick. Play five attempts per participant; other managers watch the revealed result and scores. The host can start the main game at any time. Participants and the host can cancel an unfinished shootout.
-- **Landing warm-ups**: switch between stacked Penalty and Crossbar cards. Each round is limited to five shots, and perfect rounds trigger confetti inside the pitch only. Crossbar is a timing game: shoot while the power marker is in the green zone. Each card retains its current score until restarted or the page is left.
+- **Landing warm-ups**: switch between Penalty and Crossbar on one responsive Phaser 4 training pitch with original procedural stadium art. Penalty has five unnumbered aim points, an animated moving keeper and shot flight. Crossbar uses a slower power marker and a 44–64% success zone, with animated crossbar rebounds. Each round has five shots; perfect rounds celebrate inside the pitch only. Both games retain independent progress until restarted or the homepage is left. The lobby’s separate two-player penalty shootout is visible immediately below the lobby heading. Run `node warmup-phaser-test.mjs` for the scoring/markup regression checks.
 - Run `node make.mjs && node party-test.mjs` for mode and shootout validation. GitHub Pages is peer-hosted; static client code and the host's local state are inspectable, so the game is intended for friendly play, not cheat-proof competition.
 
 
@@ -161,4 +162,4 @@ GitHub Pages PeerJS rooms and old D1 rooms are separate and are not migrated
 automatically. Leave the existing Pages site untouched during beta testing;
 after verifying the new deployment, switch the public entry point or attach
 a custom domain. Never commit Cloudflare API tokens or account credentials.
-Measure production capacity and costs before advertising the site widely.
+Cloudflare Workers Builds: connect the original GitHub repository, select production branch `main` and project root `/`, set build command `npm run build:party`, and keep deploy command `npx wrangler deploy`. The build emits the main HTML, private Worker and separately loaded Phaser static asset. Measure production capacity and costs before advertising the site widely.
