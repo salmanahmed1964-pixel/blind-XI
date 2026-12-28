@@ -1,4 +1,4 @@
-// Phaser 4 warm-up scene. The lobby shootout retains its existing networked controls.
+// Shared Phaser 4 pitch for solo training and the networked lobby shootout.
 // All art is original procedural artwork; no external sprites or footage.
 const trainingWidth=800,trainingHeight=520,trainingBar=121,trainingGround=293
 const trainingTargets=[
@@ -25,6 +25,12 @@ function trainingPenaltyPlan(index,keeperX,random=Math.random){
  const gloveX=diveX+guessed*34,gloveY=guessed===0?205:diveHigh?157:244
  const hit=Math.hypot((target.x-gloveX)*.9,target.y-gloveY)<53
  return {...target,hit:!hit,kind:hit?'save':'goal',diveX,gloveY,guessed,diveHigh}
+}
+// The server decides the duel result. Never re-roll a multiplayer shot locally.
+const lobbyDuelTargets=[222,400,578].map((x,i)=>({x,y:205,label:['Left','Centre','Right'][i]}))
+function lobbyDuelPlan(last){
+ const target=lobbyDuelTargets[last.shot],guessed=last.dive-1
+ return {...target,kind:last.goal?'goal':'save',hit:last.goal,diveX:400+guessed*143,guessed,diveHigh:true}
 }
 function trainingShotPoint(plan,progress){
  const t=trainingClamp(progress,0,1)
@@ -164,7 +170,7 @@ function createTrainingGame(Phaser,parent,controls){
   fire(plan){
    if(this.plan)return
    this.plan=plan;this.clock=0;this.finished=false;this.startKeeper=this.keeperX;this.trail.clear();this.effects.clear()
-   if(controls.reduced){this.resolve(plan);return}
+   if(controls.reduced){this.ball.setPosition(plan.x,plan.y).setDisplaySize(25,25);this.shadow.setPosition(plan.x,trainingGround);if(this.mode==='penalty'){this.keeperX=plan.diveX;this.keeperShadow.x=plan.diveX;trainingDrawKeeper(this.keeper,plan.diveX,222,plan.guessed*.98,1)}this.resolve(plan);return}
   }
   resolve(plan){
    if(this.finished)return
@@ -180,7 +186,7 @@ function createTrainingGame(Phaser,parent,controls){
    const dt=Math.min(delta,50)
    if(this.mode==='crossbar'&&!this.plan&&!controls.complete())controls.power(trainingPowerAt(this.readyClock,controls.reduced?2500:2000))
    if(!this.plan){if(!controls.complete())this.readyClock+=dt
-    if(this.mode==='penalty'&&!controls.reduced){this.keeperX=400+Math.sin(this.readyClock/510)*49;trainingDrawKeeper(this.keeper,this.keeperX,232+Math.sin(this.readyClock/180)*2,0,0);this.keeperShadow.x=this.keeperX}
+    if(this.mode==='penalty'&&!controls.reduced&&!controls.duel){this.keeperX=400+Math.sin(this.readyClock/510)*49;trainingDrawKeeper(this.keeper,this.keeperX,232+Math.sin(this.readyClock/180)*2,0,0);this.keeperShadow.x=this.keeperX}
    }else if(!controls.reduced){
     this.clock+=dt
     const p=this.plan,flight=640,t=trainingClamp(this.clock/flight,0,1),point=trainingShotPoint(p,t)

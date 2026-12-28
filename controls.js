@@ -274,6 +274,7 @@ function render(s){
  if(chatOnly||reactionOnly){if(screen==='auction')refreshReactions();syncRoomChat();return}
  recentSale=screen==='auction'&&auctionVisual?.code===code&&s.log?.length>auctionVisual.count?s.log.at(-1):null
  auctionVisual={code,count:s.log?.length||0}
+ if(priorScreen==='lobby'&&s.phase!=='lobby')disposeLobbyDuel()
  if(fromLobby)showKickoff()
  if(s.phase==='lobby'){renderLobby();return}
  if(s.phase==='quiz'){if(s.quiz.phase==='finished'){if(priorScreen==='quiz')showKickoff('Full-time');renderGameResults();return}renderQuiz();return}

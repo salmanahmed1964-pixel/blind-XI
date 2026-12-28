@@ -9,7 +9,7 @@ function pitchScene({id='',crossbar=false,disabled=false,verb='Shoot',message='P
 function warmupStack(){return trainingMarkup()}
 function bindWarmup(){bindTraining()}
 function lobbyShootout(){
- const d=state.shootout,me=mySeat(),host=isHost()
+ const d=state.shootout,me=mySeat(),host=isHost(),visible=lobbyDuelVisible(d)
  const available=state.teams.map((t,i)=>({t,i})).filter(({i})=>i!==me&&lobbySeatOnline(i))
  let body=''
  if(!d){
@@ -19,34 +19,71 @@ function lobbyShootout(){
   const score=`<div class="shootScores">${participants.map((name,j)=>`<div><small>${esc(name)}</small><strong>${d.scores[j]}</strong><span>${Math.floor((d.kick+(d.phase==='reveal'||d.phase==='finished'?1:0)+(j===0?1:0))/2)} / 5 shots</span></div>`).join('')}</div>`
   const close=(i>=0||host)?'<button class="plain" id="shootCancel">'+(d.phase==='finished'?'Close':'Cancel shootout')+'</button>':''
   if(d.phase==='invite'){
-   body=`<p><strong>${esc(participants[0])}</strong> challenged <strong>${esc(participants[1])}</strong>.</p><div class="shootInviteRow">${i===1?'<button class="yellow" id="shootAccept">Accept challenge</button>':'<span class="statusPill">Waiting for acceptance</span>'}${close}</div>`
+   body=`<div class="shootLobbyRow"><p><strong>${esc(participants[0])}</strong> challenged <strong>${esc(participants[1])}</strong>.</p><div class="shootInviteRow">${i===1?'<button class="yellow" id="shootAccept">Accept challenge</button>':'<span class="statusPill">Waiting for acceptance</span>'}${close}</div></div>`
+  }else if(!visible){
+   body=`<div class="shootLobbyRow"><p>${esc(participants.join(' vs '))} · ${d.scores.join('–')}</p><button class="plain duelOpenButton" id="duelShow">Watch / play shootout →</button></div>`
   }else{
    const picking=d.phase==='pick',canPick=i>=0&&picking&&!d.locked[i]&&online,ended=d.phase==='finished'
    const status=ended?(d.scores[0]===d.scores[1]?'Draw!':participants[d.scores[0]>d.scores[1]?0:1]+' wins!'):d.phase==='reveal'?(d.last.goal?'GOAL!':'SAVED!'):i<0?'Watching · '+participants[shooter]+' to shoot':d.locked[i]?'Choice locked · waiting for opponent':i===shooter?'Your shot · choose a target':'Your save · choose a dive'
-   body=score+`<div class="shootStage">${pitchScene({id:'lobbyShootScene',disabled:!canPick,verb:i===shooter?'Shoot':'Dive',message:status})}</div>
+   body=`<div class="duelMatchLayout"><div class="shootStage">${lobbyDuelStage(canPick,i===shooter?'Shoot':'Dive',status)}</div><div class="duelMatchSide">`+score+`
    <div class="shootMeta"><span>${ended?'Shootout complete':'Kick '+(d.kick+1)+' / 10 · '+esc(participants[shooter])+' shooting'}</span><span>${i<0?'Spectator':picking&&!d.seats.every(s=>s===0?online:connected[s])?'Opponent disconnected':picking?d.locked.filter(Boolean).length+'/2 locked':''}</span></div>
-   <div class="shootInviteRow">${d.phase==='reveal'&&i>=0?`<button class="yellow" id="shootNext" data-token="${token}">Next kick</button>`:''}${close}</div>`
+   <div class="shootInviteRow">${d.phase==='reveal'&&i>=0?`<button class="yellow" id="shootNext" data-token="${token}">Next kick</button>`:''}${close}</div></div></div>`
   }
  }
- return `<section class="lobbyPanel shootPanel lobbyWarmup ${!d?'shootIdle':d.phase==='invite'?'shootPending':'shootActive'}" aria-label="Lobby penalty shootout"><div class="panelTitle"><h2><span class="shootLobbyIcon" aria-hidden="true">⚽</span> Penalty shootout</h2><span class="statusPill">${d?d.phase==='invite'?'Challenge pending':'Live warm-up':'2 players'}</span></div>${body}</section>`
+ return `<section class="lobbyPanel shootPanel lobbyWarmup ${!d?'shootIdle':d.phase==='invite'?'shootPending':visible?'shootActive':'shootIdle'}" aria-label="Lobby penalty shootout"><div class="panelTitle"><h2><span class="shootLobbyIcon" aria-hidden="true">⚽</span> Penalty shootout</h2><span class="statusPill">${d?d.phase==='invite'?'Challenge pending':'Live warm-up':'2 players'}</span>${visible?'<button class="plain duelBackButton" id="duelBack">← Lobby</button>':''}</div>${body}</section>`
 }
-let lastShootAnimation=''
+let lobbyDuelMount=null,lobbyDuelViewKey='',lobbyDuelOpen=false
+function lobbyDuelKey(d){return d?code+':'+d.id:''}
+function lobbyDuelVisible(d){
+ const key=lobbyDuelKey(d)
+ if(key!==lobbyDuelViewKey){lobbyDuelViewKey=key;lobbyDuelOpen=!!d}
+ return !!d&&d.phase!=='invite'&&lobbyDuelOpen
+}
+function disposeLobbyDuel(){
+ const mount=lobbyDuelMount;lobbyDuelMount=null
+ if(mount){mount.closed=true;mount.game?.destroy(true)}
+}
+function lobbyDuelStage(canPick,verb,status){
+ return `<div class="trainingStage lobbyDuelStage" id="lobbyShootScene"><div class="trainingCanvas" id="lobbyDuelCanvas" aria-hidden="true"></div><div class="trainingLoading" id="lobbyDuelLoading"><span>Preparing the pitch…</span></div><div class="trainingTargets">${lobbyDuelTargets.map((p,i)=>`<button type="button" class="trainingTarget" style="--tx:${p.x/trainingWidth*100}%;--ty:${p.y/trainingHeight*100}%" data-shot="${i}" aria-label="${verb} ${p.label.toLowerCase()}" ${canPick?'':'disabled'}><i></i></button>`).join('')}</div><div class="duelStageStatus" role="status">${esc(status)}</div></div>`
+}
 function bindLobbyShootout(){
  const d=state.shootout
  if($('#shootInvite'))$('#shootInvite').onclick=()=>send('shootInvite',Number($('#shootOpponent').value))
  if($('#shootAccept'))$('#shootAccept').onclick=()=>send('shootAccept')
  if($('#shootCancel'))$('#shootCancel').onclick=()=>send('shootCancel')
- if(!d)return
- const token=d.id+':'+d.kick
+ if($('#duelShow'))$('#duelShow').onclick=()=>{lobbyDuelOpen=true;renderLobby(true)}
+ if($('#duelBack'))$('#duelBack').onclick=()=>{lobbyDuelOpen=false;renderLobby(true)}
+ const stage=$('#lobbyShootScene')
+ if(!d||!stage){disposeLobbyDuel();return}
+ const token=d.id+':'+d.kick,key=lobbyDuelKey(d)
  if($('#shootNext'))$('#shootNext').onclick=()=>send('shootNext',undefined,token)
- const scene=$('#lobbyShootScene')
- if(!scene)return
- scene.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>send('shootPick',undefined,token,Number(b.dataset.shot)))
- if(d.last){
-  const animate=()=>{if(!scene.isConnected)return;scene.style.setProperty('--shot-x',d.last.shot-1);scene.style.setProperty('--keeper-x',d.last.dive-1);scene.classList.add('shooting',d.last.goal?'goal':'saved')}
-  const key=code+':'+token
-  if(lastShootAnimation!==key){lastShootAnimation=key;if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(animate));else animate()}else{scene.classList.add('noKickTransition');animate()}
+ const targets=[...stage.querySelectorAll('[data-shot]')]
+ targets.forEach(b=>b.onclick=async()=>{targets.forEach(b=>b.disabled=true);const ok=await send('shootPick',undefined,token,Number(b.dataset.shot));if(!ok&&stage.isConnected&&state.shootout?.phase==='pick'&&!state.shootout.locked[state.shootout.seats.indexOf(mySeat())])targets.forEach(b=>b.disabled=false)})
+ // Keep the same canvas/scene across lobby syncs and kick transitions.
+ const update=mount=>{
+  if(!mount.scene)return
+  const shot=mount.duel.last,round=mount.duel.kick
+  if(mount.kick!==round){mount.kick=round;mount.revealed=false;mount.scene.resetBall()}
+  if(shot&&!mount.revealed){mount.revealed=true;mount.scene.fire(lobbyDuelPlan(shot))}
  }
+ const parent=$('#lobbyDuelCanvas'),loading=$('#lobbyDuelLoading')
+ if(lobbyDuelMount?.key===key){
+  const mount=lobbyDuelMount
+  parent.replaceWith(mount.parent);mount.loading=loading;mount.duel=d
+  if(mount.scene){loading.hidden=true;update(mount);requestAnimationFrame(()=>mount.game?.scale?.refresh())}
+  else if(mount.failed){loading.textContent='Pitch unavailable · choose a target';loading.classList.add('duelFallback')}
+  return
+ }
+ disposeLobbyDuel()
+ const mount={key,parent,loading,duel:d,game:null,scene:null,kick:-1,revealed:false,closed:false,failed:false};lobbyDuelMount=mount
+ loadWarmupPhaser().then(Phaser=>{
+  if(mount.closed||!mount.parent.isConnected)return
+  mount.game=createTrainingGame(Phaser,mount.parent,{
+   mode:()=> 'penalty',duel:true,reduced:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches,
+   complete:()=>mount.duel.phase==='finished',power:()=>{},result:()=>{},
+   ready:scene=>{if(mount.closed)return;mount.scene=scene;mount.loading.hidden=true;update(mount)}
+  })
+ }).catch(()=>{if(!mount.closed){mount.failed=true;mount.loading.textContent='Pitch unavailable · choose a target';mount.loading.classList.add('duelFallback')}})
 }
 // Persistent, personalized round outcomes. Text and symbols convey the result even without color.
 function roundFeedback(kind,title,detail='',points=''){

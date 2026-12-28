@@ -1600,3 +1600,197 @@ body[data-game-theme="auction"] .lotProgress span{background:#91a598}
  .roomChatPanel .chatReactions button{aspect-ratio:auto}
  .roomChatPanel .chatForm input{font-size:16px}
 }
+
+/* Hosting and lobby dashboards: prioritize entry, room controls and warm-up
+   within the visible viewport. Long optional settings stay in their own dialog. */
+#entry:has(.hostSetupShell),#entry:has(.compactQuizSetup),#entry:has(.lobbyWrap){min-height:0;padding:clamp(10px,2vh,22px) 0 14px;max-width:1200px}
+.hostSetupShell{max-width:1050px;margin:0 auto}
+.setupHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.setupHeading .flowHeading{margin:0}.setupHeading .flowHeading h1{font-size:clamp(2.1rem,4vw,3.35rem);margin:0}
+.setupHeading .backAction{flex:none}
+.hostSetupShell .setupPanel{padding:clamp(16px,2.5vw,28px)}
+.hostSetupGrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,45px)}
+.hostSetupGroup{min-width:0}
+.hostSetupGroup+.hostSetupGroup{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,32px)}
+.hostSetupGroup .fieldTitle{margin-bottom:8px}
+.hostSetupGroup .budgetTitle{margin-top:20px}
+.hostSetupGroup .countOption>span{min-height:82px;padding:10px 7px}
+.hostSetupGroup .modeOptions{grid-template-columns:1fr;gap:10px}
+.hostSetupGroup .modeOption>span{align-items:flex-start;text-align:left;min-height:77px;padding:13px 17px;gap:6px}
+.hostSetupGroup .modeOption strong{font-size:1.13rem;letter-spacing:-.025em}
+.hostSetupGroup .modeOption small{font-size:.8rem}
+.hostSetupGroup .fieldHint{margin:8px 0 0}
+.advancedTrigger{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:15px;margin-top:16px;background:var(--surface);border:1px solid #4d6056}
+.advancedTrigger>span:first-child{flex:1;min-width:0}.advancedTrigger strong,.advancedTrigger small{display:block}.advancedTrigger small{font-size:.76rem;color:var(--muted);font-weight:400}.advancedTrigger>span:last-child{font-size:1.3rem;color:var(--muted)}
+.hostSetupFooter{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.hostSetupFooter .poolStatus,.hostSetupFooter .flowStatus{margin:0}.hostSetupFooter .flowSubmit{width:min(270px,45%);flex:none;margin:0}
+.advancedDialog{width:min(1020px,calc(100% - 28px));max-height:calc(100dvh - 36px);padding:0;border:1px solid #52665a;border-radius:18px;background:#17231e;color:var(--text);box-shadow:0 24px 90px #0009;overflow:hidden}
+.advancedDialog[open]{display:flex;flex-direction:column}
+.advancedDialog::backdrop{background:#030c09bd;backdrop-filter:blur(5px)}
+.advancedDialogHead,.advancedDialogFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);flex:none}
+.advancedDialogHead h2{font-size:1.4rem;margin:0}.advancedDialogHead button{font-size:1.7rem;width:44px;height:44px}
+.advancedDialogFoot{justify-content:flex-end;border-top:1px solid var(--line);border-bottom:0}.advancedDialogFoot button{min-height:44px;min-width:145px}
+.advancedDialog .advancedBody{padding:16px 20px;overflow-y:auto;min-height:0}
+.advancedRulesColumns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.advancedRulesColumns section{min-width:0}.advancedRulesColumns .budgetTitle{margin-top:0}
+.advancedRulesColumns section:first-child .ruleList{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:7px;background:none;border:0}
+.advancedRulesColumns section .ruleList>label,.advancedRulesColumns .hintRuleGroup{border:1px solid #394d43;border-radius:10px;background:#15211c}
+.advancedRulesColumns .ruleToggle,.advancedRulesColumns .ruleSelect{padding:11px 12px;min-height:62px;gap:8px}
+.advancedRulesColumns .ruleToggle small,.advancedRulesColumns .ruleSelect small{font-size:.76rem;line-height:1.35}
+.advancedRulesColumns .hintRuleGroup .hintThresholds{padding:0 10px 9px}
+.advancedRulesColumns .hintRuleGroup .ruleToggle{padding-bottom:5px}
+.advancedRulesColumns select{max-width:120px;min-width:0}
+.compactQuizSetup{margin:0 auto}.compactQuizSetup .flowHeading{margin:12px 0 16px}.compactQuizSetup .setupPanel{padding:18px 22px}
+.compactQuizSetup .countOption>span{min-height:84px}
+/* Room header, warm-up and action bar are always exactly where players expect them. */
+.lobbyWrap{max-width:1200px}
+.lobbyHeading{margin:0 0 10px;gap:12px;align-items:center}
+.lobbyHeading .eyebrow{font-size:.7rem}
+.lobbyHeading h1{font-size:clamp(2rem,3.5vw,3.25rem);line-height:1.05;margin:3px 0 0}
+.lobbyInviteTop{display:flex;align-items:center;gap:8px;min-width:0}
+.lobbyInviteTop .lobbyCode{padding:6px 10px;gap:10px;min-width:110px}
+.lobbyInviteTop .lobbyCode>div{display:flex;flex-direction:column;line-height:1.12}
+.lobbyInviteTop .lobbyCode small{color:var(--muted);font-size:.65rem;margin-bottom:3px}
+.lobbyInviteTop .lobbyCode strong{font-size:1.28rem}
+.lobbyInviteTop .entryChoice{width:auto;margin:0;min-height:51px;white-space:nowrap}
+.lobbyWarmup{padding:10px 14px;margin:0 0 10px}
+.lobbyWarmup .panelTitle{margin-bottom:5px}
+.lobbyWarmup .panelTitle h2{font-size:1.16rem}
+.lobbyWarmup .shootLobbyRow p{font-size:.82rem}
+.lobbyWarmup .shootInviteRow{margin-top:6px}
+.lobbyWarmup .shootInviteRow button,.duelOpenButton,.duelBackButton{min-height:40px}
+.duelOpenButton,.duelBackButton{border:1px solid #566b5d;background:#203229;padding:8px 12px}
+.lobbyStats{margin:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lobbyStats>div{padding:9px 13px;gap:3px}
+.lobbyStats strong{font-size:1.35rem}
+.lobbyStats strong.lobbyGameName{font-size:1rem;line-height:1.15}
+.lobbyStats small{font-size:.7rem}
+.settingsChips{margin:7px 0 10px;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px;scrollbar-width:thin}
+.settingsChips span{flex:none;white-space:nowrap;padding:4px 8px;font-size:.7rem}
+.lobbyDashboard .lobbyGrid{gap:12px;align-items:stretch;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.lobbyDashboard .lobbyPanel{padding:13px 15px;min-width:0}
+.lobbyDashboard .panelTitle{margin-bottom:8px}
+.lobbyDashboard .seatList{gap:5px}
+.lobbyDashboard .lobbySeat{min-height:45px;padding:5px 7px;gap:8px}
+.lobbyDashboard .seatAvatar{width:32px;height:32px}
+.lobbyDashboard .seatAvatar .crest{width:23px;height:25px}
+.lobbyDashboard .seatInfo>span{font-size:.68rem;margin-top:1px}
+.lobbySeatNotes{display:flex;gap:7px;align-items:center;margin-top:7px;color:var(--muted);line-height:1.3;font-size:.72rem}
+.lobbyDashboard .formationHelp,.lobbyDashboard .formationPanel>.fieldHint{font-size:.74rem;line-height:1.35;margin:5px 0 8px}
+.lobbyDashboard .formationGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lobbyDashboard .shapeCard{min-height:0;padding:6px;gap:3px}
+.lobbyDashboard .shapeCard .mini{height:clamp(37px,6.4vh,65px)}
+.lobbyDashboard .shapeCard strong{font-size:.84rem}
+.lobbyDashboard .shapeCard small{font-size:.65rem;line-height:1.2}
+.lobbyDashboard .shapeCard i{width:16px;height:16px;right:4px;top:4px}
+.lobbyActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--mode-panel);margin-top:10px}
+.lobbyReadyInfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.lobbyReadyInfo strong{font-size:.85rem}.lobbyReadyInfo small{color:var(--muted);font-size:.7rem}
+.lobbyActions .readyToggle,.lobbyActions .flowSubmit{margin:0;width:auto;min-width:135px;min-height:44px;height:auto;padding:10px 16px;font-size:.84rem;white-space:normal}
+.lobbyActions .readyToggle:not(.isReady):has(+.flowSubmit){background:#27392b;color:var(--text);border:1px solid #64845a}
+.lobbyActions .readyToggle:not(.isReady):has(+.flowSubmit):hover:not(:disabled){background:#354d37}
+.lobbyDuelOpen .lobbyWarmup{padding:15px}
+.lobbyDuelOpen .lobbyWarmup .panelTitle .statusPill{margin-left:auto}
+.duelMatchLayout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:15px;align-items:center;margin-top:9px}
+.lobbyWarmup.shootActive .shootStage{width:100%;max-width:min(100%,calc((100dvh - 240px)*800/520));margin:0 auto}
+.duelMatchSide{min-width:0;display:flex;flex-direction:column;gap:10px}
+.duelMatchSide .shootScores{grid-template-columns:1fr;margin:0!important;gap:7px;width:100%}
+.duelMatchSide .shootScores>div{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+.duelMatchSide .shootScores small{overflow-wrap:anywhere}.duelMatchSide .shootScores strong{grid-row:span 2;font-size:2rem}
+.duelMatchSide .shootScores span{grid-column:1}
+.duelMatchSide .shootMeta{display:flex;flex-direction:column;gap:4px;margin:0;width:100%}
+.duelMatchSide .shootInviteRow{margin:0;justify-content:stretch!important;gap:7px}
+.duelMatchSide .shootInviteRow button{flex:1;min-height:43px}
+.lobbyDuelStage .trainingLoading{pointer-events:none}
+.lobbyDuelStage .trainingTarget:disabled{opacity:0}
+.duelStageStatus{position:absolute;bottom:9px;left:9px;right:9px;text-align:center;line-height:1.25;padding:8px 10px;border-radius:7px;background:#0a1813cc;color:#eff7e9;font-weight:700;font-size:clamp(.74rem,1.4vw,.98rem);pointer-events:none}
+@media(min-width:1200px){
+ body[data-chat-dock=lobby] main{grid-template-columns:minmax(0,1fr) minmax(270px,310px);gap:14px}
+ body[data-chat-dock=lobby] .roomChatPanel{margin-top:clamp(10px,2vh,22px);top:88px;height:min(700px,calc(100dvh - 112px));max-height:none}
+ body[data-chat-dock=lobby] .lobbyDashboard .formationGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ #entry:has(.lobbyWrap),#entry:has(.hostSetupShell),#entry:has(.compactQuizSetup){padding:9px 0 10px}
+ .setupHeading{gap:6px;align-items:flex-start;margin-bottom:10px}.setupHeading .flowHeading h1{font-size:2rem}.setupHeading .flowHeading p{font-size:.75rem}
+ .setupHeading .backAction{font-size:.72rem;min-height:38px;padding:7px 9px;white-space:normal;text-align:center;max-width:122px}
+ .hostSetupShell .setupPanel{padding:12px}
+ .hostSetupGrid{grid-template-columns:1fr;gap:10px}
+ .hostSetupGroup+.hostSetupGroup{border-left:0;border-top:1px solid var(--line);padding:9px 0 0}
+ .hostSetupGroup .countOption>span{min-height:65px;padding:6px}
+ .hostSetupGroup .budgetTitle{margin-top:10px}
+ .hostSetupGroup .setupAmount{height:46px}
+ .hostSetupGroup .budgetPresets{margin-top:5px}.hostSetupGroup .budgetPresets button{height:34px}
+ .hostSetupGroup .modeOptions{grid-template-columns:1fr 1fr;gap:6px}.hostSetupGroup .modeOption>span{min-height:70px;padding:8px;gap:4px}.hostSetupGroup .modeOption strong{font-size:.9rem}.hostSetupGroup .modeOption small{font-size:.69rem}
+ .advancedTrigger{margin-top:8px;padding:9px}.advancedTrigger strong{font-size:.87rem}.advancedTrigger small{font-size:.7rem}
+ .hostSetupFooter{margin-top:9px;padding-top:9px;gap:8px}.hostSetupFooter .poolStatus{font-size:.72rem}.hostSetupFooter .flowSubmit{width:auto;min-width:128px;padding:10px;font-size:.84rem}
+ .advancedDialog{max-height:calc(100dvh - 18px);width:calc(100% - 16px)}.advancedDialogHead,.advancedDialogFoot{padding:10px 12px}.advancedDialog .advancedBody{padding:10px 12px}
+ .advancedRulesColumns,.advancedRulesColumns section:first-child .ruleList{grid-template-columns:1fr}
+ .compactQuizSetup .setupPanel{padding:12px}
+ .lobbyHeading h1{font-size:1.78rem;letter-spacing:-.035em}
+ .lobbyHeading .eyebrow{font-size:.62rem}.lobbyInviteTop{gap:5px}
+ .lobbyInviteTop .lobbyCode{min-width:0;padding:5px 7px;gap:4px}.lobbyInviteTop .lobbyCode strong{font-size:1.05rem}.lobbyInviteTop .lobbyCode button{padding:0 4px;width:30px}
+ .lobbyInviteTop .entryChoice{min-height:42px;padding:7px;font-size:0}.lobbyInviteTop .entryChoice span{gap:0}.lobbyInviteTop .entryChoice span:last-child{display:none}.lobbyInviteTop .entryChoice .ico{width:22px;height:22px}
+ .lobbyWarmup{padding:8px 10px;margin-bottom:8px}.lobbyWarmup .panelTitle{margin-bottom:4px}.lobbyWarmup .panelTitle h2{font-size:1.05rem}.shootLobbyIcon{width:24px;height:24px}
+ .lobbyWarmup .shootLobbyRow{gap:4px}.lobbyWarmup .shootLobbyRow p{font-size:.73rem;line-height:1.25}
+ .lobbyWarmup.shootIdle .shootLobbyRow:has(select) p{display:none}.lobbyWarmup .shootLobbyRow .shootInviteRow{gap:5px}.lobbyWarmup .shootLobbyRow select{height:40px}
+ .lobbyStats>div{padding:7px 8px}.lobbyStats strong{font-size:1.12rem}.lobbyStats small{font-size:.62rem}.lobbyStats strong.lobbyGameName{font-size:.8rem}
+ .settingsChips{margin:5px 0 7px}.settingsChips span{padding:3px 6px;font-size:.64rem}
+ .lobbyDashboard .lobbyGrid{grid-template-columns:1fr;gap:7px}
+ .lobbyDashboard .lobbyPanel{padding:8px 10px}.lobbyDashboard .panelTitle{margin-bottom:5px}.lobbyDashboard .panelTitle h2{font-size:1rem}
+ .lobbyDashboard .seatList{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .lobbyDashboard .lobbySeat{min-height:42px;padding:4px;gap:4px}
+ .lobbyDashboard .seatAvatar{width:24px;height:26px}.lobbyDashboard .seatAvatar .crest{width:19px;height:21px}
+ .lobbyDashboard .seatInfo strong{font-size:.75rem}.lobbyDashboard .seatInfo>span{font-size:.62rem;gap:3px}
+ .lobbyDashboard .seatEdit{padding:0 4px;font-size:.64rem}.lobbyDashboard .seatEdit .ico{width:14px}
+ .lobbySeatNotes{font-size:.65rem;margin-top:5px}
+ .lobbyDashboard .formationHelp,.lobbyDashboard .formationPanel>.fieldHint{font-size:.67rem;margin:3px 0 5px}
+ .lobbyDashboard .formationGrid{gap:5px}
+ .lobbyDashboard .shapeCard{padding:5px;gap:1px;min-height:0}.lobbyDashboard .shapeCard .mini{height:31px}.lobbyDashboard .shapeCard small{font-size:.6rem}
+ .lobbyActions{margin-top:7px;padding:6px;gap:5px}.lobbyActions .readyToggle,.lobbyActions .flowSubmit{min-width:0;min-height:43px;padding:6px 9px;font-size:.75rem}.lobbyReadyInfo strong{font-size:.71rem}.lobbyReadyInfo small{font-size:.61rem}
+ .duelMatchLayout{grid-template-columns:1fr;gap:8px}.lobbyWarmup.shootActive .shootStage{max-width:100%}
+ .duelMatchSide .shootScores{grid-template-columns:1fr 1fr}.duelMatchSide .shootMeta{flex-direction:row;justify-content:space-between}.duelMatchSide{gap:6px}
+ .lobbyDuelOpen .lobbyWarmup{padding:10px}
+}
+@media(max-width:680px) and (max-height:720px){
+ .lobbyDashboard .shapeCard .mini{display:none}
+ .lobbyDashboard .formationPanel>.fieldHint{margin-bottom:0}
+ .lobbyDashboard .shapeCard{min-height:38px}
+}
+/* Do not clip or compress inaccessible content on short/zoomed viewports. */
+@media(prefers-reduced-motion:reduce){.advancedDialog::backdrop{backdrop-filter:none}}
+/* Use the available horizontal space for seats and formation previews. */
+@media(min-width:681px){
+ .lobbyDashboard .seatList{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .lobbyDashboard .lobbySeat{min-height:58px;gap:6px}
+ .lobbyDashboard .seatInfo strong small{display:inline;font-size:.67rem}
+ .lobbyDashboard .seatAvatar{width:27px;height:29px}
+ .lobbyDashboard .seatEdit{padding:0 4px}
+ .lobbyDashboard .shapeCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:7px;padding:7px}
+ .lobbyDashboard .shapeCard .mini{height:clamp(39px,6.4vh,58px)}
+ .lobbyDashboard .shapeCard>span{min-width:0}
+ .lobbyDashboard .formationPanel>.fieldHint{margin:3px 0 0}
+}
+.hostSetupGroup{border:none;border-radius:0;background:transparent}
+.hostSetupGroup+.hostSetupGroup{border-radius:0}
+.lobbyDashboard .seatInfo strong small{display:inline;font-size:.68rem}
+@media(max-width:680px){
+ .lobbyDashboard .shapeCard .mini{height:27px}
+ .lobbyDashboard .formationPanel>.fieldHint{margin:3px 0 0}
+ .lobbyDashboard .seatInfo strong small{font-size:.59rem}
+ .lobbyDashboard .lobbySeat{min-height:42px}
+ .lobbyDashboard .formationHelp{margin:3px 0 4px}
+}
+
+body:has(#entry:not([hidden]) .lobbyWrap) .roomPresence{display:none}
+@media(max-width:680px){.lobbyDashboard .lobbyPanel{margin-bottom:0}.lobbyHeading .eyebrow{max-width:165px;white-space:normal}}
+#entry:has(.lobbyWrap){padding-bottom:6px}
+.lobbyDashboard .lobbyPanel{padding-bottom:10px}
+.lobbyDuelStage:has(.trainingLoading:not([hidden])) .trainingTarget:not(:disabled){z-index:11}
+@media(max-width:680px){
+ .lobbyDuelOpen .panelTitle>.statusPill{display:none}
+ .lobbyDuelOpen .panelTitle h2{flex:1}
+ .duelBackButton{white-space:nowrap;min-height:40px}
+ .lobbyDashboard .lobbyPanel{padding-bottom:7px}
+}
+.lobbyDuelStage .duelFallback{inset:8px 8px auto;padding:6px;border-radius:6px;background:#273b30d9;font-size:.75rem}
+.lobbyDuelStage:has(.duelFallback){background:linear-gradient(180deg,#0e2220 0 24%,#224c32 24% 100%)}
+.lobbyDuelStage:has(.duelFallback)::before{content:"";position:absolute;left:20%;right:20%;top:23%;height:33%;border:3px solid #c9dfce;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 13px),repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 13px)}
