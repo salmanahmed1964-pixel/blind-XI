@@ -1794,3 +1794,341 @@ body:has(#entry:not([hidden]) .lobbyWrap) .roomPresence{display:none}
 .lobbyDuelStage .duelFallback{inset:8px 8px auto;padding:6px;border-radius:6px;background:#273b30d9;font-size:.75rem}
 .lobbyDuelStage:has(.duelFallback){background:linear-gradient(180deg,#0e2220 0 24%,#224c32 24% 100%)}
 .lobbyDuelStage:has(.duelFallback)::before{content:"";position:absolute;left:20%;right:20%;top:23%;height:33%;border:3px solid #c9dfce;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 13px),repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 13px)}
+
+/* BLIND XI — Broadcast theatre. State-driven presentation, no changes to auction rules. */
+.auctionViewSwitch{display:inline-flex;gap:3px;padding:3px;border:1px solid #415249;border-radius:10px;background:#122019;flex:none}
+.auctionViewSwitch button{min-height:34px;padding:6px 12px;border-radius:7px;color:#a9b9ae;font-size:.83rem;font-weight:700}
+.auctionViewSwitch button[aria-pressed=true]{background:#304139;color:#eff6ef;border-color:#66816a}
+.auctionViewSwitch button:hover:not(:disabled){color:white}
+#auction.theatreMode{max-width:1660px;margin-inline:auto}
+#auction.theatreMode .top{margin:9px 0;gap:8px}
+#auction.theatreMode .top>.auctionHeading{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+#auction.theatreMode .auctionHeading h1{font-size:clamp(1.55rem,2.4vw,2.22rem);white-space:nowrap}
+#auction.theatreMode .auctionMeta{gap:5px}
+#auction.theatreMode .auctionMeta>span{font-size:.7rem;padding:5px 7px}
+#auction.theatreMode #role .mode{white-space:nowrap;font-size:.76rem}
+#auction.theatreMode .room{gap:7px}
+#arena.theatreArena{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,clamp(310px,25.5vw,402px));gap:14px;align-items:start}
+.theatreMain{display:flex;flex-direction:column;gap:10px;min-width:0}
+.theatreHall{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 11%,#26382c,#111b18 74%);border:1px solid #405047;border-radius:16px;padding:13px 16px 13px;box-shadow:0 10px 35px #0004;min-width:0}
+.theatreBackdrop{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.theatreBackdrop canvas{display:block;max-width:100%;max-height:100%;opacity:.55}
+.theatreHall:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 50px #030c0960;pointer-events:none;z-index:-1}
+.theatreHallTop{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;margin:0 0 10px}
+.theatreLotNo{display:flex;align-items:center;gap:7px;font-size:.85rem;color:#e6f2e5;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap}
+.theatreLotNo i{width:8px;height:8px;border-radius:50%;background:#c7f36c;box-shadow:0 0 9px #c7f36c77}
+.theatreLotNo span{color:#a0b3a7;letter-spacing:0;font-weight:500}
+.theatreHallMode{font-weight:700;color:#a6b3aa;letter-spacing:.12em;font-size:.72rem;text-align:center}
+.theatreLotNo,.theatreHallMode{text-shadow:0 1px 4px #050c09}
+.theatreStageControls{display:flex;gap:5px;align-items:center}
+.theatreStageControls .pauseAuction,.theatreStageControls .plain{position:static;min-height:34px;min-width:66px;padding:5px 9px;color:#d8e5dc;border:1px solid #4f6355;background:#1b2b24;font-size:.8rem;border-radius:8px}
+.theatreStageControls .pauseAuction .ico{width:13px;height:13px}
+/* Card, clue display, and auctioneer share one stage. No redundant nested frames. */
+.theatreStage{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,20%);gap:18px;align-items:stretch;position:relative}
+.theatreLED{position:relative;min-width:0;padding:13px 15px 15px;background:linear-gradient(145deg,#26362d,#17241e 80%);border:1px solid #4d6053;border-radius:12px;box-shadow:0 8px 22px #0004}
+.theatreLEDHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.theatreLEDHead>div{min-width:0}.theatreLEDHead>div>span{display:block;color:#adbbb1;font-weight:650;font-size:.72rem;letter-spacing:.08em}
+.theatreLEDHead h2{font:700 clamp(1.85rem,2.3vw,2.5rem)/1.06 var(--heading);margin:4px 0 0;color:#f4f7f1;letter-spacing:.005em}
+.theatreLEDStatus{font-size:.73rem;font-weight:750;letter-spacing:.06em;color:#c1d3c3;border:1px solid #506259;padding:5px 8px;border-radius:5px;background:#16241c}
+.theatreLEDStatus.sold{color:#d5f9a1;border-color:#a1c862;background:#344b28}
+.theatreBoard{display:grid;grid-template-columns:minmax(126px,clamp(126px,12vw,172px)) minmax(0,1fr);gap:16px;align-items:stretch}
+.theatrePlayerCard{overflow:hidden;position:relative;border-radius:12px 12px 21px 21px;border:1.5px solid #91a780;background:radial-gradient(ellipse at 50% 38%,#73846c55,transparent 64%),linear-gradient(150deg,#37483d,#1a2b23 55%,#293c30);min-height:190px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 2px #c9ef9915,0 5px 16px #0004;transform-origin:50% 50%;isolation:isolate;min-width:0}
+.theatrePlayerCard:before{content:"";position:absolute;inset:6px;border:1px solid #a7c3a32a;border-radius:7px 7px 15px 15px;pointer-events:none}
+.theatrePlayerCard:after{content:"";position:absolute;inset:-30% -20%;background:linear-gradient(127deg,transparent 37%,#d6f0ca0b 37% 41%,transparent 41% 48%,#d6f0ca08 48% 55%,transparent 55%);z-index:-1}
+.theatreCardTop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;z-index:1}
+.theatreCardTop strong{font:700 2.55rem/.9 var(--heading);color:#d7e8cd}
+.theatreCardTop span{font-size:.8rem;letter-spacing:.06em;font-weight:700;color:#b9d5b9}
+.theatrePlayerSilhouette{position:absolute;inset:28px 0 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:.76;z-index:-1}
+.theatrePlayerSilhouette i{height:34%;aspect-ratio:1;border-radius:50% 50% 45% 45%;background:linear-gradient(130deg,#829481,#344d3b)}
+.theatrePlayerSilhouette b{height:46%;width:78%;border-radius:42% 42% 12% 12%;background:linear-gradient(130deg,#789378,#334c39);clip-path:polygon(26% 0,74% 0,100% 28%,84% 49%,78% 36%,78% 100%,22% 100%,22% 36%,16% 49%,0 28%);margin-top:3px}
+.theatreCardBottom{padding:17px 7px 10px;text-align:center;background:linear-gradient(transparent,#15251ef5 38%);z-index:1;min-width:0}
+.theatreCardBottom strong{display:block;font:700 1.25rem/1.04 var(--heading);overflow-wrap:anywhere;color:#edf5e8}.theatreCardBottom span{display:block;margin-top:4px;font-size:.75rem;color:#b7c8b9;overflow-wrap:anywhere}
+.theatrePlayerCard.is-sold{border-color:var(--team);background:radial-gradient(ellipse at 50% 15%,rgba(var(--rgb),.24),transparent 70%),linear-gradient(142deg,#33493e,#17291f);box-shadow:inset 0 0 0 2px rgba(var(--rgb),.16)}
+.theatrePlayerCard.is-sold .theatrePlayerSilhouette{opacity:.22}
+.theatrePlayerCard.is-sold .theatreCardTop strong,.theatrePlayerCard.is-sold .theatreCardBottom span{color:var(--team)}
+.theatrePlayerCard.cardFlip{animation:theatreFlip .58s cubic-bezier(.2,.8,.2,1)}
+@keyframes theatreFlip{0%{transform:perspective(500px) rotateY(-95deg);filter:brightness(1.6)}100%{transform:none;filter:none}}
+/* A single clue stack with larger type and consistent spacing. */
+.theatreHints{display:flex;flex-direction:column;gap:7px;min-width:0}
+.theatreHint{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1;min-height:55px;padding:10px 12px;background:#1e3025;border:1px solid #58705b;border-left:3px solid #83a377;border-radius:8px;min-width:0}
+.theatreHint span{font-size:.72rem;letter-spacing:.06em;color:#c1d7b6;font-weight:750}
+.theatreHint strong{font:650 clamp(1rem,1.22vw,1.22rem)/1.35 var(--font);color:#f1f5ed;overflow-wrap:anywhere}
+.theatreHint.locked{min-height:44px;background:#15231d;border:1px solid #394c40;flex:.82}
+.theatreHint.locked span{color:#9aaa9e}.theatreHint.locked strong{font-size:.88rem;font-weight:550;color:#b1bfb4}
+.theatreHint.newHint{animation:hintIlluminate .72s ease-out}
+@keyframes hintIlluminate{0%{border-color:#cdeea5;background:#354b31;box-shadow:0 0 15px #c7f36c22}100%{box-shadow:none}}
+.theatreMystery{display:flex;flex-direction:column;justify-content:center;gap:8px;border:1px dashed #647d66;border-radius:9px;padding:16px;background:#152820}.theatreMystery strong{font-size:1.18rem;color:#cfdfa9}.theatreMystery p{margin:0;color:#b2c4b6;font-size:1rem}
+/* Six expressive poses. Frame changes are synchronized to the authoritative auction events. */
+.auctioneerZone{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;position:relative;gap:5px}
+.auctioneerArt{position:relative;width:100%;flex:1;min-height:155px;display:flex;justify-content:center;align-items:flex-end}
+.auctioneerMascot{position:absolute;width:min(100%,218px);aspect-ratio:1;bottom:10px;left:50%;translate:-50% 0;background-image:url(THEATRE_MASCOT);background-repeat:no-repeat;background-size:300% 200%;background-position:0% 0%;filter:drop-shadow(0 4px 4px #0006);transform-origin:center bottom;animation:hostIdle 4.8s ease-in-out infinite}
+.auctioneerMascot[data-pose=sold]{background-position:100% 100%;animation:none}
+.auctioneerMascot[data-pose=paused]{animation:none}
+.auctioneerMascot[data-event=lot],.auctioneerMascot[data-event=resume]{animation:hostWelcome 1.5s steps(1,end) forwards,hostGesture 1.5s ease-out forwards}
+.auctioneerMascot[data-event=hint]{animation:hostClue 1.8s steps(1,end) forwards,hostGesture 1.4s ease-out forwards}
+.auctioneerMascot[data-event=bid]{animation:hostBid 1.3s steps(1,end) forwards,hostGesture 1.1s ease-out forwards}
+.auctioneerMascot[data-event=sold]{animation:hostSold 1.85s steps(1,end) forwards,hostGavel 1.85s ease-out forwards}
+@keyframes hostWelcome{0%,68%{background-position:50% 0%}100%{background-position:0% 0%}}
+@keyframes hostClue{0%,72%{background-position:100% 0%}100%{background-position:0% 0%}}
+@keyframes hostBid{0%,65%{background-position:0% 100%}100%{background-position:0% 0%}}
+@keyframes hostSold{0%{background-position:0% 100%}28%{background-position:50% 100%}48%,100%{background-position:100% 100%}}
+@keyframes hostGavel{0%{transform:none}20%{transform:translateY(-5px) rotate(-2deg)}30%{transform:translateY(1px) scale(.99,.97)}48%{transform:translateY(-4px)}70%{transform:translateY(-1px)}100%{transform:none}}
+@keyframes hostGesture{0%,100%{transform:none}20%{transform:translateY(-3px) rotate(-1deg)}55%{transform:translateY(-1px)}}
+@keyframes hostIdle{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+.auctioneerPodium{position:relative;min-width:54%;height:17px;border-radius:4px 4px 8px 8px;border:1px solid #607465;background:linear-gradient(90deg,#27392f,#19251d,#27392f);box-shadow:0 4px 10px #0005;text-align:center}
+.auctioneerPodium b{font:italic 700 .75rem/16px var(--brand-font);color:#c8ddbe}
+.auctioneerSpeech{position:relative;z-index:2;align-self:stretch;background:#23332a;border:1px solid #53685a;color:#eff5ed;font-weight:650;font-size:.91rem;line-height:1.35;text-align:center;padding:9px 10px;border-radius:9px;overflow-wrap:anywhere}
+.auctioneerSpeech:before{content:"";position:absolute;left:calc(50% - 4px);top:-5px;width:8px;height:8px;transform:rotate(45deg);border-left:1px solid #53685a;border-top:1px solid #53685a;background:#23332a}
+.auctioneerSpeech.speechPop{animation:speechPop .3s ease-out}
+@keyframes speechPop{0%{transform:translateY(3px);opacity:.55}100%{transform:none;opacity:1}}
+.theatreStageLip{display:flex;align-items:center;justify-content:space-between;height:9px;margin:12px 0 3px;background:linear-gradient(180deg,#5f6d5d 0 1px,#2b3a31 1px 4px,transparent 4px);clip-path:polygon(1% 0,99% 0,100% 100%,0 100%)}
+.theatreStageLip i{width:24%;height:1px;background:linear-gradient(90deg,transparent,#c7f36c55,transparent)}.theatreStageLip>div{display:none}
+/* Centered, proportionate manager seats. Two seats never stretch to half the stage. */
+.theatreSeats{display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));gap:clamp(7px,1.1vw,16px);padding:4px 0 0;position:relative;width:100%;max-width:1100px;margin:0 auto}
+.players2 .theatreSeats{max-width:700px}
+.players3 .theatreSeats{max-width:920px}
+.theatreSeat{min-width:0;position:relative;transition:opacity .2s}
+.theatreSeat .seatInspect{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:0;min-width:0;position:relative;text-align:left;cursor:pointer;border:1px solid #405248;border-radius:12px;padding:0;background:linear-gradient(160deg,#27362c70,#16221d);isolation:isolate;overflow:hidden}
+.theatreSeat .seatInspect:hover{border-color:#91a590;background:#203128}
+.theatreSeat .seatInspect[aria-pressed=true]{border-color:var(--team)}
+.managerArt{height:clamp(112px,15vh,160px);position:relative;min-width:0;display:flex;justify-content:center;align-items:flex-end;background:radial-gradient(ellipse at 50% 86%,rgba(var(--rgb),.11),transparent 70%);overflow:hidden}
+.seatSpotlight{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .2s;background:radial-gradient(ellipse at 50% 80%,rgba(var(--rgb),.22),transparent 74%)}
+.theatreSeat.is-active .seatSpotlight,.theatreSeat.is-winner .seatSpotlight{opacity:1}
+.theatreSeat.is-dim .managerCanvas{opacity:.45;filter:saturate(.6)}
+.managerFigure{position:relative;align-self:flex-end;width:auto;height:100%;max-width:100%;aspect-ratio:240/164;display:flex;align-items:flex-end;justify-content:center}
+.managerCanvas{display:block;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom;width:100%;height:auto;filter:drop-shadow(0 3px 3px #0005);transform-origin:center bottom}
+.theatrePaddle{position:absolute;right:10px;top:10px;min-width:50px;height:30px;display:flex;align-items:center;justify-content:center;padding:3px 8px;background:#24332b;border:1px solid #788779;border-radius:8px;color:#d6e3d8;font-size:.82rem;font-weight:850;font-variant-numeric:tabular-nums;box-shadow:0 3px 5px #0006;white-space:nowrap}
+.theatrePaddle.raised{right:auto;left:80%;top:15%;background:var(--team);border-color:var(--light);color:#17221b;transform:translate(-50%,-50%) rotate(-5deg);box-shadow:0 4px 8px #0006}
+.theatreSeat.just-raised .theatrePaddle{animation:paddleRaise .35s cubic-bezier(.16,.85,.35,1.25)}
+.theatreSeat.just-won .theatrePaddle{animation:paddleWon .6s ease}
+.theatreSeat.just-won .managerCanvas{animation:managerWon .6s ease}
+@keyframes paddleRaise{from{transform:translate(-50%,35%) rotate(7deg);opacity:.4}to{transform:translate(-50%,-50%) rotate(-5deg);opacity:1}}
+@keyframes paddleWon{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}45%{transform:translate(-50%,-70%) rotate(4deg)}}
+@keyframes managerWon{0%,100%{transform:none}40%{transform:translateY(-3px)}}
+.theatrePaddle.passed{background:#24332b;color:#b4c3b7;border-color:#516357;font-size:.74rem}
+.seatReaction{position:absolute;left:6px;top:6px;z-index:3}
+.managerDesk{position:relative;min-width:0;background:linear-gradient(160deg,#27382e,#192820 74%);border-top:2px solid rgba(var(--rgb),.62);padding:9px 12px 10px;box-shadow:0 -3px 8px #0003}
+.deskName{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0}
+.deskName .crest{height:23px;width:20px;flex:none}.deskName strong{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:1.02rem;line-height:1.25;color:#f0f4ef}
+.deskStats{display:flex;align-items:baseline;justify-content:space-between;gap:5px;padding-top:8px;line-height:1.2}
+.deskStats b{font:700 1.55rem/1 var(--heading);color:var(--team);font-variant-numeric:tabular-nums;white-space:nowrap}
+.deskStats span{color:#adbbaf;font-size:.77rem;font-weight:550;white-space:nowrap}
+.deskStatus{display:block;color:#a8b7ad;font-size:.76rem;line-height:1.25;font-weight:600;min-height:1em;margin-top:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theatreSeat.is-active .seatInspect{border-color:var(--team);box-shadow:0 0 12px rgba(var(--rgb),.16)}
+.theatreSeat.is-active .deskStatus,.theatreSeat.is-leading:not(.is-active) .deskStatus{color:var(--team)}
+.theatreSeat.is-winner .seatInspect{border-color:var(--team);box-shadow:0 0 12px rgba(var(--rgb),.2)}
+.theatreSeat.is-winner .deskStatus{color:#c8f087}
+/* Bidding controls: the price has clear priority, centred secondary pass action. */
+.theatreActions{padding:10px 15px;background:linear-gradient(145deg,#1a2821,#131e1a);border:1px solid #405449;border-radius:13px;box-shadow:0 8px 25px #0003}
+.theatreValue{display:flex;align-items:center;gap:12px;padding-bottom:8px;margin-bottom:7px;border-bottom:1px solid #405348}
+.theatreValue>div:first-child{display:flex;align-items:center;gap:10px}
+.theatreValue>div:first-child span,.theatreValue .bidBudget span{font-size:.82rem;color:#b4c4ba;font-weight:600;white-space:nowrap}
+.theatreValue>div:first-child strong{font:700 clamp(2.4rem,4vw,3.2rem)/.95 var(--heading);color:#d1f48c;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.015em}
+.theatreValueContext{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px}
+.theatreValueContext>b{color:var(--team,#d1e1d2);font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}
+.theatreValueContext .auctionClock{margin:0;padding:5px 8px;min-height:0;white-space:nowrap}.theatreValueContext .auctionClock small{display:none}
+.theatreValue .bidBudget{margin-left:auto;padding-left:10px}
+.theatreValue .bidBudget strong{font-size:1.45rem;margin-top:2px}
+.theatreActions .duel{margin:0}
+.theatreActions .duel [role=status]{font-size:.99rem;margin-bottom:6px}
+.theatreActions .duel .offers{margin:0;gap:6px}
+.theatreActions .duel p{margin:5px 0 0;color:#a8b9ad;font-size:.8rem;line-height:1.35}
+.theatreActions .bidActions{gap:7px}
+.theatreActions .classicOffers button,.theatreActions .duel .offers .pass{min-height:43px;font-size:.94rem}
+.theatreActions .classicOffers .wildcardBtn{min-height:36px}
+.theatreActions .wide{min-height:47px;margin:0}
+.theatreActions .reverseControls{padding:0;background:none;border:0;margin:0}
+.theatreActions .reverseControls p{margin:3px 0 6px}
+.theatreActions .reverseRow{padding:4px 0}
+.theatreActions .privatePower{margin:8px 0 0}
+.theatreActions .reactionDock{margin:7px 0 0;padding-top:6px}
+/* Enlarged, focused squad inspector. */
+.theatreSquads{min-width:0;position:sticky;top:94px;border-radius:14px;background:#14211c;border:1px solid #405348;overflow:hidden;box-shadow:0 8px 28px #0003}
+.theatreSquadToggle{display:none}
+.theatreSquadBody{min-width:0;max-height:calc(100dvh - 175px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#536d58 #15211b}
+.theatreSquadTabs{display:flex;gap:6px;padding:10px;background:#17241e;border-bottom:1px solid #405347;position:sticky;top:0;z-index:4}
+.theatreSquadTabs button{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;align-items:center;min-height:50px;padding:6px 4px;border:1px solid #344b3d;background:#192a22;border-radius:8px;color:#c0d0c3}
+.theatreSquadTabs button .crest{height:23px;width:22px}
+.theatreSquadTabs button span{font-size:.72rem;overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap}
+.theatreSquadTabs button[aria-pressed=true]{border-color:var(--team);background:rgba(var(--rgb),.09);color:var(--team);box-shadow:inset 0 -2px 0 var(--team)}
+.theatreSquads .squadTeam{border:0;border-radius:0;background:none!important;box-shadow:none;padding:13px;min-width:0}
+.theatreSquads .squadIdentity{gap:8px}.theatreSquads .teamBadge{width:43px;height:44px}.theatreSquads .teamBadge .crest{width:35px}
+.theatreSquads .teamname{font-size:1.15rem}.theatreSquads .squadBudget b{font-size:1.6rem}.theatreSquads .squadFacts{gap:6px}
+.theatreSquads .squadFacts>div{padding:7px}.theatreSquads .squadFacts small{font-size:.73rem}
+.theatreSquads .squadPitch{height:clamp(300px,37vh,395px);min-height:300px}
+.theatreSquads .squadPitch .slot{max-width:88px}.theatreSquads .squadPitch .shirt{width:30px;height:30px}
+.theatreSquads .squadStrength{margin:8px 0 7px}
+.theatreSquads .squadFooter{font-size:.77rem}
+@media(min-width:1500px){
+ .theatreHall{padding:15px 20px 16px}
+ .theatreStage{gap:20px;grid-template-columns:minmax(0,1fr) minmax(190px,20%)}
+ .theatreLED{padding:15px 17px 17px}
+ .theatreBoard{grid-template-columns:180px minmax(0,1fr);gap:18px}
+ .theatrePlayerCard{min-height:205px}
+ .theatreHint{padding:12px 15px}
+ .managerArt{height:clamp(135px,16vh,174px)}
+}
+@media(max-height:920px) and (min-width:681px){
+ .theatreHall{padding:10px 13px}
+ .theatreHallTop{margin-bottom:7px}
+ .theatreLED{padding:10px 12px 11px}
+ .theatreLEDHead{margin-bottom:9px}
+ .theatrePlayerCard{min-height:174px}
+ .theatreHint{padding:8px 11px;min-height:50px}
+ .theatreHint.locked{min-height:42px}
+ .auctioneerArt{min-height:130px}
+ .theatreStageLip{margin:8px 0 1px}
+ .managerArt{height:clamp(96px,13vh,132px)}
+ .managerDesk{padding:8px 10px}
+ .deskStats{padding-top:6px}
+ .deskStatus{margin-top:5px}
+ .theatreActions{padding:9px 12px}
+}
+@media(max-width:1050px){
+ #arena.theatreArena{grid-template-columns:minmax(0,1fr)}
+ .theatreSquads{position:static}
+ .theatreSquadBody{max-height:none;display:none}
+ .theatreSquads.expanded .theatreSquadBody{display:block}
+ .theatreSquadToggle{display:flex;width:100%;min-height:46px;gap:8px;justify-content:flex-start;padding:9px 13px;color:#e9f0e7;font-weight:700}
+ .theatreSquadToggle span{margin-left:auto;font-size:1.3rem}
+ .theatreSquads .squadTeam{max-width:470px;margin:0 auto}
+ .theatreSquadTabs{position:static}
+ .theatreSquads .squadPitch{min-height:360px;height:360px}
+}
+@media(max-width:680px){
+ #auction.theatreMode .top{flex-wrap:wrap;margin:5px 0 7px;gap:6px;align-items:center;justify-content:space-between}
+ #auction.theatreMode .top>.auctionHeading{flex:0 1 auto;min-width:0}
+ #auction.theatreMode .auctionHeading h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #auction.theatreMode .auctionMeta{display:none}
+ #auction.theatreMode #role .mode{font-size:.65rem;white-space:normal}
+ #auction.theatreMode .top .room{width:auto;flex:1;justify-content:flex-end}
+ #auction.theatreMode .room .code{height:37px;min-height:37px;padding:4px 8px}
+ .auctionViewSwitch button{min-height:32px;padding:5px 10px;font-size:.77rem}
+ .theatreHall{padding:7px 8px;border-radius:12px}
+ .theatreHallTop{min-height:30px;margin-bottom:6px;gap:5px}.theatreLotNo{font-size:.72rem}.theatreHallMode{font-size:.62rem}.theatreStageControls .pauseAuction{min-height:32px;padding:3px 6px;min-width:0}
+ .theatreStage{display:flex;flex-direction:column;gap:6px}
+ .theatreLED{padding:8px 9px;border-radius:9px}
+ .theatreLEDHead{margin-bottom:8px}.theatreLEDHead>div>span{font-size:.66rem}.theatreLEDHead h2{font-size:1.65rem}.theatreLEDStatus{font-size:.68rem;padding:4px 6px}
+ .theatreBoard{grid-template-columns:minmax(90px,26%) minmax(0,1fr);gap:9px}
+ .theatrePlayerCard{min-height:149px}.theatreCardTop{padding:8px}.theatreCardTop strong{font-size:1.9rem}.theatreCardTop span{font-size:.7rem}
+ .theatreCardBottom{padding:15px 4px 7px}.theatreCardBottom strong{font-size:1.04rem}.theatreCardBottom span{font-size:.66rem}
+ .theatreHints{gap:5px}
+ .theatreHint{padding:7px 8px;min-height:44px;gap:3px}.theatreHint span{font-size:.65rem}.theatreHint strong{font-size:.91rem;line-height:1.3}.theatreHint.locked{min-height:34px}.theatreHint.locked strong{font-size:.76rem}
+ .auctioneerZone{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;min-height:50px;padding:0 3px}
+ .auctioneerArt{flex:0 0 55px;width:55px;height:55px;min-height:55px}.auctioneerMascot{width:58px;bottom:0;aspect-ratio:1}.auctioneerPodium{display:none}
+ .auctioneerSpeech{flex:1;align-self:center;text-align:left;font-size:.8rem;padding:7px 9px;border-radius:8px}.auctioneerSpeech:before{top:calc(50% - 4px);left:-5px;transform:rotate(-45deg)}
+ .theatreStageLip{height:5px;margin:4px 0 0}
+ .theatreSeats{gap:5px;padding-top:3px}
+ .theatreSeat .seatInspect{border-radius:8px}
+ .managerArt{height:clamp(65px,9.6vh,86px)}
+ .managerDesk{padding:5px 6px 6px}
+ .deskName{gap:3px}.deskName .crest{width:13px;height:15px}.deskName strong{font-size:.78rem}
+ .deskStats{padding-top:5px;flex-wrap:wrap;gap:1px 4px}.deskStats b{font-size:1.16rem}.deskStats span{font-size:.65rem}.deskStatus{font-size:.65rem;margin-top:3px}
+ .players4 .deskName strong,.players3 .deskName strong{font-size:.7rem}
+ .players4 .deskStats span,.players3 .deskStats span{font-size:.59rem}
+ .theatrePaddle{right:3px;height:23px;min-width:28px;font-size:.71rem;padding:3px 4px}
+ .theatrePaddle.raised{left:80%;top:15%}.theatrePaddle.passed{font-size:.63rem}
+ .theatreActions{padding:8px 9px}.theatreValue{gap:5px;margin-bottom:5px;padding-bottom:5px}
+ .theatreValue>div:first-child{flex-direction:column;align-items:flex-start;gap:2px}.theatreValue>div:first-child strong{font-size:2.12rem}.theatreValue>div:first-child span{font-size:.72rem}
+ .theatreValueContext{flex-direction:column;gap:3px;text-align:center}.theatreValueContext>b{font-size:.74rem}.theatreValue .bidBudget strong{font-size:1.17rem}
+ .theatreActions .duel [role=status]{font-size:.88rem;margin-bottom:4px}.theatreActions .classicOffers button,.theatreActions .duel .offers .pass{min-height:41px;font-size:.88rem}
+ .theatreActions .duel p{font-size:.75rem;margin-top:4px}
+ .theatreMain{gap:7px}
+ #arena.theatreArena{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.theatreHall *,.theatreHall *:before,.theatreHall *:after{animation:none!important;transition:none!important}}
+/* The bid desk is a distinct, compact column; avoid full-width stretched controls. */
+.theatreSide{display:flex;flex-direction:column;gap:10px;min-width:0}
+.theatreSeatsSection{padding:11px 13px;border:1px solid #405047;background:radial-gradient(ellipse at 50% -50%,#364b3b,#17231e 66%);border-radius:14px;min-width:0}
+.theatreStageLip{margin-bottom:0}
+.theatreSeats{padding:0}
+.theatreSide .theatreSquads{position:static}
+.theatreSide .theatreSquadBody{max-height:clamp(300px,calc(100dvh - 365px),620px)}
+.theatreSide .theatreValue{flex-wrap:wrap;gap:9px}
+.theatreSide .theatreValue>div:first-child{flex-direction:column;align-items:flex-start;gap:3px;flex:1}
+.theatreSide .theatreValue>div:first-child strong{font-size:2.8rem}
+.theatreSide .theatreValueContext:empty{display:none}
+.theatreSide .theatreValueContext:not(:empty){order:3;flex:1 0 100%;justify-content:flex-start;gap:8px}
+.theatreSide .theatreValue .bidBudget{margin-left:0}
+.theatreSide .theatreValue .bidBudget span{white-space:normal}
+.theatreSide .theatreActions .reactionDock{justify-content:center}
+.theatreSide .theatreActions .duel [role=status]{font-size:1rem}
+.theatreSide .theatreActions .duel p{font-size:.79rem}
+.theatreSide .theatreActions .classicOffers button,.theatreSide .theatreActions .duel .offers .pass{font-size:.92rem;min-height:43px}
+.theatreSide .theatreActions .classicOffers .customBid .ico{display:none}
+@media(min-width:1051px){
+ .theatreSquads .squadPitch{height:clamp(270px,35vh,370px);min-height:270px}
+ .theatreHall{padding-bottom:7px}
+ .theatreSeatsSection{flex:1}
+ .managerArt{height:clamp(118px,15vh,165px)}
+ .theatreStage{grid-template-columns:minmax(0,1fr) minmax(150px,21%)}
+}
+@media(max-width:1050px){
+ .theatreMain,.theatreSide{display:contents}
+ #arena.theatreArena{align-items:start;grid-template-columns:minmax(0,1fr);gap:9px}
+ .theatreHall{grid-row:1}
+ .theatreActions{grid-row:2}
+ .theatreSeatsSection{grid-row:3}
+ .theatreSquads{grid-row:4}
+ .theatreSide .theatreSquadBody{max-height:none}
+ .theatreSquadBody{max-height:none}
+}
+@media(max-width:680px){
+ .theatreSeatsSection{padding:6px;border-radius:11px}
+ .managerArt{height:clamp(65px,10vh,87px)}
+ .theatreHall{padding-bottom:5px}
+ .theatreSide .theatreValue>div:first-child strong,.theatreValue>div:first-child strong{font-size:2.15rem}
+ .theatreActions .duel p{font-size:.74rem}
+ .theatreSeats{gap:4px}
+ .theatrePaddle.raised{left:min(80%,calc(100% - 17px));right:auto;top:23%}
+}
+
+@media(max-width:680px){.managerFigure{height:auto;max-height:100%;width:min(100%,100px);aspect-ratio:240/164}}
+@media(prefers-reduced-motion:reduce){.theatreSeatsSection *{animation:none!important;transition:none!important}}
+
+/* Every starting XI is permanently visible below its corresponding auction manager. */
+#arena.theatreArena{grid-template-areas:"hall bid" "managers managers" "pitches pitches";row-gap:10px}
+.theatreArena .theatreHall{grid-area:hall}
+.theatreArena .theatreSide{grid-area:bid;display:flex}
+.theatreArena .theatreSeatsSection{grid-area:managers}
+.theatreArena .theatreSquads{grid-area:pitches;position:static;display:block;max-height:none;overflow:visible;background:none;border:0;border-radius:0;box-shadow:none;padding:0 13px 9px}
+.theatreArena .theatreSeats,.theatrePitchRail{display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));gap:clamp(7px,1.1vw,16px);width:100%;max-width:none;margin:0 auto}
+.theatreArena.players2 .theatreSeats,.theatreArena.players2 .theatrePitchRail{max-width:940px}
+.theatreArena.players3 .theatreSeats,.theatreArena.players3 .theatrePitchRail{max-width:1260px}
+.theatreArena .theatreSquads .squadTeam{width:100%;max-width:none;margin:0;min-width:0;align-self:stretch;border:1px solid #405447;border-radius:13px;background:linear-gradient(160deg,#1b2c23,#13211b)!important;padding:12px;box-shadow:0 6px 20px #0002;scroll-margin-top:90px}
+.theatreArena .theatreSquads .squadTeam.current{border-color:var(--team);box-shadow:0 0 12px rgba(var(--rgb),.14)}
+.theatreArena .theatreSquads .squadTeam.ineligibleSquad{background:#16221b!important}
+.theatreArena .theatreSquads .squadTeam:focus-visible{outline:2px solid var(--team);outline-offset:2px}
+.theatrePitchTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.theatrePitchIdentity{display:flex;gap:7px;align-items:center;min-width:0;flex:1}
+.theatrePitchIdentity>.crest{width:29px;height:32px;flex:none}
+.theatrePitchIdentity>div{min-width:0}
+.theatrePitchIdentity strong{display:block;font-size:1rem;color:#f0f5ed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.theatrePitchIdentity small{display:block;font-size:.72rem;margin-top:3px;color:#9eafa3;white-space:nowrap}
+.theatrePitchIdentity .youMarker{display:inline-block;color:var(--team);margin:0 0 0 5px;font-size:.65rem}
+.theatrePitchTitle .teamEditTools{gap:4px;flex:none}
+.theatrePitchTitle .edit{width:30px;height:30px;min-height:30px;padding:5px}
+.theatrePitchMetrics{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:13px 0 7px}
+.theatrePitchMetrics>div{flex:1;min-width:0}
+.theatrePitchMetrics small{display:block;font-size:.7rem;color:#a9baac;line-height:1.2;margin:0 0 4px}
+.theatrePitchMetrics b{font-size:1.08rem;color:#e8f2e5;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.theatrePitchMetrics>div:first-child b{color:var(--team)}
+.theatreArena .theatreSquads .squadViewBar{padding:13px 0 9px}
+.theatreArena .theatreSquads .squadPitch{height:clamp(310px,36vh,380px);min-height:310px;border-radius:11px;border:1px solid #4e7055;background:radial-gradient(ellipse at 50% 50%,#b9f69b10,transparent 70%),repeating-linear-gradient(0deg,#2554391c 0 12.5%,#0f281d2c 12.5% 25%),linear-gradient(155deg,#244c33,#173b29 66%,#112a20);box-shadow:inset 0 0 35px #071b1450;isolation:isolate}
+.theatreArena .theatreSquads .squadPitch .slot{max-width:94px}
+.theatreArena .theatreSquads .squadPitch .shirt{width:31px;height:30px}
+.theatreArena .theatreSquads .squadStrengthRow{grid-template-columns:53px minmax(0,1fr) 25px 26px;gap:5px}
+.theatreArena .theatreSquads .squadFooter{margin-top:auto}
+@media(max-width:1050px){
+ #arena.theatreArena{grid-template-areas:"hall" "bid" "managers" "pitches";row-gap:8px}
+ .theatreArena .theatreActions{grid-row:auto}
+ .theatreArena .theatreSquads .theatrePitchRail{grid-template-columns:none;grid-auto-columns:min(80vw,365px);grid-auto-flow:column;justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:3px;padding:3px 3px 10px;scrollbar-width:thin;scrollbar-color:#536d58 #15211b;overscroll-behavior-x:contain}
+ .theatreArena .theatreSquads .squadTeam{scroll-snap-align:start}
+ .theatreArena .theatreSquads .squadPitch{height:345px;min-height:345px}
+}
+@media(max-width:680px){
+ .theatreArena .theatreSquads{padding:0 3px 6px}
+ .theatreArena .theatreSeats{gap:4px}
+ .theatreArena .theatreSquads .theatrePitchRail{gap:9px;grid-auto-columns:min(84vw,365px)}
+ .theatreArena .theatreSquads .squadTeam{padding:11px}
+}

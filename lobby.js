@@ -95,6 +95,7 @@ function syncRoomChat(){
 function showEntry(html,name,theme){
  if(screen==='home')disposeWarmup()
  if(screen==='lobby'&&name!=='lobby')disposeLobbyDuel()
+ if(screen==='auction'&&name!=='auction')disposeTheatre()
  const mode=theme||(['quiz','journey','lobby','results','simulation'].includes(name)?state?.gameMode||'auction':'home');document.body?.setAttribute?.('data-game-theme',mode)
  const changed=screen!==name;screen=name;if(changed&&['setup','lobby','results','simulation'].includes(name))window.scrollTo?.(0,0);entry.hidden=false;$('#auction').hidden=true;$('#invite').hidden=true
  entry.innerHTML=html;syncHeader()

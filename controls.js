@@ -112,7 +112,7 @@ function updateClock(){
  const t=$('[data-countdown]'),seconds=Math.max(0,Math.ceil((state.deadline-(state.pausedAt??(Date.now()+clockOffset)))/1000));if(t)t.textContent=seconds+'s'
  $('.auctionClock')?.classList.toggle?.('critical',!state.paused&&!!state.deadline&&seconds>0&&seconds<=5)
  const price=$('[data-live-price]');if(price)price.textContent='€'+livePrice()+'M'
- if(state.settings?.mode==='reverse')updateSquadStatus()
+ if(state.settings?.mode==='reverse'){updateSquadStatus();updateTheatreStatus()}
  refreshReactionButtons()
  document.querySelectorAll('[data-claim]').forEach(b=>{const team=state.teams[Number(b.dataset.i)];b.disabled=state.paused||!ownsTeam(Number(b.dataset.i))||roomIsOnline()&&!online||!team.open||team.max<livePrice();b.textContent=(team.naturalOpen?'Claim':'Wildcard claim')+' · €'+livePrice()+'M'})
 }
@@ -270,8 +270,9 @@ function render(s){
  const sameGame=state&&state.rev===s.rev&&state.phase===s.phase
  const chatOnly=sameGame&&chatSequence(state)!==chatSequence(s)
  const reactionOnly=screen==='auction'&&auctionVisual?.code===code&&sameGame&&(state.reactionSeq||0)!==(s.reactionSeq||0)
- const previousSimulation=state?.simulation;state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
+ const previousState=state,previousSimulation=state?.simulation;state=s;clockOffset=(s.serverNow||Date.now())-Date.now()
  if(chatOnly||reactionOnly){if(screen==='auction')refreshReactions();syncRoomChat();return}
+ theatreRemember(s,previousState,priorScreen);if(!theatreAvailable(s))disposeTheatre()
  recentSale=screen==='auction'&&auctionVisual?.code===code&&s.log?.length>auctionVisual.count?s.log.at(-1):null
  auctionVisual={code,count:s.log?.length||0}
  if(priorScreen==='lobby'&&s.phase!=='lobby')disposeLobbyDuel()
@@ -292,8 +293,7 @@ function render(s){
  const rail=$('#squadRail'),newSquadRoom=squadViewRoom!==code||priorScreen!=='auction'
  if(newSquadRoom){squadViewRoom=code;squadViews={};squadRailOffset=0}
  else squadRailOffset=Number(rail?.scrollLeft)||0
- $('#arena').className='squadArena players'+s.teams.length+(s.teams.length>2?' multiplayer':'')
- $('#arena').innerHTML=center()+squadRailMarkup()
+ theatreViewSwitch();renderAuctionArena()
  const newRail=$('#squadRail');if(newRail){newRail.scrollLeft=squadRailOffset;}
  refreshReactions()
  $('#bottom').innerHTML=`<button data-act="history">${icon('clock')}Auction history <small>${s.log.length}</small></button>`
@@ -340,7 +340,7 @@ function kitPicker(i){
  popup('Kit color',`<div class="kitChoices">${kitPalette.map(([name,color],k)=>`<button class="kitOption" data-act="kitColor" data-i="${i}" data-kit="${k}" aria-pressed="${(state.teams[i].kit??i)===k}"><i style="background:${color}"></i><span>${name}</span></button>`).join('')}</div>`)
 }
 function toggleSquadView(i,mode){
- if(!state?.teams[i]||!['pitch','list'].includes(mode))return
+ if(!state?.teams[i]||!['pitch','list'].includes(mode)||(typeof isTheatreView==='function'&&isTheatreView()))return
  squadViews[i]=mode
  const card=document.querySelector('[data-team-seat="'+i+'"]')
  const pitch=card?.querySelector?.('[data-squad-pitch]'),list=card?.querySelector?.('[data-squad-list]')
@@ -525,6 +525,8 @@ document.addEventListener('click',e=>{
  case 'playerInfo':playerInfo(i,b.dataset.player);break
  case 'kitPicker':kitPicker(i);break
  case 'kitColor':if(ownsTeam(i)){modal.close();send('kit',i,undefined,Number(b.dataset.kit))}break
+ case 'auctionView':chooseAuctionView(b.dataset.view);break
+ case 'theatreSquad':selectTheatreSquad(i);break
  case 'squadView':toggleSquadView(i,b.dataset.view);break
  case 'jumpSquad':jumpSquad(i);break
  case 'close':modal.close();break

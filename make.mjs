@@ -7,9 +7,9 @@ for(let f of ['defenders','midfield','forwards','extra','expansion','journeys','
 data+='const pool=[...defenders,...midfield,...forwards,...extra,...expansion];\n'
 const engine=data+get('party.js')+'\n'+get('game.js')+'\n'
 const quizAudio='const quizSoundAssets='+JSON.stringify(Object.fromEntries(['quiz','journey'].map(k=>[k,read('public/audio/'+k+'-correct.mp3').toString('base64')])))+';\n'
-const client=engine+quizAudio+['draw.js','controls.js','quiz-sounds.js','warmup-phaser.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
+const client=engine+quizAudio+['draw.js','theatre.js','controls.js','quiz-sounds.js','warmup-phaser.js','warmup.js','lobby.js','room.js'].map(get).join('\n')
 new Function(client)
-const css=embedFonts(get('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64')))
+const css=embedFonts(get('style.css').replace('STADIUM','data:image/jpeg;base64,'+read('public/stadium.jpg').toString('base64')).replace('THEATRE_MASCOT','data:image/webp;base64,'+read('public/auctioneer.webp').toString('base64')))
 const html=embedPhaser(get('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>client))
 mkdir('dist/server',{recursive:true});mkdir('dist/.openai',{recursive:true})
 write('dist/BlindXI.html',html)
