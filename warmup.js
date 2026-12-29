@@ -272,7 +272,7 @@ function renderSimulation(){
  const m=state.simulation,teams=state.teams,host=isHost(),league=teams.length>2
  const winners=m.winners.map(i=>teams[i].name)
  const title=winners.length===1?winners[0]+' wins '+(league?'the league':'the match')+'!':league?'Shared title · '+winners.join(' & '):'It’s a draw!'
- const profileCards=m.profiles.map(p=>`<article class="simProfile t${p.seat}"><div class="simTeam">${crest(p.seat)}<div><h3>${esc(p.name)}</h3><small>${esc(p.formation)} · XI ${p.overall} avg.</small></div></div>${[['Attack',p.attack],['Midfield',p.midfield],['Defence',p.defense],['Chemistry',p.chemistry],...(p.positionFit!==undefined?[['Position fit',p.positionFit]]:[])].map(([label,v])=>`<div class="simMetric"><span>${label}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${v}${['Chemistry','Position fit'].includes(label)?'%':''}</b></div>`).join('')}${p.clubLinks!==undefined?`<p class="chemLinks">${p.clubLinks} club links · ${p.nationLinks} national links out of ${p.pairs} pairs</p>`:''}<details><summary>View starting XI</summary><div class="simRoster">${(p.roster||teams[p.seat].players).map(x=>`<div><small>${esc(x.pos)}</small><span>${esc(x.name)}${x.penalty?`<small class="fitPenalty"> Natural ${esc(x.naturalPos)} · −${x.penalty} OVR</small>`:''}</span><b>${x.effective??x.rating}</b></div>`).join('')}</div></details></article>`).join('')
+ const profileCards=m.profiles.map(p=>`<article class="simProfile t${p.seat}"><div class="simTeam">${crest(p.seat)}<div><h3>${esc(p.name)}</h3><small>${esc(p.formation)} · XI ${p.overall} avg.</small></div></div>${[['Attack',p.attack],['Midfield',p.midfield],['Defence',p.defense],['Chemistry',p.chemistry],...(p.positionFit!==undefined?[['Position fit',p.positionFit]]:[])].map(([label,v])=>`<div class="simMetric"><span>${label}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${v}${['Chemistry','Position fit'].includes(label)?'%':''}</b></div>`).join('')}${p.clubLinks!==undefined?`<p class="chemLinks">${p.clubLinks} club links · ${p.nationLinks} national links out of ${p.pairs} pairs</p>`:''}<details><summary>View starting squad</summary><div class="simRoster">${(p.roster||teams[p.seat].players).map(x=>`<div><small>${esc(x.pos)}</small><span>${esc(x.name)}${x.penalty?`<small class="fitPenalty"> Natural ${esc(x.naturalPos)} · −${x.penalty} OVR</small>`:''}</span><b>${x.effective??x.rating}</b></div>`).join('')}</div></details></article>`).join('')
  const fixtures=m.fixtures.map((f,i)=>`<article class="simFixture"><div class="matchFixtureMeta"><span>FULL TIME</span>${league?'<span>Match '+(i+1)+' / '+m.fixtures.length+'</span>':''}</div><div class="simScore"><div class="t${f.a}">${crest(f.a)}<strong>${esc(teams[f.a].name)}</strong></div><b>${f.x}<span>:</span>${f.y}</b><div class="t${f.b}">${crest(f.b)}<strong>${esc(teams[f.b].name)}</strong></div></div>${matchScorecard(f,i,league)}<div class="simReasons"><h3>What decided the match</h3><ul>${f.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul></div></article>`).join('')
  showEntry(`<div class="simWrap"><div class="simHero"><div class="eyebrow"><span></span> ${league?'Mini-league':'Full time'}</div><h1>${esc(title)}</h1><p>${league?'Every squad played every other squad once.':'Your assembled XIs faced each other in a simulated match.'}</p></div>${league?`<section class="lobbyPanel simTable"><div class="panelTitle"><h2>League table</h2><span class="statusPill">3 pts win · 1 pt draw</span></div><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${m.table.map(t=>`<tr class="t${t.seat}"><th>${esc(teams[t.seat].name)}</th><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><strong>${t.pts}</strong></td></tr>`).join('')}</tbody></table></section>`:''}<div class="simFixtures ${league?'leagueFixtures':'singleFixture'}">${fixtures}</div><h2 class="simSectionTitle">Squad analysis</h2><div class="simProfiles">${profileCards}</div><button class="backAction" data-act="viewResults">← View auction results</button><p class="simDisclaimer">${m.version===2?'Estimated peak ratings, position fit, line strength, formation and selected historical club/national-team links inform simulated chances. Sharing a club does not necessarily mean players were teammates; career lists are partial. Goals are sampled from shots, so upsets are possible.':'Ratings and shared league experience influence this earlier simulation.'} This is a game, not a real-match forecast. ${league?'League ties are decided by goal difference, then goals scored; exact ties share first place.':''}</p>${host?'<button class="yellow flowSubmit" data-act="rematch">Rematch · same room →</button>':'<p class="wait">Waiting for the host to restart.</p>'}</div>`,'simulation')
 }
@@ -289,7 +289,7 @@ function auctionAwards(teams,log){
  const bestDef=Math.max(...defensive)
  const signings=(xs)=>xs.map(p=>teams[p.seat].name+' · '+p.name)
  return [
-  ['cup','Best Manager',managers,best+' XI points','Highest position-adjusted final XI'],
+  ['cup','Best Manager',managers,best+' squad points','Highest position-adjusted final squad'],
   ['wallet','Bargain Hunter',signings(value),bestValue?(bestValue.rating/bestValue.price).toFixed(1)+' OVR / €1M':'—','Best value at the auction'],
   ['gavel','Big Spender',signings(expensive),'€'+maxFee+'M','Highest individual auction fee'],
   ['shield','Defensive Wall',teams.filter((_,i)=>defensive[i]===bestDef).map(t=>t.name),bestDef.toFixed(1)+' OVR','Position-adjusted goalkeeper and defender rating']
@@ -315,14 +315,77 @@ function renderGameResults(){
  const winners=sorted.filter(isWinner)
  const rankOf=t=>isWinner(t)?1:sorted.findIndex(x=>!isWinner(x)&&x.score===t.score)+1
  const title=s.solo?'You scored '+sorted[0].score+' / '+q.total:winners.length===1?winners[0].name+' wins!':winners.length===teams.length?'It’s a draw!':'Shared victory'
- const mode=auction?'Blind XI':s.gameMode==='career-journey'?'Career Journey':'Higher or Lower'
+ const mode=auction?(s.settings?.format==='quick'?'Quick Draft':'Blind XI'):s.gameMode==='career-journey'?'Career Journey':'Higher or Lower'
  const awards=auction?auctionAwards(teams,s.log):[]
- const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${isWinner(t)?'firstPlace':''} ${journeyMode&&q.winner===t.seat?'journeyManagerWinner':''}"><div class="standingTop"><span class="rank">${rankOf(t)}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / 11 signings · €'+t.money+'M left':q.total+' rounds'+(q.tiebreak&&isWinner(t)?' · Tiebreak winner':'')}</small>${quizMode?quizStreakBadge(q,t.seat):journeyMode&&q.winner===t.seat?'<small class="correctAnswer">Final round winner</small>':''}</div><div class="standingPoints">${quizMode?roundScoreValue(t.score,t.seat,quizEarnedPoint(q,t.seat),fresh):'<b>'+t.score+'</b>'}<small>${auction?'Effective XI points':'pts'}</small></div></div>${auction?`<details><summary>View final XI · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
+ const scoreRows=sorted.map(t=>`<article class="standingCard t${t.seat} ${isWinner(t)?'firstPlace':''} ${journeyMode&&q.winner===t.seat?'journeyManagerWinner':''}"><div class="standingTop"><span class="rank">${rankOf(t)}</span>${crest(t.seat)}<div><h3>${esc(t.name)}${me===t.seat&&!s.solo?' <small>(you)</small>':''}</h3><small>${auction?t.players.length+' / '+draftSize(s.formation)+' signings · €'+t.money+'M left':q.total+' rounds'+(q.tiebreak&&isWinner(t)?' · Tiebreak winner':'')}</small>${quizMode?quizStreakBadge(q,t.seat):journeyMode&&q.winner===t.seat?'<small class="correctAnswer">Final round winner</small>':''}</div><div class="standingPoints">${quizMode?roundScoreValue(t.score,t.seat,quizEarnedPoint(q,t.seat),fresh):'<b>'+t.score+'</b>'}<small>${auction?'Effective squad points':'pts'}</small></div></div>${auction?`<details><summary>View final squad · ${(t.score/Math.max(1,t.players.length)).toFixed(1)} effective OVR${t.rawScore!=null&&t.rawScore!==t.score?' · raw '+(t.rawScore/Math.max(1,t.players.length)).toFixed(1):''}</summary><div class="simRoster">${t.players.map(p=>`<div><small>${esc(p.pos)}</small><span>${esc(p.name)}</span><b>${effectiveRating(p)}${effectiveRating(p)!==p.rating?`<small class="ratingOriginal">Raw ${p.rating}</small>`:''}</b></div>`).join('')}</div></details>`:''}</article>`).join('')
  const last=auction?'':q.answer!==undefined?`<section class="lobbyPanel lastAnswer ${fresh?'finalRoundReaction':''}"><h2>${q.tiebreak?"Final sudden-death round":"Final round"}</h2>${journeyMode?journeyRevealName(q,fresh)+journeyWinnerMarkup(q)+journeyRoundFeedback(q,me)+journeyTimelineMarkup(q,false,fresh):quizComparison(q,me,fresh)+quizRoundFeedback(q,me)}</section>`:''
  const review=s.gameMode==='higher-lower'?quizReviewMarkup(q,teams,me):''
  const transfer=auction&&s.settings?.market?`<section class="lobbyPanel"><h2>Free-agent summary</h2>${marketSummaryMarkup(s)}</section>`:'' 
- showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted XI rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
+ showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted squad rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
  ${last}<div class="resultsGrid ${auction?'':'quizFinalGrid'}"><section class="lobbyPanel resultsStandings"><div class="panelTitle"><h2>${s.solo?'Your result':'Final standings'}</h2><span class="statusPill">${auction?s.formation:q.total+' rounds'}</span></div>${scoreRows}</section><div class="resultsSide">${auction&&recentSale&&!s.settings?.market?'<section class="lobbyPanel finalSalePanel"><h2>Final signing</h2>'+auctionSaleFeedback(recentSale)+saleCard(recentSale,true)+'</section>':''}${auction?`<section class="lobbyPanel awardsPanel"><h2>Post-match awards</h2><div class="awardsGrid">${awards.map(([ico,label,who,metric,desc])=>`<article class="awardCard"><span class="awardIcon">${icon(ico)}</span><h3>${label}</h3><strong>${esc(metric)}</strong><div class="awardNames">${who.map(name=>`<p>${esc(name)}</p>`).join('')}</div><small>${desc}</small></article>`).join('')}</div></section>`:''}${transfer}</div></div>
- <div class="resultsActions">${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
+ <div class="resultsActions">${!auction&&!isSpectator()?'<button class="yellow flowSubmit quizShareButton" data-act="shareQuiz">Share my result ↗</button>':''}${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
  if(quizMode)playQuizReaction(q,fresh,true)
+}
+
+// The card uses only the requesting player's completed public result.
+// Unknown outcomes from legacy rooms remain neutral rather than guessed.
+function quizShareData(s,seat){
+ const q=s.quiz||s.journey,t=s.teams?.[seat]
+ if(!t||!q||q.phase!=='finished')return null
+ const journey=s.gameMode==='career-journey',total=q.total||10
+ const outcomes=Array.from({length:total},(_,i)=>{
+  const r=q.history?.find(x=>x.round===i+1&&!x.tiebreak)
+  return !r?'unknown':(journey?r.winner===seat:r.guesses?.[seat]===r.correct)?'correct':'miss'
+ })
+ return {mode:journey?'Career Journey':'Higher or Lower',score:t.score,total,outcomes,journey,tiebreak:!journey&&!!q.tiebreak&&q.winners?.includes(seat)&&q.winners.length===1}
+}
+function drawQuizShareCard(canvas,result){
+ canvas.width=1080;canvas.height=1080
+ const c=canvas.getContext('2d')
+ if(!c)return false
+ const rounded=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=2;c.strokeStyle=stroke;c.stroke()}}
+ const txt=(v,x,y,size,color='#edf7ec',weight=700,align='left')=>{c.font=weight+' '+size+'px system-ui, sans-serif';c.fillStyle=color;c.textAlign=align;c.fillText(v,x,y)}
+ const gradient=c.createLinearGradient(0,0,1080,1080);gradient.addColorStop(0,'#263e29');gradient.addColorStop(.55,'#14261e');gradient.addColorStop(1,'#0a1511');c.fillStyle=gradient;c.fillRect(0,0,1080,1080)
+ c.save();c.translate(540,540);c.rotate(-.18);c.strokeStyle='#87b58b22';c.lineWidth=3;c.strokeRect(-460,-400,920,800);c.beginPath();c.moveTo(0,-400);c.lineTo(0,400);c.stroke();c.beginPath();c.arc(0,0,160,0,Math.PI*2);c.stroke();c.strokeRect(-460,-150,150,300);c.strokeRect(310,-150,150,300);c.restore()
+ rounded(62,62,956,956,40,'#13231ce8','#66875c')
+ c.save();c.translate(132,147);c.fillStyle='#c9f777';c.beginPath();c.arc(0,0,32,0,Math.PI*2);c.fill();c.fillStyle='#1b3222';c.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;c[i?'lineTo':'moveTo'](Math.cos(a)*13,Math.sin(a)*13)}c.closePath();c.fill();for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;c.beginPath();c.arc(Math.cos(a)*26,Math.sin(a)*26,6,0,Math.PI*2);c.fill()};c.restore()
+ c.font='italic 900 48px system-ui, sans-serif';c.textAlign='left';c.fillStyle='#f1f7ee';c.fillText('BLIND',181,165);const w=c.measureText('BLIND').width;c.fillStyle='#c9f777';c.fillText('XI',181+w+3,165)
+ txt('FULL-TIME',950,153,23,'#b5c7b1',750,'right')
+ c.strokeStyle='#476049';c.lineWidth=2;c.beginPath();c.moveTo(115,204);c.lineTo(965,204);c.stroke()
+ txt(result.mode,540,294,52,'#d6e5d6',750,'center')
+ txt(result.score+' / '+result.total,540,500,164,'#c9f777',900,'center')
+ txt(result.tiebreak?'SUDDEN DEATH WINNER':result.journey?'ROUNDS WON':'CORRECT ANSWERS',540,554,26,'#b5c7b1',750,'center')
+ const step=76,cell=60,x=540-(result.total*step-16)/2
+ result.outcomes.forEach((outcome,i)=>{
+  const color=outcome==='correct'?'#c9f777':outcome==='miss'?'#9f5651':'#41564a'
+  rounded(x+i*step,615,cell,cell,13,color)
+  c.beginPath();c.strokeStyle=outcome==='correct'?'#1e3326':'#faf2eb';c.lineWidth=5;c.lineCap='round';c.lineJoin='round'
+  const mid=x+i*step+30
+  if(outcome==='correct'){c.moveTo(mid-12,645);c.lineTo(mid-3,654);c.lineTo(mid+13,635)}
+  else if(outcome==='miss'){c.moveTo(mid-9,636);c.lineTo(mid+9,654);c.moveTo(mid+9,636);c.lineTo(mid-9,654)}
+  else{c.moveTo(mid-8,645);c.lineTo(mid+8,645)}c.stroke()
+ })
+ txt('Think you can beat me?',540,802,49,'#f0f5eb',800,'center')
+ txt('play.blindxi.workers.dev',540,871,30,'#c9f777',650,'center')
+ txt('MORE THAN A GAME',540,960,20,'#8ea28c',750,'center')
+ return true
+}
+function openQuizShare(){
+ const result=quizShareData(state,mySeat())
+ if(!result||isSpectator())return
+ popup('Share your result','<canvas id="quizShareCanvas" class="quizShareCanvas" aria-label="'+esc(result.mode+' · '+result.score+' out of '+result.total)+'"></canvas><div class="quizShareActions"><button class="yellow" id="downloadQuizCard">Download image ↓</button><button class="backAction" id="nativeQuizShare" hidden>Share image ↗</button></div><p class="fieldHint">Your score and round outcomes only. No answers or room code are included.</p>')
+ const canvas=$('#quizShareCanvas')
+ if(!drawQuizShareCard(canvas,result)){notice('Result image is unavailable in this browser.');return}
+ const filename='blind-xi-'+result.mode.toLowerCase().replaceAll(' ','-')+'.png'
+ const download=()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=filename;a.click()}
+ $('#downloadQuizCard').onclick=download
+ if(typeof File==='function'&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'){
+  canvas.toBlob(blob=>{
+   if(!blob||!canvas.isConnected)return
+   const file=new File([blob],filename,{type:'image/png'})
+   if(!navigator.canShare({files:[file]}))return
+   const button=$('#nativeQuizShare');button.hidden=false
+   button.onclick=async()=>{try{await navigator.share({files:[file],title:result.mode,text:'I scored '+result.score+'/'+result.total+' on Blind XI!'})}catch(e){if(e.name!=='AbortError')notice('Sharing unavailable. Download the image instead.')}}
+  },'image/png')
+ }
 }

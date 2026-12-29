@@ -4,20 +4,25 @@ const formations={
  '4-2-4':[['LW','ST','ST','RW'],['CM','CM'],['LB','CB','CB','RB'],['GK']],
  '4-5-1':[['ST'],['LW','CM','CM','CM','RW'],['LB','CB','CB','RB'],['GK']],
  '3-5-2':[['ST','ST'],['LW','CM','CM','CM','RW'],['CB','CB','CB'],['GK']],
- '5-3-2':[['ST','ST'],['CM','CM','CM'],['LB','CB','CB','CB','RB'],['GK']]
+ '5-3-2':[['ST','ST'],['CM','CM','CM'],['LB','CB','CB','CB','RB'],['GK']],
+ '2-1-1':[['ST'],['CM'],['CB','CB'],['GK']]
 }
 const layout=formations['4-3-3'].flat()
 const formationLayout=(formation='4-3-3')=>(formations[formation]||formations['4-3-3']).flat()
+const QUICK_FORMATION='2-1-1'
+const draftSize=formation=>formationLayout(formation).length
+const draftFormations=options=>Object.keys(formations).filter(f=>(f===QUICK_FORMATION)===(options?.format==='quick'))
+const squadLabel=formation=>formation===QUICK_FORMATION?'Starting five':'Starting XI'
 // Every formation is validated against the actual eligible pool, not a room-size blacklist.
 const MIN_BUDGET=30, MAX_BUDGET=999, AUTO_HINT_BUDGET=200, MARKET_SECONDS=30
-function availableFormations(count,options={}){return typeof eligibleFormations==='function'?eligibleFormations(count,options):Object.keys(formations)}
+function availableFormations(count,options={}){return typeof eligibleFormations==='function'?eligibleFormations(count,options):draftFormations(options)}
 function scaledHintsEnabled(budget,settings={}){return budget>=AUTO_HINT_BUDGET||settings?.scaledHints===true}
 function roomSettings(players=2,budget=100){return Number.isInteger(players)&&players>=2&&players<=4&&Number.isSafeInteger(budget)&&budget>=MIN_BUDGET&&budget<=MAX_BUDGET}
 const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:'Midfielder',RW:'Right winger',LW:'Left winger',ST:'Striker'}
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
+ return {format:o.format==='quick'?'quick':'xi',mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.format!=='quick'&&o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
 }
 // Free agents are revealed before purchase, so premium prices scale with the
 // original room budget. Interpolate between the approved rating brackets.
@@ -114,7 +119,7 @@ function poolFor(options){
 function filtered(o){return o&&(o.era!=='all'||o.legends||o.league!=='all')}
 function eligibleFormations(n,options){
  const players=poolFor(options)
- return Object.keys(formations).filter(f=>Object.keys(names).every(pos=>players.filter(p=>p[0]===pos).length>=formationLayout(f).filter(p=>p===pos).length*n))
+ return draftFormations(options).filter(f=>Object.keys(names).every(pos=>players.filter(p=>p[0]===pos).length>=formationLayout(f).filter(p=>p===pos).length*n))
 }
 function scheduled(g){
  const counts={}
@@ -125,7 +130,7 @@ function scheduled(g){
   return g.bags[pos][idx]
  })
 }
-function balanced(players){
+function balanced(players,size=11){
  const groups={legend:0,great:0,solid:0}
  let modern=0
  for(const p of players){
@@ -133,13 +138,14 @@ function balanced(players){
   groups[p[7]]++
   if(p[6]==='modern')modern++
  }
- const n=players.length/layout.length
+ if(size===5)return modern>=Math.ceil(players.length*.25)&&modern<=Math.floor(players.length*.75)&&Object.values(groups).every(n=>n>=1)
+ const n=players.length/size
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
 function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={},previousHints=null,keepHints=false){
  budget=Math.max(MIN_BUDGET,Math.min(MAX_BUDGET,budget))
  const settings=normalizeOptions(options),eligible=eligibleFormations(teams.length,settings)
- if(!eligible.includes(formation))formation=eligible[0]||'4-3-3'
+ if(!eligible.includes(formation))formation=eligible[0]||(settings.format==='quick'?QUICK_FORMATION:'4-3-3')
  const hintPlan={},candidates=poolFor(settings).map(p=>{
   const prior=previousHints?.[p[1]]
   if(keepHints&&Array.isArray(prior)&&prior.length===3){
@@ -150,7 +156,7 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
  })
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*11},(_,i)=>i)).slice(0,Math.ceil(teams.length*11/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,marketDeadline:0,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*shape.length},(_,i)=>i)).slice(0,Math.ceil(teams.length*shape.length/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,marketDeadline:0,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
  // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
  for(let trial=0;trial<600;trial++){
@@ -158,9 +164,9 @@ function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation
   g.order=['GK',...shuffled(shape.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(shape)).flat()]
   const picks=scheduled(g)
   if(filtered(settings))return g
-  if(!balanced(picks))continue
+  if(!balanced(picks,shape.length))continue
   if(trial<100&&teams.some((_,i)=>
-   !['legend','great','solid'].every(k=>picks.slice(i*11,(i+1)*11).some(p=>p[7]===k))))continue
+   !['legend','great','solid'].every(k=>picks.slice(i*shape.length,(i+1)*shape.length).some(p=>p[7]===k))))continue
   return g
  }
  // The larger draw has ample reserves and can still play with any valid mix.
@@ -288,7 +294,7 @@ function view(g,role,now=Date.now()){
   const limit=normalizeOptions(g.settings).passLimit
   // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
   const passesUsed=g.forcedPassUsed?.[i]||0
-  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-10+players.length,rawScore:players.reduce((t,x)=>t+x.rating,0),score:players.reduce((t,x)=>t+effectiveRating(x),0)}
+  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-(shape.length-1)+players.length,rawScore:players.reduce((t,x)=>t+x.rating,0),score:players.reduce((t,x)=>t+effectiveRating(x),0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
@@ -675,7 +681,7 @@ function matchProfiles(g){
   }
   // A club link counts more than a national link; a pair with both is capped at 1.
   const chemistry=pairs?Math.round(100*(clubLinks*.8+nationLinks*.6-both*.4)/pairs):0
-  const positionFit=Math.round(100*simClamp(1-xi.reduce((n,p)=>n+p.penalty,0)/(11*12),0,1))
+  const positionFit=Math.round(100*simClamp(1-xi.reduce((n,p)=>n+p.penalty,0)/(draftSize(formation)*12),0,1))
   return {seat:i,name,formation,attack:simRound(attack),midfield:simRound(midfield),defense:simRound(back*.76+keeper*.24),keeper:simRound(keeper),chemistry,clubLinks,nationLinks,pairs,positionFit,overall:simRound(xi.reduce((n,p)=>n+p.rating,0)/Math.max(1,xi.length)),effectiveOverall:simRound(mean(xi)),front:shape[0].length,mid:shape[1].length,back:shape[2].length,
    roster:xi.map(({name,pos,naturalPos,rating,effective,penalty})=>({name,pos,naturalPos,rating,effective,penalty}))}
  })

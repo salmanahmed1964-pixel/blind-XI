@@ -6,6 +6,14 @@ const theatreReduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-re
 function theatreAvailable(s=state){return !!s&&s.phase==='auction'&&!s.done}
 function isTheatreView(){return theatreAvailable()&&auctionViewPreference==='theatre'}
 function theatrePassed(s,i){return (Array.isArray(s.passed)?s.passed:s.passed==null?[]:[s.passed]).includes(i)}
+function saleDialogue(s,win){
+ const team=s.teams[win.seat],budget=team.budgetStart||s.budget||100,ratio=win.price/budget
+ const announcement='Sold to '+team.name+' for €'+win.price+'M! '
+ if(win.rating>=92&&ratio<=.05)return announcement+'Someone call the transfer police.'
+ if(team.money<=budget*.12&&team.players.length<draftSize(s.formation))return announcement+'Financial fair play would like a word.'
+ if(ratio>=.20)return announcement+'That’s a serious investment!'
+ return announcement+['A deal is a deal.','Welcome to the squad!','Signed and sealed.'][Math.max(0,s.lot-1)%3]
+}
 function theatreRemember(s,previous,priorScreen){
  if(!theatreAvailable(s)){theatreMemory=null;theatreAnimation='';return}
  const key=String(code)+':'+s.lot+':'+s.log.length
@@ -14,12 +22,14 @@ function theatreRemember(s,previous,priorScreen){
  const win=s.sold?s.log.at(-1):null
  const bids=changedLot?{}:{...old.bids}
  if(s.bid&&Number.isInteger(s.lead))bids[s.lead]=s.bid
+ const passes=Array.isArray(s.passed)?s.passed.length:Number(s.passed!=null),raises=changedLot?Number(!!s.bid):(old.raises||0)+Number(s.bid>old.bid)
  let event='',message
  if(s.paused){message='We’ll be back shortly. The auction is paused.';if(!old?.paused)event='pause'}
- else if(win){message='Sold to '+s.teams[win.seat].name+' for €'+win.price+'M!';if(changedLot||!old.sold)event='sold'}
- else if(changedLot){message='Next lot: '+(names[s.pos]||s.pos)+'. Let’s begin.';event='lot'}
- else if(s.hints.length>old.hints){message='Another clue is in.';event='hint'}
- else if(s.bid>old.bid&&s.lead!=null){message='€'+s.bid+'M from '+s.teams[s.lead].name+'.';event='bid'}
+ else if(win){message=saleDialogue(s,win);if(changedLot||!old.sold)event='sold'}
+ else if(changedLot){message=!changedRoom&&s.lot===old.lot&&!old.sold?'Tough crowd today. Here’s another '+(names[s.pos]||s.pos).toLowerCase()+'.':'Next lot: '+(names[s.pos]||s.pos)+'. Let’s begin.';event='lot'}
+ else if(s.hints.length>old.hints){message=raises>=3&&s.bid>=Math.max(5,Math.round(s.budget*.07))?'Things are getting interesting! Another clue is in.':'Another clue is in. Read it carefully.';event='hint'}
+ else if(s.bid>old.bid&&s.lead!=null){message='€'+s.bid+'M from '+s.teams[s.lead].name+'. '+(raises>=3&&s.lead!==old.lead?'Things are getting interesting!':s.bid>=s.budget*.20?'That’s a serious investment.':'Who’s going higher?');event='bid'}
+ else if(passes>=(s.teams.length>2?2:1)&&passes>(old.passes||0)){message='Tough crowd today. Anyone interested?'}
  else if(old.paused){message='We’re back. Let the bidding continue.';event='resume'}
  else if(s.settings?.mode==='reverse'){message='The price is falling. Who will claim the player?'}
  else if(s.turn!=null&&s.forcedBuy){message=s.teams[s.turn].name+' has the only available position.'}
@@ -30,7 +40,7 @@ function theatreRemember(s,previous,priorScreen){
  const unchanged=!changedLot&&old.rev===s.rev&&old.paused===!!s.paused
  if(unchanged)message=old.message
  theatreAnimation=unchanged?'':event
- theatreMemory={key,room:code,lot:s.lot,sold:!!s.sold,bid:s.bid,hints:s.hints.length,firstHint:s.hints[0],lead:s.lead,rev:s.rev,paused:!!s.paused,bids,message}
+ theatreMemory={key,room:code,lot:s.lot,sold:!!s.sold,bid:s.bid,hints:s.hints.length,firstHint:s.hints[0],lead:s.lead,rev:s.rev,paused:!!s.paused,bids,message,raises,passes}
  if(changedRoom){theatreSquadSeat=s.linked&&!isSpectator()?mySeat():0;theatrePitchOffset=0;theatreResetRail=true}
  if(!s.teams[theatreSquadSeat])theatreSquadSeat=0
 }
@@ -38,7 +48,7 @@ function theatreViewSwitch(){
  const root=$('#auctionViewSwitch');if(!root)return
  root.hidden=!theatreAvailable()
  root.innerHTML=theatreAvailable()?'<button type="button" data-act="auctionView" data-view="theatre" aria-pressed="'+isTheatreView()+'">Theatre</button><button type="button" data-act="auctionView" data-view="classic" aria-pressed="'+(!isTheatreView())+'">Classic</button>':''
- $('#auction')?.classList?.toggle('theatreMode',isTheatreView())
+ $('#auction')?.classList?.toggle?.('theatreMode',isTheatreView())
 }
 function chooseAuctionView(view){
  if(!theatreAvailable()||!['classic','theatre'].includes(view)||auctionViewPreference===view)return
@@ -61,7 +71,7 @@ function theatreSeat(i){
  return `<div class="theatreSeat t${i} ${active?'is-active':''} ${status.dim?'is-dim':''} ${lead?'is-leading':''} ${sold?'is-winner':''} ${['bid','hint'].includes(theatreAnimation)&&lead?'just-raised':''} ${theatreAnimation==='sold'&&sold?'just-won':''}" style="${teamKitStyle(i)}" data-theatre-seat="${i}">
  <button type="button" class="seatInspect" data-act="theatreSquad" data-i="${i}" title="View ${esc(t.name)}’s squad" aria-label="View ${esc(t.name)}’s squad" aria-controls="theatreSquads">
  <div class="managerArt"><div class="seatSpotlight"></div><div class="managerFigure"><canvas class="managerCanvas" width="480" height="328" data-manager-art="${i}" data-raised="${raise?'yes':'no'}" data-won="${sold?'yes':'no'}" aria-hidden="true"></canvas>${sold||passed&&!s.sold||amount?`<div class="theatrePaddle ${raise?'raised':''} ${passed&&!s.sold?'passed':''}">${sold?'WON':passed&&!s.sold?'PASS':'€'+amount+'M'}</div>`:''}</div><span class="seatReaction" data-reaction-seat="${i}" aria-live="polite">${reactionBubble(i)}</span></div>
- <div class="managerDesk"><div class="deskName">${crest(i)}<strong>${esc(name)}</strong></div><div class="deskStats"><b>€${t.money}M</b><span>${t.players.length}/11 signed</span></div><span class="deskStatus" data-theatre-status>${sold?'Signed player':esc(status.text)}</span></div></button></div>`
+ <div class="managerDesk"><div class="deskName">${crest(i)}<strong>${esc(name)}</strong></div><div class="deskStats"><b>€${t.money}M</b><span>${t.players.length}/${draftSize(s.formation)} signed</span></div><span class="deskStatus" data-theatre-status>${sold?'Signed player':esc(status.text)}</span></div></button></div>`
 }
 function theatreTeamOrder(){
  const order=state.teams.map((_,i)=>i),me=state.linked&&!isSpectator()?mySeat():null
@@ -70,25 +80,25 @@ function theatreTeamOrder(){
 }
 function theatreSquadMarkup(){
  const order=theatreTeamOrder()
- return `<section class="theatreSquads" id="theatreSquads" aria-label="All team starting XIs"><div class="theatrePitchRail" id="theatrePitchRail" style="--seats:${order.length}">${order.map((i,n)=>side(state.teams[i],i,n,{pitchOnly:true})).join('')}</div></section>`
+ return `<section class="theatreSquads" id="theatreSquads" aria-label="All starting squads"><div class="theatrePitchRail" id="theatrePitchRail" style="--seats:${order.length}">${order.map((i,n)=>side(state.teams[i],i,n,{pitchOnly:true})).join('')}</div></section>`
 }
 function theatreControls(){
  const s=state,host=isHost(),win=s.sold?s.log.at(-1):null,reverse=s.settings?.mode==='reverse'
  return `<div class="theatreActions auctionLot"><div class="theatreValue"><div><span>${win?'Sold for':reverse?'Asking price':s.bid?'Current bid':'Opening bid'}</span><strong ${reverse&&!s.sold?'data-live-price':''}>€${win?win.price:reverse?livePrice():s.bid||1}M</strong></div><div class="theatreValueContext">${win?'<b>Signed by '+esc(s.teams[win.seat].name)+'</b>':s.bid&&s.lead!=null?'<b style="'+teamKitStyle(s.lead)+'">'+esc(s.teams[s.lead].name)+' leads</b>':''}${clockMarkup()}</div>${biddingBudget()}</div>
  ${!s.paused&&!s.sold&&!s.duel&&!isSpectator()?'<div class="offers">'+(host?s.teams.map(offer).join(''):offer(s.teams[role],role))+'</div>':''}
  ${s.paused?pausedAuctionControls():s.duel?(reverse?reverseControls():duelControls()):host?`<div class="sell"><button class="square" aria-label="${s.sold?'Reverse sale':'Undo last bid'}" data-act="undo" ${s.bid?'':'disabled'}>${icon('undo')}</button><button class="yellow" data-act="${s.sold?'next':'sell'}" ${s.bid?'':'disabled'}>${icon(s.sold?'next':'gavel')}${s.sold?'Next player':'Sell player'}</button></div>`:'<p class="wait">Waiting for the auctioneer</p>'}
- ${powerMarkup()}${reactionsDock()}</div>`
+ </div>`
 }
 function theatreMarkup(){
  const s=state,win=s.sold?s.log.at(-1):null,reverse=s.settings?.mode==='reverse',message=theatreMemory?.message||'The auction is open.'
  return `<section class="theatreHall ${s.sold?'has-sale':''} ${theatreAnimation==='sold'?'saleEvent':''} ${s.paused?'hallPaused':''} ${theatreAnimation==='lot'?'newLot':''}" aria-label="Auction theatre">
- <div class="theatreBackdrop" id="theatreBackdrop" aria-hidden="true"></div><div class="theatreHallTop"><div class="theatreLotNo"><i></i> LOT ${String(s.lot).padStart(2,'0')} <span>/ ${s.teams.length*layout.length}</span></div><div class="theatreHallMode">${reverse?'REVERSE':'CLASSIC'} AUCTION</div><div class="theatreStageControls">${pauseControl()}${isHost()&&!s.sold&&!s.duel&&!s.paused?`<button class="plain" data-act="skip" ${s.bid?'disabled':''}>Skip</button>`:''}</div></div>
+ <div class="theatreBackdrop" id="theatreBackdrop" aria-hidden="true"></div><div class="theatreHallTop"><div class="theatreLotNo"><i></i> LOT ${String(s.lot).padStart(2,'0')} <span>/ ${s.teams.length*draftSize(s.formation)}</span></div><div class="theatreHallMode">${s.settings?.format==='quick'?'QUICK DRAFT · ':''}${reverse?'REVERSE':'CLASSIC'} AUCTION</div><div class="theatreStageControls">${pauseControl()}${isHost()&&!s.sold&&!s.duel&&!s.paused?`<button class="plain" data-act="skip" ${s.bid?'disabled':''}>Skip</button>`:''}</div></div>
  <div class="theatreStage"><div class="theatreLED">
  <div class="theatreLEDHead"><div><span>${win?'PLAYER REVEAL':'CURRENT POSITION'}</span><h2>${esc(names[s.pos]||s.pos)}</h2></div><span class="theatreLEDStatus ${win?'sold':''}">${win?'SOLD':s.paused?'PAUSED':'BIDDING'}</span></div>
  <div class="theatreBoard">${theatreCard()}${theatreHints()}</div></div>
  <div class="auctioneerZone"><div class="auctioneerArt"><div class="auctioneerMascot" data-pose="${s.sold?'sold':s.paused?'paused':'idle'}" data-event="${esc(theatreAnimation)}" aria-hidden="true"></div><div class="auctioneerPodium"><b>XI</b></div></div><div class="auctioneerSpeech ${theatreAnimation?'speechPop':''}" role="status">${esc(message)}</div></div></div>
  <div class="theatreStageLip"><i></i><div><span></span><span></span><span></span></div><i></i></div>
- </section><div class="theatreSide">${theatreControls()}</div><section class="theatreSeatsSection" aria-label="Managers"><div class="theatreSeats" style="--seats:${s.teams.length}">${theatreTeamOrder().map(i=>theatreSeat(i)).join('')}</div></section>${theatreSquadMarkup()}`
+ </section><div class="theatreSide"><div class="theatreDockAnchor">${theatreControls()}</div><div class="theatreExtras">${powerMarkup()}${reactionsDock()}</div></div><section class="theatreSeatsSection" aria-label="Managers"><div class="theatreSeats" style="--seats:${s.teams.length}">${theatreTeamOrder().map(i=>theatreSeat(i)).join('')}</div></section>${theatreSquadMarkup()}`
 }
 function selectTheatreSquad(i){
  if(!isTheatreView()||!state.teams[i])return
@@ -181,5 +191,32 @@ function renderAuctionArena(){
  if(!theatre)disposeTheatre()
  arena.innerHTML=theatre?theatreMarkup():center()+squadRailMarkup()
  if(theatre){bindTheatre();const rail=$('#theatrePitchRail');if(rail)rail.scrollLeft=theatrePitchOffset;theatreResetRail=false}
- refreshReactions()
+ refreshReactions();bindAuctionDock()
+}
+
+// Keep a single live control surface and reserve exactly its measured height.
+let auctionDockCleanup=null
+function bindAuctionDock(){
+ auctionDockCleanup?.();auctionDockCleanup=null
+ const arena=$('#arena'),auction=$('#auction'),dock=arena?.querySelector?.('.theatreActions,.auctionActions')
+ if(!dock||state?.phase!=='auction'||state.done){auction?.style?.removeProperty?.('--auction-dock-height');return}
+ if(typeof window==='undefined'||!window.addEventListener||!dock.getBoundingClientRect)return
+ const anchor=dock.closest('.theatreDockAnchor'),mobile=window.matchMedia('(max-width: 860px)')
+ let normalHeight=0
+ const measure=()=>{
+  if(!dock.isConnected||screen!=='auction')return
+  if(anchor){
+   if(!mobile.matches&&!dock.classList.contains('floatingAuctionDock'))normalHeight=dock.offsetHeight
+   const fixed=!mobile.matches&&anchor.getBoundingClientRect().top<70
+   if(fixed&&normalHeight)anchor.style.minHeight=normalHeight+'px';else anchor.style.minHeight=''
+   dock.classList.toggle('floatingAuctionDock',fixed)
+  }
+  const floating=mobile.matches||dock.classList.contains('floatingAuctionDock')
+  auction.style.setProperty('--auction-dock-height',floating?Math.ceil(dock.getBoundingClientRect().height+16)+'px':'0px')
+  auction.classList.toggle('hasAuctionDock',floating)
+ }
+ const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null
+ observer?.observe(dock);window.addEventListener('scroll',measure,{passive:true});window.addEventListener('resize',measure)
+ measure()
+ auctionDockCleanup=()=>{observer?.disconnect();window.removeEventListener('scroll',measure);window.removeEventListener('resize',measure);auction.classList.remove('hasAuctionDock');auction.style.removeProperty('--auction-dock-height')}
 }

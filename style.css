@@ -2132,3 +2132,47 @@ body:has(#entry:not([hidden]) .lobbyWrap) .roomPresence{display:none}
  .theatreArena .theatreSquads .theatrePitchRail{gap:9px;grid-auto-columns:min(84vw,365px)}
  .theatreArena .theatreSquads .squadTeam{padding:11px}
 }
+
+/* Quick Draft + persistent auction actions. Secondary squad content scrolls normally. */
+.draftFormatOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.draftFormatOptions .countOption span{padding:11px 10px}
+.draftFormatOptions .countOption strong{font-size:1.05rem}
+.theatreDockAnchor{min-width:0}
+.theatreExtras:empty{display:none}
+.theatreExtras .privatePower,.theatreExtras .reactionDock{margin:0 0 7px}
+.theatreExtras .reactionDock{justify-content:center}
+#auction.hasAuctionDock{padding-bottom:var(--auction-dock-height,280px)}
+#auction.hasAuctionDock .squadTeam{scroll-margin-bottom:var(--auction-dock-height,280px)}
+.theatreActions.floatingAuctionDock{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 36px));z-index:25;max-height:46dvh;overflow:auto;box-shadow:0 -10px 40px #0008;border-color:#78926b}
+@media(max-width:860px){
+ #auction:has(.theatreActions){padding-bottom:var(--auction-dock-height,300px)}
+ .theatreArena .theatreActions{position:fixed;inset:auto 0 0;z-index:25;border-radius:16px 16px 0 0;background:#14241cfc;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-height:46dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 -8px 32px #0008;border:1px solid #50694e}
+ .theatreSide .theatreValue{flex-wrap:nowrap;align-items:center;gap:8px}
+ .theatreSide .theatreValue>div:first-child{flex:0 0 auto}
+ .theatreSide .theatreValue>div:first-child strong{font-size:2.1rem}
+ .theatreSide .theatreValueContext:not(:empty){order:0;flex:1 1 auto;gap:5px}
+ .theatreSide .theatreValue .bidBudget{flex:0 0 auto;padding-left:6px}
+ .theatreSide .theatreActions .duel [role=status]{font-size:.94rem}
+ .theatreSide .theatreActions .classicOffers button,.theatreSide .theatreActions .duel .offers .pass,.auctionActions .duel .classicOffers button,.auctionActions .duel .classicOffers .pass{min-height:44px;font-size:.94rem}
+ .theatreActions .duel p,.auctionActions .duel p{font-size:.8rem;line-height:1.35}
+ .theatreHint strong{font-size:1rem;line-height:1.4}
+ .theatreHint span{font-size:.75rem}
+ .theatreHint.locked strong{font-size:.88rem}
+ .theatreHint,.theatreHint.locked{min-height:48px;padding:10px}
+ .theatreHall .auctioneerSpeech{font-size:.9rem;line-height:1.4}
+ .theatreArena .theatreSquads .squadPitch{height:370px;min-height:370px}
+ .theatreArena .theatreSquads .slot .playerName{font-size:.85rem}
+ .theatreExtras:empty+.theatreDockAnchor,.theatreDockAnchor:empty{display:none}
+ body:has(#auction.hasAuctionDock:not([hidden])) #toast{bottom:calc(var(--auction-dock-height,265px) + 12px)}
+}
+@media(max-width:520px){
+ .theatreArena .theatreSeats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .theatreArena .deskName strong{font-size:.83rem}
+ .theatreArena .deskStats span,.theatreArena .deskStatus{font-size:.73rem}
+ .theatreArena .theatreBoard{grid-template-columns:minmax(95px,.7fr) minmax(0,1.5fr);gap:7px}
+ .theatreSide .theatreValue .bidBudget span{font-size:.68rem}
+}
+.quizShareCanvas{display:block;width:min(100%,430px);height:auto;aspect-ratio:1;margin:8px auto 14px;border:1px solid #465d49;border-radius:13px}
+.quizShareActions{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap}
+.quizShareActions button{flex:1;min-height:46px}
+.quizShareButton{min-height:48px}
