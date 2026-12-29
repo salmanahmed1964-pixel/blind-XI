@@ -35,7 +35,7 @@ Run `node make.mjs && node polish-test.mjs` to test reaction authorization, cool
 
 ### Optional rules (host setup)
 
-Choose **Classic auction** (turn-based rising bids) or **Reverse auction** (all lots start at 30% of the room's original budget, rounded up; the price falls every two seconds toward €1M, and the first eligible claim wins). All managers still reserve €1M for every other unfilled slot.
+Choose **Classic XI** (11 players) or **Quick Draft** (5 players), both with turn-based rising bids. All managers reserve €1M for every other unfilled slot. **Reverse Auction is temporarily unavailable for new rooms.** Its engine and saved rooms remain supported; restore hosting by enabling `REVERSE_AUCTION_ENABLED` in `game.js`. The reverse-auction behavior documented below applies to existing rooms and regression tests.
 
 - **Mystery cards:** about one in five lots hide all clues until the sale.
 - **Wildcard positions:** once per manager, sign a player in a different vacant lineup position. Final XI standings and displayed effective ratings apply the simulation’s position-fit penalty (4, 7, 12 or 23 OVR depending on the position); raw ratings remain visible. The schedule adjusts to keep every XI fillable; a wildcard is offered only when that position has sufficient spare players.

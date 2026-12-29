@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {networkInterfaces} from 'node:os'
 import {readFileSync} from 'node:fs'
-import {action,view,fresh,createLobby,advanceClock,cancelShootout,clearLobbyReady,roomHost,clearRoomSeat} from './engine.mjs'
+import {action,view,fresh,createLobby,advanceClock,cancelShootout,clearLobbyReady,roomHost,clearRoomSeat,hostingModeAllowed,REVERSE_UNAVAILABLE} from './engine.mjs'
 let hostIP='127.0.0.1'
 try{hostIP=Object.values(networkInterfaces()).flat().find(n=>n.family==='IPv4'&&!n.internal&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address))?.address||hostIP}catch{}
 const port=Number(process.env.PORT)||8347
@@ -13,6 +13,7 @@ function run(m,local){
  if(typeof code!=='string'||typeof key!=='string'||!/^(?:[A-HJ-NP-Z2-9]{4}|[A-Z2-9]{7})$/.test(code)||!/^[A-Z2-9]{26}$/.test(key))return {error:'Invalid code or key.'}
  let room=rooms.get(code)
  if(type==='host'&&!room&&local){
+  if(!hostingModeAllowed(m.options))return {error:REVERSE_UNAVAILABLE}
   let g=fresh(undefined,true)
   if(m.players!==undefined||m.budget!==undefined){
    const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})

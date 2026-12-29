@@ -39,12 +39,14 @@ prices('€2M','€3M')
 nodes['#setupBudget'].value=''
 nodes['#setupBudget'].oninput()
 prices('€5M','€10M')
-nodes['input[name="auctionMode"]:checked'].value='reverse'
+// A stale input cannot change the currently available auction mode.
+assert.doesNotMatch(nodes['#entry'].innerHTML,/name="auctionMode"/)
+nodes['input[name="auctionMode"]:checked']={value:'reverse'}
 nodes['#setupBudget'].value='999'
 nodes['#createRoom'].onchange()
-prices('≤ €100M','≤ €50M')
+prices('€50M','€100M')
 nodes['#rule-scaledHints'].checked=false
 nodes['#createRoom'].onchange()
-prices('≤ €100M','≤ €50M')
+prices('€50M','€100M')
 assert.equal(nodes['#rule-scaledHints'].disabled,true)
 console.log('Typography, bundled fonts, and live hint-threshold preview passed.')

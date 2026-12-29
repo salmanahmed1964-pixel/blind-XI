@@ -15,6 +15,10 @@ const draftFormations=options=>Object.keys(formations).filter(f=>(f===QUICK_FORM
 const squadLabel=formation=>formation===QUICK_FORMATION?'Starting five':'Starting XI'
 // Every formation is validated against the actual eligible pool, not a room-size blacklist.
 const MIN_BUDGET=30, MAX_BUDGET=999, AUTO_HINT_BUDGET=200, MARKET_SECONDS=30
+// Availability gate only: preserve reverse-auction rules and persisted rooms.
+const REVERSE_AUCTION_ENABLED=false
+function hostingModeAllowed(options){return REVERSE_AUCTION_ENABLED||options?.mode!=='reverse'||['higher-lower','career-journey'].includes(options?.gameMode)}
+const REVERSE_UNAVAILABLE='Reverse Auction is temporarily unavailable. Choose Classic XI or Quick Draft.' 
 function availableFormations(count,options={}){return typeof eligibleFormations==='function'?eligibleFormations(count,options):draftFormations(options)}
 function scaledHintsEnabled(budget,settings={}){return budget>=AUTO_HINT_BUDGET||settings?.scaledHints===true}
 function roomSettings(players=2,budget=100){return Number.isInteger(players)&&players>=2&&players<=4&&Number.isSafeInteger(budget)&&budget>=MIN_BUDGET&&budget<=MAX_BUDGET}

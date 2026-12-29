@@ -9,6 +9,7 @@ async function transact(db,m){
   const row=await db.prepare('SELECT payload,version FROM rooms WHERE code=?').bind(code).first()
   if(!row){
    if(type!=='host')return {error:'Room not found. Check the four-character code.'}
+   if(!hostingModeAllowed(m.options))return {error:REVERSE_UNAVAILABLE}
    let g=fresh(undefined,true)
    if(m.players!==undefined||m.budget!==undefined){
     const error=action(g,-1,{type:'configure',seat:m.players===undefined?2:m.players,amount:m.budget===undefined?100:m.budget,rev:g.revision})

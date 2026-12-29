@@ -85,6 +85,7 @@ function doRoomAction(original,m,now=Date.now(),liveKeys=new Set()){
  }
  if(!r){
   if(m.type!=='host'||m.lobby!==true)return finish({error:'Room not found. Check the four-character code.',released:true})
+  if(!hostingModeAllowed(m.options))return finish({error:REVERSE_UNAVAILABLE})
   const g=createLobby(m.players===undefined?2:m.players,m.budget===undefined?100:m.budget,m.options||{})
   if(!g)return finish({error:'Choose valid room settings and enough eligible players.'})
   // A production room is never a browser-controlled two-team auction.

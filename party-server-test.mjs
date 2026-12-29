@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const source=readFileSync('dist/party/index.js','utf8').split("import {Server,routePartykitRequest}")[0]
-const {doRoomAction,roomSnapshot,roomRole,tickRoom,roomWake,validRoomMessage,ROOM_TTL,PRESENCE_TTL,view}=new Function(source+';return {doRoomAction,roomSnapshot,roomRole,tickRoom,roomWake,validRoomMessage,ROOM_TTL,PRESENCE_TTL,view}')()
+const {doRoomAction,roomSnapshot,roomRole,tickRoom,roomWake,validRoomMessage,ROOM_TTL,PRESENCE_TTL,view,createLobby}=new Function(source+';return {doRoomAction,roomSnapshot,roomRole,tickRoom,roomWake,validRoomMessage,ROOM_TTL,PRESENCE_TTL,view,createLobby}')()
 const keys=['A','B','C','D','E','F'].map(k=>k.repeat(26))
 const base=1730000000000
 let now=base,room
@@ -54,7 +54,21 @@ assert.ok(room.g.revision>bid.state.rev)
 assert.equal(good(1,'sync').role,1)
 console.log('PASS: four managers, authenticated seat ownership, hidden cards, stale bids, persistence, server bid timer')
 
-host('reverse',{timer:15})
+// The disabled mode cannot be selected by a stale or custom client.
+for(const format of ['xi','quick']){
+ room=null;now=base
+ const denied=send(0,'host',{lobby:true,players:4,budget:250,options:{mode:'reverse',format}})
+ assert.match(denied.error,/temporarily unavailable/)
+ assert.equal(room,null)
+ const normal=host('classic',{format})
+ assert.equal(normal.state.settings.mode,'classic')
+ assert.equal(room.g.order.length,4*(format==='quick'?5:11))
+}
+console.log('PASS: reverse rooms disabled for new hosts; Classic XI and Quick Draft available')
+// Load a reverse room as it existed before the availability flag changed.
+host('classic',{timer:15})
+room.g=createLobby(4,250,{mode:'reverse',timer:15});room.g.linked=true
+room=JSON.parse(JSON.stringify(room))
 fill();good(0,'start')
 const firstUnlock=roomWake(room,now)
 assert.ok(firstUnlock>now&&firstUnlock<room.g.deadline)
