@@ -482,7 +482,7 @@ function action(g,role,m,now=Date.now()){
  }
  if(m.type==='simulate'){
   if(!roomHost(g,role)||g.phase==='market'||g.phase==='simulation'||g.log.length!==g.order.length)return 'Only the host can simulate after all XIs and transfers are complete.'
-  g.simulation=simulateMatches(g);g.phase='simulation';g.revision++;return
+  g.simulation=prepareMatchSimulation(g);g.phase='simulation';g.revision++;return
  }
  if(g.phase==='simulation'&&m.type!=='reset')return 'Restart the game for another auction.'
 
@@ -704,6 +704,16 @@ function matchFactors(a,b){
  const lambda=simClamp(1.4+components.reduce((sum,c)=>sum+c.value,0),.35,3.4)
  const control=simClamp((a.midfield-b.midfield)*.85+(a.mid-b.mid)*3+(a.chemistry-b.chemistry)*.09,-19,19)
  return {lambda,control,components}
+}
+// The room owns the squads and deterministic fixture seeds, not the expensive
+// animation. Every browser runs the same bundled engine with identical inputs.
+function prepareMatchSimulation(g,rng=Math.random){
+ const profiles=matchProfiles(g),fixtures=[];
+ for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++){
+  const seed=(Math.floor(rng()*4294967296)>>>0)||1;
+  fixtures.push({a,b,seed,factors:[matchFactors(profiles[a],profiles[b]).components,matchFactors(profiles[b],profiles[a]).components]});
+ }
+ return {version:3,engine:'hd2d-1',format:g.formation===QUICK_FORMATION?'Quick Draft':'Classic XI',profiles,fixtures};
 }
 function simulateMatches(g,rng=Math.random){
  const profiles=matchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]

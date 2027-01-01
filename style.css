@@ -2176,3 +2176,6 @@ body:has(#entry:not([hidden]) .lobbyWrap) .roomPresence{display:none}
 .quizShareActions{display:flex;align-items:stretch;gap:9px;flex-wrap:wrap}
 .quizShareActions button{flex:1;min-height:46px}
 .quizShareButton{min-height:48px}
+
+/* Match centre is isolated from the auction and preserves the approved HD-2D layout. */
+#entry:has(.hdMatchShell){max-width:1460px;width:100%;padding:4px 0 20px;min-height:0}.hdMatchShell{width:100%;min-width:0}.hdMatchActions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 8px}.hdMatchActions .flowSubmit{width:auto;margin:0}.hdMatchActions .wait{margin:0}

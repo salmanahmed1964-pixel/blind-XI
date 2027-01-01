@@ -268,7 +268,26 @@ function matchScorecard(f,index,league){
  const [a,b]=f.stats
  return `<div class="matchScorers"><div>${matchScorers(a.scorers)}</div><div>${matchScorers(b.scorers)}</div></div><details class="matchStats" ${!league||index===0?'open':''}><summary>Match scorecard</summary><div class="matchStatsBody">${matchStatRow('Possession',a.possession,b.possession,'%')}${matchStatRow('Shots',a.shots,b.shots)}${matchStatRow('Shots on target',a.onTarget,b.onTarget)}${matchStatRow('Expected goals (xG)',a.xg,b.xg,'',2)}${matchStatRow('Saves',a.saves,b.saves)}</div></details>`
 }
+function renderHDMatch(m){
+ const key=JSON.stringify([code,m.engine,m.fixtures.map(f=>[f.a,f.b,f.seed])]);
+ const current=$('#hdMatchFrame');
+ if(screen==='simulation'&&current?.dataset?.matchKey===key&&current.isConnected)return;
+ showEntry('<div class="hdMatchShell"><iframe id="hdMatchFrame" title="Blind XI match centre" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:1080px;border:0;display:block" scrolling="no"></iframe><div class="hdMatchActions"><button class="backAction" data-act="viewResults">← View auction results</button>'+(isHost()?'<button class="yellow flowSubmit" data-act="rematch">Rematch · same room →</button>':'<p class="wait">Waiting for the host to restart.</p>')+'</div></div>','simulation');
+ const frame=$('#hdMatchFrame');
+ if(!frame?.dataset)return;
+ frame.dataset.matchKey=key;
+ frame.onload=()=>frame.contentWindow?.postMessage({type:'blindxi-match-init',simulation:m},'*');
+ frame.srcdoc=matchViewDocument;
+}
+if(typeof window!=='undefined')window.addEventListener?.('message',event=>{
+ const frame=$('#hdMatchFrame');
+ if(screen!=='simulation'||!frame?.contentWindow||event.source!==frame.contentWindow||event.data?.type!=='blindxi-match-height')return;
+ const h=Number(event.data.height);
+ if(Number.isFinite(h)&&h>0)frame.style.height=Math.max(500,Math.min(12000,Math.ceil(h)))+'px';
+});
 function renderSimulation(){
+ if(state.simulation?.version===3){renderHDMatch(state.simulation);return}
+
  const m=state.simulation,teams=state.teams,host=isHost(),league=teams.length>2
  const winners=m.winners.map(i=>teams[i].name)
  const title=winners.length===1?winners[0]+' wins '+(league?'the league':'the match')+'!':league?'Shared title · '+winners.join(' & '):'It’s a draw!'
@@ -323,7 +342,7 @@ function renderGameResults(){
  const transfer=auction&&s.settings?.market?`<section class="lobbyPanel"><h2>Free-agent summary</h2>${marketSummaryMarkup(s)}</section>`:'' 
  showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted squad rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
  ${last}<div class="resultsGrid ${auction?'':'quizFinalGrid'}"><section class="lobbyPanel resultsStandings"><div class="panelTitle"><h2>${s.solo?'Your result':'Final standings'}</h2><span class="statusPill">${auction?s.formation:q.total+' rounds'}</span></div>${scoreRows}</section><div class="resultsSide">${auction&&recentSale&&!s.settings?.market?'<section class="lobbyPanel finalSalePanel"><h2>Final signing</h2>'+auctionSaleFeedback(recentSale)+saleCard(recentSale,true)+'</section>':''}${auction?`<section class="lobbyPanel awardsPanel"><h2>Post-match awards</h2><div class="awardsGrid">${awards.map(([ico,label,who,metric,desc])=>`<article class="awardCard"><span class="awardIcon">${icon(ico)}</span><h3>${label}</h3><strong>${esc(metric)}</strong><div class="awardNames">${who.map(name=>`<p>${esc(name)}</p>`).join('')}</div><small>${desc}</small></article>`).join('')}</div></section>`:''}${transfer}</div></div>
- <div class="resultsActions">${!auction&&!isSpectator()?'<button class="yellow flowSubmit quizShareButton" data-act="shareQuiz">Share my result ↗</button>':''}${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
+ <div class="resultsActions">${!auction&&!isSpectator()?'<button class="yellow flowSubmit quizShareButton" data-act="shareQuiz">Share my result ↗</button>':''}${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match simulation →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
  if(quizMode)playQuizReaction(q,fresh,true)
 }
 

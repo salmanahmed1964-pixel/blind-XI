@@ -384,11 +384,12 @@ for(const client of [powerHost,powerGuest]){
 assert.equal(await powerGuest.run("send('matchTactic',1,'counter')"),false)
 assert.ok(powerHost.nodes['#entry'].innerHTML.includes('Bargain Hunter'));assert.ok(powerGuest.nodes['#entry'].innerHTML.includes('Defensive Wall'));assert.equal(await powerGuest.run("send('simulate')"),false)
 assert.equal(await powerHost.run("send('simulate')"),true);await sync(powerGuest)
-assert.ok(powerHost.nodes['#entry'].innerHTML.includes('What decided the match'))
+assert.ok(powerHost.nodes['#entry'].innerHTML.includes('Blind XI match centre'))
 for(const client of [powerHost,powerGuest]){
- assert.ok(client.nodes['#entry'].innerHTML.includes('Match scorecard'))
- assert.ok(client.nodes['#entry'].innerHTML.includes('Shots on target'))
- assert.ok(client.nodes['#entry'].innerHTML.includes('Position fit'))
+ assert.ok(client.nodes['#entry'].innerHTML.includes('hdMatchFrame'))
+ assert.equal(client.run('state.simulation.version'),3)
+ assert.ok(client.run('state.simulation.fixtures.every(f=>Number.isInteger(f.seed)&&f.seed>0)'))
+ assert.ok(client.run('state.simulation.profiles.every(p=>p.roster.length===11)'))
  assert.ok(client.run('state.simulation.profiles.every(p=>!Object.hasOwn(p,"tactic"))'))
  assert.ok(client.run('state.simulation.fixtures.every(f=>f.factors.every(side=>side.length===4))'))
 }
