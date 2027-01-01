@@ -1,0 +1,61 @@
+// Curated modern-era additions; factual snapshot of selected senior spells and
+// completed milestones through the 2025/26 season (not live club assignments).
+// [slot, name, estimated peak rating, nation, known senior clubs, top-five leagues,
+//  milestone, second milestone, source key]. Sources: MODERN_PLAYER_SOURCES.md.
+// Club lists include selected loans for match chemistry, not Career Journey paths.
+const modernRecords=[
+ ["GK","Mike Maignan",90,"France","Lille|AC Milan","ligue1|seriea","Won Ligue 1 with Lille in 2020/21.","Selected as the goalkeeper in the EURO 2024 all-star XI.","maignan"],
+ ["GK","David Raya",87,"Spain","Blackburn Rovers|Brentford|Arsenal","premier","Won the Premier League Golden Glove in 2023/24.","Selected for Spain at EURO 2024.","raya"],
+ ["GK","Gregor Kobel",87,"Switzerland","Hoffenheim|Augsburg|VfB Stuttgart|Borussia Dortmund","bundesliga","Named in UEFA's 2023/24 Champions League best XI.","Reached the 2024 Champions League final with Dortmund.","kobel"],
+ ["GK","Giorgi Mamardashvili",85,"Georgia","Valencia","laliga","Made 29 saves at EURO 2024, the most at the tournament.","Represented a EURO finals debutant in 2024.","mamardashvili"],
+ ["GK","Unai Simón",87,"Spain","Athletic Club","laliga","Represented Spain at their victorious EURO 2024 campaign.","Won the 2023/24 Copa del Rey with Athletic Club.","simon"],
+ ["GK","Guglielmo Vicario",84,"Italy","Empoli|Tottenham Hotspur","seriea|premier","Joined Tottenham in 2023.","Selected for Italy at EURO 2024.","vicario"],
+ ["RB","Jules Koundé",88,"France","Bordeaux|Sevilla|Barcelona","ligue1|laliga","Joined Barcelona in 2022 from Sevilla.","Selected for France at EURO 2024.","kounde"],
+ ["RB","Denzel Dumfries",87,"Netherlands","PSV Eindhoven|Inter Milan","seriea","Scored twice in the first leg of a Champions League semi-final in 2025.","Selected for the Netherlands at EURO 2024.","dumfries"],
+ ["RB","Jeremie Frimpong",87,"Netherlands","Celtic|Bayer Leverkusen|Liverpool","bundesliga|premier","Won a domestic treble with Celtic in 2019/20.","Selected in the Bundesliga best XI in both 2022/23 and 2023/24.","frimpong"],
+ ["RB","Diogo Dalot",84,"Portugal","Porto|AC Milan|Manchester United","seriea|premier","Named Manchester United's players' player of the season in 2023/24.","Spent time on loan at AC Milan.","dalot"],
+ ["LB","Marc Cucurella",86,"Spain","Getafe|Brighton & Hove Albion|Chelsea","laliga|premier","Made UEFA's EURO 2024 team of the tournament.","Joined Chelsea from Brighton in 2022.","cucurella"],
+ ["LB","Federico Dimarco",88,"Italy","Inter Milan|Hellas Verona","seriea","Scored for Inter from roughly 56 metres in November 2023.","Was named in Italy's EURO 2024 squad.","dimarco"],
+ ["LB","Joško Gvardiol",88,"Croatia","Dinamo Zagreb|RB Leipzig|Manchester City","bundesliga|premier","Won two German Cups with RB Leipzig.","Joined Manchester City in the summer of 2023.","gvardiol"],
+ ["LB","Ian Maatsen",83,"Netherlands","Chelsea|Borussia Dortmund|Aston Villa","premier|bundesliga","Selected in UEFA's 2023/24 Champions League best XI.","Moved permanently to Aston Villa in June 2024.","maatsen"],
+ ["CB","Alessandro Bastoni",90,"Italy","Atalanta|Parma|Inter Milan","seriea","Named in UEFA's 2024/25 Champions League best XI.","Represented Italy at EURO 2024.","bastoni"],
+ ["CB","Ibrahima Konaté",87,"France","RB Leipzig|Liverpool","bundesliga|premier","Joined Liverpool from Leipzig in 2021.","Won the Premier League during his Liverpool spell.","konate"],
+ ["CB","Micky van de Ven",86,"Netherlands","Volendam|Wolfsburg|Tottenham Hotspur","bundesliga|premier","Joined Tottenham from Wolfsburg in 2023.","Was selected for the Netherlands at EURO 2024.","vandeven"],
+ ["CB","Nico Schlotterbeck",86,"Germany","Freiburg|Borussia Dortmund","bundesliga","Made his senior international debut in 2022.","Moved from Freiburg to Dortmund in 2022.","schlotterbeck"],
+ ["CB","Manuel Akanji",87,"Switzerland","Basel|Borussia Dortmund|Manchester City","bundesliga|premier","Won a league, cup and Champions League treble in 2022/23.","Made UEFA's EURO 2024 team of the tournament.","akanji"],
+ ["CB","Marc Guéhi",85,"England","Crystal Palace|Manchester City","premier","Selected for England at EURO 2024.","Joined Manchester City from Crystal Palace in January 2026.","guehi"],
+ ["CB","Willian Pacho",87,"Ecuador","Independiente del Valle|Royal Antwerp|Eintracht Frankfurt|Paris Saint-Germain","bundesliga|ligue1","Won the Ecuadorian league in 2021.","Moved from Frankfurt to Paris Saint-Germain in 2024.","pacho"],
+ ["CM","Jamal Musiala",90,"Germany","Bayern Munich","bundesliga","Finished joint top of the EURO 2024 goalscoring table with three goals.","Spent part of his youth development at Chelsea.","musiala"],
+ ["CM","Florian Wirtz",90,"Germany","Bayer Leverkusen|Liverpool","bundesliga|premier","Named Bundesliga player of the season for 2023/24.","Won Germany's league title without a defeat in 2023/24.","wirtz"],
+ ["CM","Nicolò Barella",90,"Italy","Cagliari|Como|Inter Milan","seriea","Won the European Championship with Italy in 2021.","Made the move to Inter in 2019.","barella"],
+ ["CM","Eduardo Camavinga",87,"France","Rennes|Real Madrid","ligue1|laliga","Moved to Madrid in 2021 after breaking through at Rennes.","Selected for France at EURO 2024.","camavinga"],
+ ["CM","Aurélien Tchouaméni",88,"France","Bordeaux|Monaco|Real Madrid","ligue1|laliga","Joined Real Madrid in 2022.","Selected for France's EURO 2024 squad.","tchouameni"],
+ ["CM","Dominik Szoboszlai",87,"Hungary","RB Leipzig|Liverpool","bundesliga|premier","Won the Premier League with Liverpool in 2024/25.","Moved to Anfield from Leipzig in 2023.","szoboszlai"],
+ ["CM","Fabián Ruiz",88,"Spain","Real Betis|Elche|Napoli|Paris Saint-Germain","laliga|seriea|ligue1","Won the Italian Cup in 2020.","Made UEFA's EURO 2024 team of the tournament.","fabian"],
+ ["CM","Alexis Mac Allister",89,"Argentina","Brighton & Hove Albion|Liverpool","premier","Won the 2022 World Cup.","Moved to Liverpool from Brighton in 2023.","macallister"],
+ ["CM","Moisés Caicedo",88,"Ecuador","Brighton & Hove Albion|Chelsea","premier","Named Chelsea men's player of the season for 2024/25.","Completed a move from Brighton to Chelsea in 2023.","caicedo"],
+ ["CM","João Neves",86,"Portugal","Benfica|Paris Saint-Germain","ligue1","Won the UEFA Youth League in 2022.","Joined Paris Saint-Germain after EURO 2024.","neves"],
+ ["RW","Cole Palmer",90,"England","Manchester City|Chelsea","premier","Voted Chelsea's player of the season in his first year there.","Moved from Manchester City in September 2023.","palmer"],
+ ["RW","Jarrod Bowen",85,"England","Hull City|West Ham United","premier","Scored West Ham's winning goal in the 2023 Conference League final.","Selected for England at EURO 2024.","bowen"],
+ ["RW","Arda Güler",84,"Türkiye","Fenerbahçe|Real Madrid","laliga","Was selected for Türkiye at EURO 2024.","Joined Real Madrid in 2023 as a teenager.","guler"],
+ ["RW","Ferran Torres",85,"Spain","Valencia|Manchester City|Barcelona","laliga|premier","Joined Barcelona from Manchester City in December 2021.","Selected for Spain at EURO 2024.","ferran"],
+ ["RW","Phil Foden",91,"England","Manchester City","premier","Won the Premier League player of the season award in 2023/24.","Picked for UEFA's 2023/24 Champions League best XI.","foden"],
+ ["RW","Savinho",84,"Brazil","Girona|Manchester City","laliga|premier","Made his City debut in the 2024 Community Shield.","Spent 2023/24 on loan at Girona.","savinho"],
+ ["LW","Nico Williams",88,"Spain","Athletic Club","laliga","Opened the scoring in the EURO 2024 final.","Was crucial to Athletic Club's 2024 Copa del Rey triumph.","nico"],
+ ["LW","Bradley Barcola",86,"France","Lyon|Paris Saint-Germain","ligue1","Made his professional debut in the Europa League against Sparta Prague.","Selected for France at EURO 2024.","barcola"],
+ ["LW","Jérémy Doku",86,"Belgium","Anderlecht|Rennes|Manchester City","ligue1|premier","Completed more successful dribbles than anyone at EURO 2024.","Made his professional debut aged sixteen.","doku"],
+ ["LW","Désiré Doué",88,"France","Rennes|Paris Saint-Germain","ligue1","Scored twice in the 2025 Champions League final as a teenager.","Made his move from Rennes to Paris Saint-Germain in August 2024.","doue"],
+ ["LW","Cody Gakpo",87,"Netherlands","PSV Eindhoven|Liverpool","premier","Finished joint top of the EURO 2024 goalscoring table with three goals.","Joined Liverpool from PSV Eindhoven in January 2023.","gakpo"],
+ ["LW","Ademola Lookman",88,"Nigeria","Everton|RB Leipzig|Atalanta","premier|bundesliga|seriea","Scored a hat-trick in the 2024 Europa League final.","Scored on his Premier League debut against Manchester City.","lookman"],
+ ["ST","Ollie Watkins",87,"England","Exeter City|Brentford|Aston Villa","premier","Led the Premier League in assists in 2023/24.","Joined Aston Villa from Brentford in 2020.","watkins"],
+ ["ST","Rasmus Højlund",84,"Denmark","Atalanta|Manchester United|Napoli","seriea|premier","Signed for Manchester United from Atalanta in 2023.","Selected for Denmark at EURO 2024.","hojlund"],
+ ["ST","Benjamin Šeško",86,"Slovenia","Red Bull Salzburg|RB Leipzig|Manchester United","bundesliga|premier","Joined Leipzig from Salzburg in the summer of 2023.","Represented Slovenia at EURO 2024.","sesko"],
+ ["ST","Loïs Openda",86,"Belgium","Lens|RB Leipzig","ligue1|bundesliga","Scored 24 goals in the Bundesliga in 2023/24.","Joined Leipzig from Lens in 2023.","openda"],
+ ["ST","Artem Dovbyk",85,"Ukraine","Girona","laliga","Named La Liga player of the month for December 2023.","Selected for Ukraine at EURO 2024.","dovbyk"],
+ ["ST","Serhou Guirassy",87,"Guinea","VfB Stuttgart|Borussia Dortmund","bundesliga","Finished joint top of the 2024/25 Champions League scoring chart with thirteen goals.","Scored 28 goals in 28 Bundesliga games in 2023/24.","guirassy"],
+ ["ST","Endrick",83,"Brazil","Palmeiras|Real Madrid","laliga","Won two Brazilian league titles before moving to Europe.","Joined Real Madrid in 2024.","endrick"]
+]
+export const modernPlayers=modernRecords.map(([pos,name,rating,nation,clubs,leagues,achievement,milestone])=>[pos,name,rating,"Represented "+nation+" at senior level.","Played for "+clubs.split('|').join(' and ')+".",achievement,'modern',rating>=88?'great':'solid'])
+export const modernLeagues=Object.fromEntries(['premier','laliga','seriea','bundesliga','ligue1'].map(l=>[l,modernRecords.filter(r=>r[5].split('|').includes(l)).map(r=>r[1])]))
+export const modernMatchData=modernRecords.map(r=>[r[1],r[3],r[4]])
+export const modernHintBank=Object.fromEntries(modernRecords.map(r=>[r[1],[[1,'milestone',r[7]],[2,'achievement',r[6]]]]))

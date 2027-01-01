@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {createLobby,view,action,advanceClock,pool,eligibleFormations} from './dist/engine.mjs'
 const readyAll=g=>g.teams.forEach((_,i)=>assert.equal(action(g,i||-1,{type:'lobbyReady',name:String(view(g).lobby.epoch),amount:1,present:g.teams.map(()=>true)}),undefined))
 const go=(g,role,type,params={},now=100000)=>action(g,role,{type,rev:g.revision,ready:true,present:g.teams.map(()=>true),...params},now)
-assert.equal(pool.length,248)
+assert.equal(pool.length,298)
 assert.equal(new Set(pool.map(p=>p[1])).size,pool.length)
 for(const count of [2,3,4]){
  const g=createLobby(count,100,{gameMode:'career-journey'})
@@ -77,8 +77,8 @@ for(const count of [2,3,4]){
  assert.equal(go(g,-1,'simulate'),undefined)
  const sim=view(g).simulation
  assert.equal(sim.fixtures.length,count*(count-1)/2)
- assert.equal(sim.profiles.length,count);assert.equal(sim.table.length,count);assert.ok(sim.profiles.every(p=>!Object.hasOwn(p,'tactic')));assert.ok(sim.fixtures.every(f=>f.stats.length===2))
- assert.ok(sim.fixtures.every(f=>Number.isFinite(f.xa)&&Number.isFinite(f.xb)&&f.reasons.length))
+ assert.equal(sim.profiles.length,count);assert.equal(sim.version,3);assert.ok(sim.profiles.every(p=>!Object.hasOwn(p,'tactic')));assert.ok(sim.fixtures.every(f=>Number.isInteger(f.seed)&&f.factors.length===2))
+ assert.ok(sim.fixtures.every(f=>f.factors.every(side=>side.length===4&&side.every(c=>Number.isFinite(c.value)))))
  assert.ok(sim.profiles.every(p=>p.chemistry>=0&&p.chemistry<=100))
  assert.deepEqual(view(g).teams.map(t=>t.players.map(p=>p.name)),before)
  assert.deepEqual(view(g,1).simulation,sim)
@@ -86,4 +86,5 @@ for(const count of [2,3,4]){
  assert.equal(go(g,-1,'reset'),undefined);assert.equal(view(g).simulation,null);assert.ok(!Object.hasOwn(view(g,-1),'matchTacticsReady'))
  assert.equal(view(g,-1).power,undefined)
 }
-console.log('PASS: 248 unique players; 2–4-player career race, progressive clues, private guesses, stale/duplicate attempts, exact first winner, timeout/rematch; private cards, bonus/refund, free-agent market, shared match/league simulations, host-only and reset')
+console.log('PASS: 298 unique players; 2–4-player career race, progressive clues, private guesses, stale/duplicate attempts, exact first winner, timeout/rematch; private cards, bonus/refund, free-agent market, shared match/league simulations, host-only and reset')
+

@@ -152,6 +152,7 @@ function resumeHostRoom(){enter(home,true,{},true).catch(e=>joinScreen(home,e.me
 function transportCancel(){soloGame=null;session++;clearTimeout(clock);if(typeof partyStop==='function')partyStop();online=false;state=null;roomVersion=-1}
 async function transportHost(n,b,options={}){
  if(!hostingModeAllowed(options))throw Error(REVERSE_UNAVAILABLE)
+ options=roomRotation(options)
  home=keep('home',random(4));await enter(home,true,{players:n,budget:b,lobby:true,options},true)
 }
 async function transportJoin(v,watch=false){await enter(v,v===home,{watch},true)}

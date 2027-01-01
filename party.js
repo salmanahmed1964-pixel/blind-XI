@@ -1,3 +1,22 @@
+// Compact, bounded history uses publicly revealed player names only. It is
+// advisory, never a roster restriction and never includes unrevealed lots.
+const RECENT_PLAYER_LIMIT=96
+function playerHistoryId(name){
+ let h=2166136261
+ for(const c of String(name).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'')){h=Math.imul(h^c.charCodeAt(0),16777619)}
+ return (h>>>0).toString(16).padStart(8,'0')
+}
+function cleanRecent(value){
+ const items=typeof value==='string'&&value.length<=RECENT_PLAYER_LIMIT*9?value.split('.'):Array.isArray(value)?value.slice(-RECENT_PLAYER_LIMIT):[]
+ return [...new Set(items.filter(x=>typeof x==='string'&&/^[a-f0-9]{8}$/.test(x)))].slice(-RECENT_PLAYER_LIMIT)
+}
+function mergeRecent(previous,ids=[]){
+ const next=cleanRecent(ids),set=new Set(next)
+ return cleanRecent(cleanRecent(previous).filter(id=>!set.has(id)).concat(next))
+}
+// Shared between all transports and the local solo game.
+const JOURNEY_TIMER_CHOICES=[0,30,45,60,90]
+function normalizeJourneyTimer(value){return JOURNEY_TIMER_CHOICES.includes(value)?value:0}
 // Room moderator identity is independent of the original network owner (role -1).
 function roomHost(g,role){
  return role===-1?!(g.hostSeat>0):!!g.duel&&role>0&&role===g.hostSeat
@@ -189,9 +208,9 @@ function shootoutAction(g,role,m){
  }
  g.revision++
 }
-function createSoloQuiz(mode,now=Date.now()){
+function createSoloQuiz(mode,now=Date.now(),options={}){
  if(!['higher-lower','career-journey'].includes(mode))return null
- const g={teams:['You'],solo:true,gameMode:mode,revision:0,budget:100,started:false,lobbyEnabled:false,linked:false,partySerial:Math.floor(Math.random()*1000000000)}
+ const g={teams:['You'],solo:true,gameMode:mode,revision:0,budget:100,started:false,lobbyEnabled:false,linked:false,partySerial:Math.floor(Math.random()*1000000000),journeyTimer:normalizeJourneyTimer(options.journeyTimer),journeyRecent:cleanRecent(options.recentPlayers)}
  if(mode==='higher-lower')startQuiz(g,now);else startJourney(g,now)
  return g
 }
@@ -307,20 +326,46 @@ function journeyMatches(p,input){
   return d<=best&&d<=limit(k)
  }))
 }
-function journeyQuestions(){
+function journeyQuestions(recent=[]){
  const list=journeys.map(([name,nation,position,clubs,aliases])=>({name,nation,position,clubs:clubs.split('|'),aliases:aliases.split('|')}))
- const long=shuffled(list.filter(p=>p.clubs.length>=4)).slice(0,7),short=shuffled(list.filter(p=>p.clubs.length<=3)).slice(0,3)
- return long.concat(short)
+ const rank=new Map(cleanRecent(recent).map((id,i)=>[id,i+1]))
+ // Preserve the 7 long, 3 short structure while targeting a 5/5 generation mix
+ // and preferring players not revealed in recent games. No duplicate questions.
+ const choose=(group,n,modernTarget)=>{
+  const ordered=shuffled(group).sort((a,b)=>(rank.get(playerHistoryId(a.name))||0)-(rank.get(playerHistoryId(b.name))||0))
+  const modern=ordered.filter(p=>journeyModern.has(p.name)),classic=ordered.filter(p=>!journeyModern.has(p.name))
+  const pick=modern.slice(0,modernTarget).concat(classic.slice(0,n-modernTarget))
+  if(pick.length<n)pick.push(...ordered.filter(p=>!pick.includes(p)).slice(0,n-pick.length))
+  return shuffled(pick)
+ }
+ const longModern=Math.random()<.5?3:4
+ return choose(list.filter(p=>p.clubs.length>=4),7,longModern).concat(choose(list.filter(p=>p.clubs.length<=3),3,5-longModern))
 }
 const JOURNEY_STEP=6500,JOURNEY_LAST=12000
+function journeyDurations(g,p){
+ const extra=p.clubs.length<=3&&!!journeyHardHints[p.name],count=p.clubs.length+Number(extra)
+ const timer=normalizeJourneyTimer(g.journeyTimer)
+ if(!timer)return Array.from({length:count},(_,i)=>i===count-1?(extra?JOURNEY_LAST-JOURNEY_STEP:JOURNEY_LAST):JOURNEY_STEP)
+ // Fixed time per question, not per club. All clues get a share of the
+ // selected duration and the final complete clue receives a double window.
+ const step=Math.floor(timer*1000/(count+1))
+ return Array.from({length:count},(_,i)=>i===count-1?timer*1000-step*(count-1):step)
+}
+function journeyStageDuration(g,j){
+ const p=j.questions[j.round],durations=journeyDurations(g,p)
+ return durations[j.hintShown?p.clubs.length:j.shown-1]
+}
 function journeyRound(g,now){
  const j=g.journey
  j.phase='guess';j.shown=1;j.hintShown=false;j.winner=null;j.lastAttempts=g.teams.map(()=>0);j.wrong=g.teams.map(()=>0)
- j.deadline=now+(j.questions[j.round].clubs.length===1&&!journeyHardHints[j.questions[j.round].name]?JOURNEY_LAST:JOURNEY_STEP)
+ j.deadline=now+journeyStageDuration(g,j)
+ j.roundDeadline=now+journeyDurations(g,j.questions[j.round]).reduce((a,b)=>a+b,0)
+ // Mark only the current question, never future unrevealed questions.
+ g.journeyRecent=mergeRecent(g.journeyRecent,[playerHistoryId(j.questions[j.round].name)])
 }
 function startJourney(g,now){
  g.phase='journey';g.started=true;g.shootout=null
- g.journey={id:partyId(g),questions:journeyQuestions(),round:0,scores:g.teams.map(()=>0),history:[]}
+ g.journey={id:partyId(g),questions:journeyQuestions(g.journeyRecent),round:0,scores:g.teams.map(()=>0),history:[]}
  journeyRound(g,now)
 }
 function endJourneyRound(g,winner=null){
@@ -334,15 +379,15 @@ function journeyClock(g,now){
  if(g.phase!=='journey'||!j||j.phase!=='guess'||now<j.deadline)return false
  const p=j.questions[j.round]
  while(j.phase==='guess'&&now>=j.deadline){
-  if(j.shown<p.clubs.length){j.shown++;j.deadline+=j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP}
-  else if(!j.hintShown&&p.clubs.length<=3&&journeyHardHints[p.name]){j.hintShown=true;j.deadline+=JOURNEY_LAST-JOURNEY_STEP}
+  if(j.shown<p.clubs.length){j.shown++;j.deadline+=journeyStageDuration(g,j)}
+  else if(!j.hintShown&&p.clubs.length<=3&&journeyHardHints[p.name]){j.hintShown=true;j.deadline+=journeyStageDuration(g,j)}
   else endJourneyRound(g)
  }
  g.revision++;return true
 }
 function journeyRoomView(g,role){
  const j=g.journey,me=partySeat(role),p=j?.questions[j.round],live=j?.phase==='guess'
- return {...roomMeta(g),gameMode:'career-journey',phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),chat:roomChatView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:j.hintShown?JOURNEY_LAST-JOURNEY_STEP:j.shown===p.clubs.length&&!journeyHardHints[p.name]?JOURNEY_LAST:JOURNEY_STEP,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{}),...(j.phase==='finished'?{history:(j.history||[]).map(r=>({...r}))}:{})}:null}
+ return {...roomMeta(g),gameMode:'career-journey',journeyTimer:normalizeJourneyTimer(g.journeyTimer),phase:g.phase,teams:g.teams.map((name,i)=>({name,score:j?.scores[i]||0})),duel:true,linked:g.linked,solo:!!g.solo,lobbyEnabled:!g.solo,rev:g.revision,budget:g.budget,started:g.started,serverNow:Date.now(),lobby:lobbyView(g),chat:roomChatView(g),shootout:g.phase==='lobby'?shootoutView(g):null,journey:j?{id:j.id,round:j.round+1,total:j.questions.length,phase:j.phase,scores:j.scores.slice(),shown:j.shown,clubCount:p.clubs.length,clubs:live?p.clubs.slice(0,j.shown):p.clubs.slice(),nation:p.nation,position:p.position,hardHint:!live||j.hintShown?journeyHardHints[p.name]||null:null,finalCluePending:p.clubs.length<=3&&j.shown===p.clubs.length&&!j.hintShown&&!!journeyHardHints[p.name],deadline:j.deadline,duration:journeyStageDuration(g,j),roundDeadline:j.roundDeadline||null,wrong:j.wrong[me]||0,retryAt:j.lastAttempts[me]?j.lastAttempts[me]+1800:0,...(!live?{answer:p.name,winner:j.winner}:{}),...(j.phase==='finished'?{history:(j.history||[]).map(r=>({...r}))}:{})}:null}
 }
 function journeyAction(g,role,m,now){
  const me=partySeat(role),j=g.journey

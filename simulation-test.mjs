@@ -63,4 +63,4 @@ for(const n of [2,3,4])for(const formation of ['4-3-3','4-4-2','4-2-4','4-5-1','
   assert.equal(sim.table.reduce((sum,t)=>sum+t.gf-t.ga,0),0)
  }
 }
-console.log('PASS: 248 player records; club and nation links, position suitability, legacy tactics ignored, formation effects, scorecard consistency, 2–4 managers, six formations; 90 vs 87:',{wins,upsets,draws})
+console.log('PASS: '+pool.length+' player records; club and nation links, position suitability, legacy tactics ignored, formation effects, scorecard consistency, 2–4 managers, six formations; 90 vs 87:',{wins,upsets,draws})

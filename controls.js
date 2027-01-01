@@ -266,6 +266,7 @@ function center(){
  </div>${!done?powerMarkup():''}${reactionsDock()}</div></section>`
 }
 function render(s){
+ if(typeof rememberRevealed==='function')rememberRevealed(s)
  const priorScreen=screen,fromLobby=screen==='lobby'&&['auction','quiz','journey'].includes(s.phase)
  const sameGame=state&&state.rev===s.rev&&state.phase===s.phase
  const chatOnly=sameGame&&chatSequence(state)!==chatSequence(s)

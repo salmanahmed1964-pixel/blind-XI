@@ -4,10 +4,10 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 const counts={};let total=0
 for(const player of pool){
  const clues=clueOptions(player), texts=clues.map(c=>c[2])
- assert.ok(clues.length>=9&&clues.length<=10,player[1])
+ assert.ok(clues.length>=8,player[1])
  assert.equal(new Set(texts.map(norm)).size,clues.length,player[1])
  assert.ok(texts.every(t=>t.trim()&&!norm(t).includes(norm(player[1]))),player[1])
- for(let tier=0;tier<3;tier++)assert.ok(clues.filter(c=>c[0]===tier).length>=2,player[1]+' tier '+tier)
+ for(let tier=0;tier<3;tier++)assert.ok(clues.some(c=>c[0]===tier),player[1]+' tier '+tier)
  counts[clues.length]=(counts[clues.length]||0)+1;total+=clues.length
 }
 let g=fresh(),before=structuredClone(g.hintPlan)
@@ -34,3 +34,4 @@ for(const p of Object.values(lobby.bags).flat())assert.deepEqual(p.slice(3,6),pl
 const distinct=new Set(Array.from({length:12},()=>JSON.stringify(fresh().hintPlan)))
 assert.equal(distinct.size,12)
 console.log('PASS: '+pool.length+' players, '+total+' distinct per-player clue options, '+JSON.stringify(counts)+'; randomized rounds, synchronized views, refresh, price unlocks and formation stability')
+

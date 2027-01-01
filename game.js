@@ -86,29 +86,96 @@ function effectiveRating(player){
 }
 
 // The original three clues remain part of each player's expanded bank.
-// Choose once on the host, never in view(): guests, reconnects and power
-// cards must all see the exact same clues for the current lot.
+// Choose once at room creation; never reroll in view() or on reconnect.
+const leagueKeys=['premier','laliga','seriea','bundesliga','ligue1']
+const leagueMembership=Object.fromEntries(leagueKeys.map(l=>[l,new Set(leaguePlayers[l].split('|').concat(expansionLeagues[l]||[],modernLeagues[l]||[]))]))
+const clueCache=new Map()
+const clueTextKey=s=>String(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 function clueOptions(p){
- const original=[[0,'bio',p[3]],[1,'club',p[4]],[2,'honour',p[5]]]
+ if(clueCache.has(p[1]))return clueCache.get(p[1])
+ if(typeof hintIndex!=='undefined'&&hintIndex[p[1]]){const options=hintIndex[p[1]].map(entry=>entry[0]);clueCache.set(p[1],options);return options}
+ const career=matchCareer.get(p[1]),clubs=[...(career?.clubs||[])],leagues=leagueKeys.filter(l=>leagueMembership[l].has(p[1]))
+ const leagueText=l=>['premier','bundesliga'].includes(l)?'the '+leagueNames[l]:leagueNames[l]
+ const original=[[0,'bio',p[3]],[1,'club',p[4]],[2,'honour',p[5]]],generated=[]
+ if(career?.nation)generated.push([0,'nation','Represented '+career.nation+' internationally.',{nation:career.nation}])
+ for(const l of leagues){
+  generated.push([0,'league','Has played in '+leagueText(l)+'.',{leagues:[l]}])
+  if(career?.nation)generated.push([1,'league','Represented '+career.nation+' and played in '+leagueText(l)+'.',{nation:career.nation,leagues:[l]}])
+ }
+ // Only positive facts from selected known club spells: absence is not a claim.
+ for(const club of clubs)generated.push([1,'club','Played senior football for '+club+'.',{clubs:[club]}])
+ for(let i=0;i<leagues.length;i++)for(let j=i+1;j<leagues.length;j++)generated.push([1,'league','Has played in both '+leagueText(leagues[i])+' and '+leagueText(leagues[j])+'.',{leagues:[leagues[i],leagues[j]]}])
+ if(clubs.length>1)generated.push([2,'club','Played for both '+clubs[0]+' and '+clubs.at(-1)+'.',{clubs:[clubs[0],clubs.at(-1)]}])
  const seen=new Set()
- return original.concat(hintBank[p[1]]||[]).filter(c=>{
-  if(!c[2]||seen.has(c[2]))return false
-  seen.add(c[2]);return true
+ const options=original.concat(hintBank[p[1]]||[],modernHintBank[p[1]]||[],generated).filter(c=>{
+  const key=clueTextKey(c[2]);if(!key||seen.has(key))return false
+  seen.add(key);return true
  })
+ clueCache.set(p[1],options);return options
 }
-function clueSubject(group){
- return ['worldcup','shirt','international','goals'].includes(group)?'international':group==='trophy'?'honour':group
+function clueSubject(group,text=''){
+ if(['worldcup','shirt','international','goals','nation'].includes(group))return 'international'
+ if(group==='bio'&&/\b(represented|international|squad)\b/i.test(text))return 'international'
+ if(group==='milestone'){
+  if(/\b(joined|moved|transferred|loan|signed|played for|transfer)\b/i.test(text))return 'club'
+  if(/\b(EURO|World Cup|national team|senior international)\b/i.test(text))return 'international'
+  if(/\b(won|winner|title|award|final|best XI|scored|goals|named|voted|trophy|champion)\b/i.test(text))return 'honour'
+ }
+ return ['trophy','achievement'].includes(group)?'honour':group
 }
-function drawPlayerHints(p,plan,previous){
+const evidenceCache=new Map()
+function clueEvidence(p,c){
+ const key=p[1]+'\n'+c[2]
+ if(evidenceCache.has(key))return evidenceCache.get(key)
+ if(typeof hintIndex!=='undefined'&&hintIndex[p[1]]){const entry=hintIndex[p[1]].find(e=>e[0][2]===c[2]);if(entry){const matching=entry[1]===null?null:new Set(entry[1].map(i=>pool[i][1]));evidenceCache.set(key,matching);return matching}}
+ const career=matchCareer.get(p[1]),text=clueTextKey(c[2]),explicit=c[3]
+ let facts=explicit
+ if(!facts){
+  const clubs=[...(career?.clubs||[])].filter(club=>{const k=clueTextKey(club);return k.length>=4&&(' '+text+' ').includes(' '+k+' ')})
+  const country=career?.nation&&clueTextKey(career.nation)
+  const nation=country&&(' '+text+' ').includes(' '+country+' ')&&/\b(represented|squad|international|born|debut)\b/.test(text)?career.nation:null
+  const leagues=leagueKeys.filter(l=>leagueMembership[l].has(p[1])&&text.includes(clueTextKey(leagueNames[l])))
+  if(clubs.length||nation||leagues.length)facts={clubs,nation,leagues}
+ }
+ // Only backed predicates can eliminate candidates. Narrative milestones are
+ // deliberately treated as estimates, not claims about unknown careers.
+ const matching=facts?new Set(pool.filter(other=>{
+  if(other[0]!==p[0])return false
+  const meta=matchCareer.get(other[1])
+  return (!facts.nation||meta?.nation===facts.nation)&&(!facts.clubs?.length||facts.clubs.every(club=>meta?.clubs.has(club)))&&(!facts.leagues?.length||facts.leagues.every(l=>leagueMembership[l].has(other[1])))
+ }).map(other=>other[1])):null
+ if(matching)matching.add(p[1])
+ evidenceCache.set(key,matching);return matching
+}
+function drawPlayerHints(p,plan,previous,eligible=byPos[p[0]],usedText=new Map()){
  const options=clueOptions(p),picked=[],subjects=new Set(),prior=previous?.[p[1]]||[]
+ let remaining=eligible.map(q=>q[1]),initial=remaining.length
+ const usedFacts=new Set()
  for(let tier=0;tier<3;tier++){
-  let choices=options.map((c,i)=>({c,i})).filter(x=>x.c[0]===tier)
-  const unused=choices.filter(x=>!prior.includes(x.c[2]))
-  if(unused.length)choices=unused
-  const varied=choices.filter(x=>!subjects.has(clueSubject(x.c[1])))
-  if(varied.length)choices=varied
-  const choice=choices[Math.floor(Math.random()*choices.length)].c
-  picked.push(choice[2]);subjects.add(clueSubject(choice[1]))
+  const target=tier===0?Math.max(3,initial*.5):tier===1?Math.max(2,initial*.22):Math.max(1,initial*.07)
+  let choices=options.filter(c=>!picked.includes(c[2]))
+  const fresh=choices.filter(c=>!prior.slice(-3).includes(c[2]));if(fresh.length)choices=fresh
+  // Prefer different topics even when the bank has imperfect tier labels.
+  const diverse=choices.filter(c=>!subjects.has(clueSubject(c[1],c[2])))
+  if(diverse.length)choices=diverse
+  const scored=choices.map(c=>{
+   const support=clueEvidence(p,c),matches=support?remaining.filter(n=>support.has(n)):remaining
+   const subject=clueSubject(c[1],c[2]),actual=support?matches.length:Math.max(1,remaining.length*[.67,.4,.18][c[0]])
+   const signature=support?[...support].sort().join('|'):null
+   let cost=Math.abs(Math.log(Math.max(1,actual)/Math.max(1,Math.min(target,remaining.length))))+Math.abs(c[0]-tier)*.24
+   if(!support)cost+=tier===0?.6:.2
+   if(tier===0&&initial>=6&&actual<3)cost+=3
+   if(support&&matches.length===remaining.length&&remaining.length>2)cost+=.7
+   if(signature&&usedFacts.has(signature))cost+=2
+   cost+=Math.min(3.2,1.9*Math.log2(1+(usedText.get(clueTextKey(c[2]))||0)))
+   if(prior.includes(c[2]))cost+=1.8+2.8*(prior.indexOf(c[2])+1)/prior.length
+   if(subject==='club'&&subjects.has('league')||subject==='league'&&subjects.has('club'))cost+=.32
+   // Tie-breaking adds variation without letting a poorly ranked clue win.
+   return {c,support,matches,signature,cost:cost+Math.random()*.38}
+  }).sort((a,b)=>a.cost-b.cost)
+  const choice=scored[0]
+  picked.push(choice.c[2]);const key=clueTextKey(choice.c[2]);usedText.set(key,(usedText.get(key)||0)+1);subjects.add(clueSubject(choice.c[1],choice.c[2]))
+  if(choice.support){remaining=choice.matches;usedFacts.add(choice.signature)}
  }
  plan[p[1]]=picked
  return [p[0],p[1],p[2],...picked,p[6],p[7]]
@@ -117,7 +184,7 @@ const byName=new Map(pool.map(p=>[p[1],p]))
 const byPos=Object.fromEntries(Object.keys(names).map(pos=>[pos,pool.filter(p=>p[0]===pos)]))
 function poolFor(options){
  const o=normalizeOptions(options)
- const league=o.league==='all'?null:new Set(leaguePlayers[o.league].split('|').concat(expansionLeagues[o.league]||[]))
+ const league=o.league==='all'?null:leagueMembership[o.league]
  return pool.filter(p=>(o.era==='all'||p[6]===o.era)&&(!o.legends||p[7]==='legend')&&(!league||league.has(p[1])))
 }
 function filtered(o){return o&&(o.era!=='all'||o.legends||o.league!=='all')}
@@ -146,48 +213,100 @@ function balanced(players,size=11){
  const n=players.length/size
  return modern>=4*n&&modern<=7*n&&groups.legend>=Math.ceil(2.5*n)&&groups.legend<=6*n&&groups.great>=Math.ceil(2.5*n)&&groups.solid>=n
 }
-function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={},previousHints=null,keepHints=false){
+function auctionHistory(g){
+ const recent=cleanRecent(g?.recentPlayers)
+ if(!g||g.phase==='lobby')return recent
+ const current=g.order?.[g.log?.length-Number(g.sold)]
+ const name=g.bags?.[current]?.[0]?.[1]
+ return mergeRecent(recent,[...(g.log||[]).map(p=>playerHistoryId(p.name)),...(name?[playerHistoryId(name)]:[])])
+}
+function auctionHintHistory(g){
+ const history={...(g?.hintHistory||{})}
+ if(!g||g.phase==='lobby')return history
+ const current=g.order?.[g.log?.length-Number(g.sold)],name=g.bags?.[current]?.[0]?.[1]
+ const namesSeen=new Set([...(g.log||[]).map(p=>playerHistoryId(p.name)),...(g.exposedPlayers||[]),...(name?[playerHistoryId(name)]:[])])
+ const keep=new Set(auctionHistory(g));for(const name of Object.keys(history))if(!keep.has(playerHistoryId(name)))delete history[name]
+ for(const name of Object.keys(g.hintPlan||{}))if(namesSeen.has(playerHistoryId(name))){
+  history[name]=[...(history[name]||[]).filter(h=>!g.hintPlan[name].includes(h)),...g.hintPlan[name]].slice(-9)
+ }
+ return history
+}
+function fresh(teams=['Team Alpha','Team Bravo'],duel=false,budget=100,formation='4-3-3',lobby=false,options={},previousHints=null,keepHints=false,previousGame=null){
  budget=Math.max(MIN_BUDGET,Math.min(MAX_BUDGET,budget))
  const settings=normalizeOptions(options),eligible=eligibleFormations(teams.length,settings)
  if(!eligible.includes(formation))formation=eligible[0]||(settings.format==='quick'?QUICK_FORMATION:'4-3-3')
- const hintPlan={},candidates=poolFor(settings).map(p=>{
-  const prior=previousHints?.[p[1]]
-  if(keepHints&&Array.isArray(prior)&&prior.length===3){
-   hintPlan[p[1]]=prior.slice()
-   return [p[0],p[1],p[2],...prior,p[6],p[7]]
-  }
-  return drawPlayerHints(p,hintPlan,previousHints)
- })
+ const hintPlan={},eligiblePool=poolFor(settings),recentPlayers=previousGame?auctionHistory(previousGame):cleanRecent(options.recentPlayers),
+  hintHistory=previousGame?auctionHintHistory(previousGame):{},candidates=eligiblePool
  const available=Object.fromEntries(Object.keys(names).map(pos=>[pos,candidates.filter(p=>p[0]===pos)]))
  const shape=formationLayout(formation)
- const g={teams,hintPlan,bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*shape.length},(_,i)=>i)).slice(0,Math.ceil(teams.length*shape.length/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,marketDeadline:0,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
+ const g={teams,hintPlan,hintHistory,recentPlayers,exposedPlayers:[],bags:{},order:[],log:[],bids:[],sold:false,revision:0,revealed:1,legacy:false,duel,linked:false,passed:null,opener:0,cursor:null,budget,started:false,formation,phase:lobby?'lobby':'auction',lobbyEnabled:lobby,settings,forcedPassUsed:teams.map(()=>0),wildcards:teams.map(()=>false),mysteryLots:settings.mystery?shuffled(Array.from({length:teams.length*shape.length},(_,i)=>i)).slice(0,Math.ceil(teams.length*shape.length/5)):[],deadline:0,pausedAt:null,reverse:null,marketVersion:null,marketCandidates:[],marketSignings:[],marketPlayers:null,marketCash:null,marketAllowance:null,marketOrder:[],marketLocked:[],marketTurn:null,marketDeadline:0,offers:[],trades:[],powerCards:null,powerBonus:null,protectedPlayers:[],simulation:null,kits:teams.map((_,i)=>i),reactionSeq:0,reactions:[]}
  if(lobby)resetLobbyRound(g)
- // Each manager gets one full formation's worth of lots. Check the actual draw, not the full pool.
- for(let trial=0;trial<600;trial++){
-  for(let pos in names)g.bags[pos]=shuffled(available[pos])
+ // Build a rotation-aware draw. Position counts remain fixed and recent
+ // players are only reused if necessary to fill a position or balance the eras.
+ const recentRank=new Map(recentPlayers.map((id,i)=>[id,i+1]))
+ const rankByName=new Map(candidates.map(p=>[p[1],recentRank.get(playerHistoryId(p[1]))||0]))
+ const rank=p=>rankByName.get(p[1])||0
+ const count=teams.length*shape.length,needs=Object.fromEntries(Object.keys(names).map(pos=>[pos,shape.filter(p=>p===pos).length*teams.length]))
+ let best=null
+ for(let trial=0;trial<12;trial++){
+  const parts={}
+  for(const pos in names){
+   const list=shuffled(available[pos]).sort((a,b)=>rank(a)-rank(b))
+   const modern=list.filter(p=>p[6]==='modern'),classic=list.filter(p=>p[6]!=='modern')
+   const n=needs[pos],lo=Math.max(0,n-classic.length),hi=Math.min(n,modern.length)
+   const quota=Math.max(lo,Math.min(hi,Math.floor(n/2)))
+   parts[pos]={modern,classic,n,lo,hi,quota}
+  }
+  // Adjust feasible quotas toward an even overall mix. Select the cheapest
+  // marginal card, favouring unseen players over recently revealed ones.
+  const entries=Object.values(parts),target=Math.round(count/2)
+  let total=entries.reduce((sum,x)=>sum+x.quota,0)
+  while(total!==target){
+   const add=total<target,choices=entries.filter(x=>add?x.quota<x.hi:x.quota>x.lo)
+   if(!choices.length)break
+   choices.sort((a,b)=>{
+    const delta=x=>add?rank(x.modern[x.quota])-rank(x.classic[x.n-x.quota-1]):rank(x.classic[x.n-x.quota])-rank(x.modern[x.quota-1])
+    return delta(a)-delta(b)
+   })
+   choices[0].quota+=add?1:-1;total+=add?1:-1
+  }
+  for(const pos in names){
+   const {modern,classic,n,quota}=parts[pos],selected=modern.slice(0,quota).concat(classic.slice(0,n-quota))
+   const used=new Set(selected)
+   g.bags[pos]=shuffled(selected).concat(shuffled(available[pos].filter(p=>!used.has(p))).sort((a,b)=>rank(a)-rank(b)))
+  }
   g.order=['GK',...shuffled(shape.slice(0,-1)),...Array.from({length:teams.length-1},()=>shuffled(shape)).flat()]
   const picks=scheduled(g)
-  if(filtered(settings))return g
-  if(!balanced(picks,shape.length))continue
-  if(trial<100&&teams.some((_,i)=>
-   !['legend','great','solid'].every(k=>picks.slice(i*shape.length,(i+1)*shape.length).some(p=>p[7]===k))))continue
-  return g
+  if(picks.some(p=>!p))continue
+  const modern=picks.filter(p=>p[6]==='modern').length,groups=new Set(picks.map(p=>p[7]))
+  const mix=settings.era!=='all'?0:Math.abs(modern-count/2)*3+(filtered(settings)?0:(3-groups.size)*10+(!balanced(picks,shape.length)?25:0))
+  const cost=picks.reduce((n,p)=>n+(rank(p)?10+rank(p)/100:0),0)+mix
+  if(!best||cost<best.cost)best={cost,bags:{...g.bags},order:g.order}
+  if(cost<=1.5)break
  }
- // The larger draw has ample reserves and can still play with any valid mix.
- if(teams.length>2||formation!=='4-3-3')return g
- // A fixed, balanced 1v1 reserve also works when randomness is unavailable.
- const reserve=['Gianluigi Buffon','Jordan Pickford','Cafu','Achraf Hakimi','Theo Hernández','Patrice Evra',
-  'William Saliba','Paolo Maldini','Pepe','Harry Maguire','Rodri','Luka Modrić','Jude Bellingham',
-  'Andrea Pirlo','James Ward-Prowse','Marouane Fellaini','Pelé','Erling Haaland','Lamine Yamal',
-  'Theo Walcott','Vinícius Júnior','Ronaldinho']
- for(let b of Object.values(g.bags))b.sort((a,b)=>Number(reserve.includes(b[1]))-Number(reserve.includes(a[1])))
+ if(best){g.bags=best.bags;g.order=best.order}
+ // Rank scheduled lots before reserves so generic wording cannot dominate the
+ // actual auction. All candidates still receive a fixed plan for safe redraws.
+ const ordered=scheduled(g),chosen=new Set(ordered),usedText=new Map(),planned=new Map()
+ for(const p of ordered.concat(candidates.filter(p=>!chosen.has(p)))){
+  if(!p)continue
+  const prior=previousHints?.[p[1]]
+  let card
+  if(keepHints&&Array.isArray(prior)&&prior.length===3){
+   hintPlan[p[1]]=prior.slice()
+   card=[p[0],p[1],p[2],...prior,p[6],p[7]]
+   for(const text of prior){const key=clueTextKey(text);usedText.set(key,(usedText.get(key)||0)+1)}
+  }else card=drawPlayerHints(p,hintPlan,{[p[1]]:[...(hintHistory[p[1]]||[]).filter(h=>!prior?.includes(h)),...(prior||[])]},available[p[0]],usedText)
+  planned.set(p[1],card)
+ }
+ for(const pos in names)g.bags[pos]=g.bags[pos].map(p=>planned.get(p[1])||p)
  return g
 }
 function createLobby(players,budget,options={},previousHints=null){
  if(['higher-lower','career-journey'].includes(options?.gameMode)){
   if(!roomSettings(players,budget))return null
   const g=fresh(teamNames([],players),true,budget,'4-3-3',true,{},previousHints)
-  g.gameMode=options.gameMode;g.quizSuddenDeath=options.gameMode==='higher-lower'&&options.suddenDeath===true;return g
+  g.gameMode=options.gameMode;g.journeyTimer=normalizeJourneyTimer(options.journeyTimer);g.journeyRecent=cleanRecent(options.recentPlayers);g.quizSuddenDeath=options.gameMode==='higher-lower'&&options.suddenDeath===true;return g
  }
  if(!roomSettings(players,budget)||!eligibleFormations(players,options).length)return null
  return fresh(teamNames([],players),true,budget,'4-3-3',true,options,previousHints)
@@ -240,10 +359,11 @@ function upgradeAuction(g){
 function redraw(g,pos){
  const picks=scheduled(g),n=g.log.length,b=g.bags[pos]
  const slots=g.order.slice(n).filter(p=>p===pos).length
+ const skipped=playerHistoryId(b[0][1]);g.recentPlayers=mergeRecent(g.recentPlayers,[skipped]);g.exposedPlayers=mergeRecent(g.exposedPlayers,[skipped])
  // Try unused reserves first. Rotate the skipped card to the bottom.
  for(let k=slots;k<b.length;k++){
   picks[n]=b[k]
-  if(!g.legacy&&!filtered(g.settings)&&!balanced(picks))continue
+  if(!g.legacy&&!filtered(g.settings)&&!balanced(picks,draftSize(g.formation)))continue
   const [replacement]=b.splice(k,1)
   b.push(b[0]);b[0]=replacement
   return
@@ -339,6 +459,7 @@ function settle(g,pos,now=Date.now()){
   g.order[at]=pos;g.wildcards[bid.seat]=true
  }
  g.log.push({pos:slot,name,rating,seat:bid.seat,price:bid.price,...(slot!==pos?{naturalPos:pos,wildcard:true}:{})})
+ g.recentPlayers=mergeRecent(g.recentPlayers,[playerHistoryId(name)]);g.exposedPlayers=mergeRecent(g.exposedPlayers,[playerHistoryId(name)])
  g.sold=true;g.revealed=3;g.deadline=0
  if(g.log.length===g.order.length&&g.settings?.market){
   openMarket(g,now)
@@ -500,11 +621,11 @@ function action(g,role,m,now=Date.now()){
    if(g.settings?.randomFormation)return 'The formation will be drawn randomly.'
    if(!eligibleFormations(g.teams.length,g.settings).includes(m.name))return 'Choose an available formation.'
    if(m.name===g.formation)return
-   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits});resetLobbyRound(g,prior)
+   const prior=g.lobbyState;Object.assign(g,fresh(g.teams,true,g.budget,m.name,true,g.settings,g.hintPlan,true,g),{linked:g.linked,revision:g.revision,kits:g.kits});resetLobbyRound(g,prior)
   }else{
    if(g.settings?.randomFormation){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
-    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true),{linked:g.linked,revision:g.revision,kits:g.kits})
+    Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true,g),{linked:g.linked,revision:g.revision,kits:g.kits})
    }
    g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
@@ -522,7 +643,7 @@ function action(g,role,m,now=Date.now()){
   if(!Number.isInteger(m.seat)||m.seat<2||m.seat>4)return 'Choose 2, 3 or 4 players.'
   if(!Number.isSafeInteger(m.amount)||m.amount<MIN_BUDGET||m.amount>MAX_BUDGET)return 'Choose a whole amount from €30M to €999M.'
   if(m.seat===g.teams.length)g.budget=m.amount
-  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount,'4-3-3',false,{},g.hintPlan),{revision:g.revision})
+  else Object.assign(g,fresh(teamNames(g.teams,m.seat),true,m.amount,'4-3-3',false,{},g.hintPlan,false,g),{revision:g.revision})
  }else if(m.type==='budget'){
   if(g.started||g.settings?.mode==='reverse'&&g.phase!=='lobby')return 'Start a new auction to change the budget.'
   if(!Number.isSafeInteger(m.amount)||m.amount<MIN_BUDGET||m.amount>MAX_BUDGET)return 'Choose a whole amount from €30M to €999M.'
@@ -535,7 +656,7 @@ function action(g,role,m,now=Date.now()){
   const change=m.type==='mode',prior=g.lobbyState,kits=g.kits?.slice()
   g.restartVotes=g.teams.map(()=>false);if(change)g.hostSeat=0
   g.shootout=null
-  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan),{revision:g.revision,linked:!change&&!!g.linked});if(kits&&!change)g.kits=kits;if(g.lobbyEnabled)resetLobbyRound(g,prior)
+  Object.assign(g,fresh(change?g.teams.slice(0,2):g.teams,change?!g.duel:!!g.duel,g.budget,change?'4-3-3':g.formation||'4-3-3',!change&&!!g.lobbyEnabled,change?{}:g.settings,g.hintPlan,false,g),{revision:g.revision,linked:!change&&!!g.linked});if(kits&&!change)g.kits=kits;if(g.lobbyEnabled)resetLobbyRound(g,prior)
  }else if(m.type==='undo'){
   if(g.sold){
    const last=g.log.pop();g.sold=false
@@ -654,7 +775,8 @@ function powerAction(g,role,m){
 // Match model: a bounded, stochastic football game, not a real-world forecast.
 // Chemistry is based on selected senior club histories and international teams.
 // We deliberately do not imply players were teammates at the same time.
-const matchCareer=new Map(matchData.map(([name,nation,clubs])=>[name,{nation,clubs:new Set(clubs.split('|'))}]))
+const allMatchData=[...matchData,...modernMatchData]
+const matchCareer=new Map(allMatchData.map(([name,nation,clubs])=>[name,{nation,clubs:new Set(clubs.split('|'))}]))
 const simClamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const simRound=(x,places=1)=>Number(x.toFixed(places))
 // Only signed players are exposed in the room view. Metadata is independently
