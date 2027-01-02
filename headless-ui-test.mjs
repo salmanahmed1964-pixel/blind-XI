@@ -19,10 +19,15 @@ try{
    if(!allowError)assert.equal(res.response.error,undefined,res.response.error)
    return res.response
   }
-  move(0,'host',{lobby:true,players:n,budget:250,options:{format,mode:'classic',passLimit:0}})
+  move(0,'host',{lobby:true,players:n,budget:250,options:{format,mode:'classic',passLimit:0,wildcard:true}})
   for(let i=1;i<n;i++)move(i,'join')
   for(let i=0;i<n;i++)move(i,'lobbyReady',{name:String(room.g.lobbyState.epoch),amount:1})
   move(0,'start')
+  assert.equal(room.g.settings.wildcard,false)
+  const opening=view(room.g,undefined,now)
+  const badPosition=opening.pos==='GK'?'ST':'GK'
+  assert.ok(move(opening.turn,'bid',{seat:opening.turn,amount:1,name:badPosition},true).error)
+  assert.ok(opening.teams.every(t=>!t.wildcardTargets.length&&t.chemistry===0))
   for(let lot=0;lot<room.g.order.length;lot++){
    let guard=0
    while(!room.g.sold){
@@ -34,7 +39,7 @@ try{
   }
   assert.ok(move(1,'simulate',{},true).error)
   const host=move(0,'simulate'),report=host.state.simulation
-  assert.equal(report.version,4);assert.equal(report.fixtures.length,n*(n-1)/2)
+  assert.equal(report.version,4);assert.equal(report.engine,'headless-2');assert.ok(host.state.teams.every((t,i)=>t.chemistry===report.profiles[i].chemistry));assert.equal(report.fixtures.length,n*(n-1)/2)
   assert.ok(move(0,'simulate',{},true).error)
   room=JSON.parse(JSON.stringify(room))
   for(let i=0;i<n;i++)assert.deepEqual(roomSnapshot(room,keys[i],now).state.simulation,report)
@@ -43,11 +48,16 @@ try{
   const nodes={},doc={querySelector(s){return nodes[s]??={innerHTML:'',style:{},value:'',classList:{add(){},remove(){},toggle(){}},setAttribute(){},querySelector(){return{focus(){}}},querySelectorAll(){return[]},showModal(){this.open=true},close(){this.open=false}}},querySelectorAll(){return[]},addEventListener(){}}
   const context=vm.createContext({document:doc,window:{},location:{origin:'https://game.test',pathname:'/',search:''},URLSearchParams,crypto,console,history:{replaceState(){}},localStorage:{getItem(){},setItem(){}},setTimeout(){},clearTimeout(){},AbortController,fetch(){throw Error('unexpected request')},snapshot:host})
   vm.runInContext(client,context)
+  vm.runInContext('hostScreen()',context)
+  assert.ok(nodes['#entry'].innerHTML.includes('advancedRules')&&!nodes['#entry'].innerHTML.includes('rule-wildcard'))
   vm.runInContext('role=snapshot.role;code=snapshot.code;state=snapshot.state;renderSimulation()',context)
+  const teamBoard=vm.runInContext('side(state.teams[0],0,0,{pitchOnly:true})',context)
+  assert.ok(teamBoard.includes('>Chemistry</small>')&&teamBoard.includes('>'+report.profiles[0].chemistry+'%</b>')&&!teamBoard.includes('>Wildcard</small>'))
   const rendered=nodes['#entry'].innerHTML
   assert.equal((rendered.match(/class="simFixture"/g)||[]).length,report.fixtures.length)
-  assert.ok(rendered.includes('FULL TIME')&&rendered.includes('Match scorecard')&&rendered.includes('Player ratings')&&rendered.includes('Match events'))
+  assert.ok(rendered.includes('FULL TIME')&&rendered.includes('Match scorecard')&&rendered.includes('Player ratings')&&rendered.includes('Match events')&&rendered.includes('Weighted positional battles'))
   assert.ok(!rendered.includes('hdMatchFrame')&&!rendered.includes('hdMatchShell'))
+  if(n>2)assert.ok(rendered.includes('class="lobbyPanel simTable" tabindex="0" aria-label="League table"'))
   // Browser layout and axe checks are run on CI with an installed Chromium.
   if(browser)for(const [width,height] of [[1440,900],[390,844]]){
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'})
@@ -68,7 +78,7 @@ try{
    await page.close()
   }
   move(0,'reset')
-  assert.ok(!room.g.simulation)
+  assert.ok(!room.g.simulation);assert.equal(room.g.settings.wildcard,false)
   console.log('PASS',format,n+' managers','server authority, persistence, rematch, rendered scorecards'+(browser?', desktop/mobile and axe':' (browser checks skipped)'))
  }
 }finally{await browser?.close()}

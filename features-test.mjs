@@ -77,8 +77,8 @@ for(const count of [2,3,4]){
  assert.equal(go(g,-1,'simulate'),undefined)
  const sim=view(g).simulation
  assert.equal(sim.fixtures.length,count*(count-1)/2)
- assert.equal(sim.profiles.length,count);assert.equal(sim.version,3);assert.ok(sim.profiles.every(p=>!Object.hasOwn(p,'tactic')));assert.ok(sim.fixtures.every(f=>Number.isInteger(f.seed)&&f.factors.length===2))
- assert.ok(sim.fixtures.every(f=>f.factors.every(side=>side.length===4&&side.every(c=>Number.isFinite(c.value)))))
+ assert.equal(sim.profiles.length,count);assert.equal(sim.version,4);assert.equal(sim.engine,'headless-2');assert.ok(sim.profiles.every(p=>!Object.hasOwn(p,'tactic')));assert.ok(sim.fixtures.every(f=>Number.isInteger(f.seed)&&f.battles.length===2))
+ assert.ok(sim.fixtures.every(f=>f.battles.every(side=>side.components.length===5&&side.components.every(c=>Number.isFinite(c.contribution)))))
  assert.ok(sim.profiles.every(p=>p.chemistry>=0&&p.chemistry<=100))
  assert.deepEqual(view(g).teams.map(t=>t.players.map(p=>p.name)),before)
  assert.deepEqual(view(g,1).simulation,sim)

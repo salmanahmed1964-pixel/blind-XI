@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {pool,matchData,matchProfiles,matchFactors,positionPenalty,simulateMatches,formationLayout,fresh,action,view} from './dist/engine.mjs'
+import {pool,matchData,legacyMatchProfiles as matchProfiles,matchFactors,positionPenalty,simulateMatches,formationLayout,fresh,action,view} from './dist/engine.mjs'
 const records=new Map(matchData.map(p=>[p[0],p]))
 assert.equal(records.size,pool.length)
 assert.ok(pool.every(p=>records.get(p[1])?.[1]&&records.get(p[1])?.[2]))

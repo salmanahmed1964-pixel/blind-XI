@@ -26,7 +26,7 @@ const names={GK:'Goalkeeper',RB:'Right back',LB:'Left back',CB:'Centre back',CM:
 const leagueNames={all:'All leagues',premier:'Premier League',laliga:'La Liga',seriea:'Serie A',bundesliga:'Bundesliga',ligue1:'Ligue 1'}
 function normalizeOptions(o={}){
  o=o||{}
- return {format:o.format==='quick'?'quick':'xi',mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:o.wildcard===true,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.format!=='quick'&&o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
+ return {format:o.format==='quick'?'quick':'xi',mode:o.mode==='reverse'?'reverse':'classic',mystery:o.mystery===true,wildcard:false,timer:[15,30,45,60].includes(o.timer)?o.timer:0,market:o.market===true,era:['classic','modern'].includes(o.era)?o.era:'all',legends:o.legends===true,league:Object.hasOwn(leagueNames,o.league)?o.league:'all',randomFormation:o.format!=='quick'&&o.randomFormation===true,power:o.power===true,scaledHints:o.scaledHints===true,passLimit:o.mode==='reverse'?null:Number.isSafeInteger(o.passLimit)&&o.passLimit>=0&&o.passLimit<=3?o.passLimit:3}
 }
 // Free agents are revealed before purchase, so premium prices scale with the
 // original room budget. Interpolate between the approved rating brackets.
@@ -80,10 +80,13 @@ function positionPenalty(natural,assigned){
  if(['CM/LW','CM/RW','LB/LW','RB/RW','CB/CM','CM/ST'].includes(pair))return 7
  return 12
 }
-function effectiveRating(player){
+function legacyEffectiveRating(player){
  const natural=player.naturalPos||(typeof byName!=='undefined'?byName.get(player.name)?.[0]:null)||player.pos
  return Math.max(35,player.rating-positionPenalty(natural,player.pos))
 }
+// Current signings use their original OVR; position is a role, not a penalty.
+function effectiveRating(player){return player.rating}
+
 
 // The original three clues remain part of each player's expanded bank.
 // Choose once at room creation; never reroll in view() or on reconnect.
@@ -318,6 +321,8 @@ function upgradeAuction(g){
   let changed=false
   // Discard any old tactical choices; never recalculate an already completed match.
   if(Object.hasOwn(g,'matchTactics')){delete g.matchTactics;changed=true}
+  // Do not reintroduce wildcards in an old lobby or a fresh auction.
+  if(g.settings?.wildcard&&(!g.log?.length&&!g.bids?.length||g.phase==='lobby')){g.settings.wildcard=false;changed=true}
   // Older rematches could leave candidate/signing arrays behind. Do not
   // touch completed results or active markets; discard stale market state
   // only while the next auction is still in progress.
@@ -418,7 +423,7 @@ function view(g,role,now=Date.now()){
   const limit=normalizeOptions(g.settings).passLimit
   // Legacy passUsed counted ordinary bidding passes; it must not consume these tokens.
   const passesUsed=g.forcedPassUsed?.[i]||0
-  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-(shape.length-1)+players.length,rawScore:players.reduce((t,x)=>t+x.rating,0),score:players.reduce((t,x)=>t+effectiveRating(x),0)}
+  return {name,players,money,budgetStart:teamBudget(g,i),kit:g.kits?.[i]??i,playerInfo:players.map(signedPlayerInfo),...chemistrySummary(players,shape.length),open,naturalOpen,wildcardTargets,passesUsed,passesLeft:limit===null?null:Math.max(0,limit-passesUsed),wildcardUsed:!!g.wildcards?.[i],max:money-(shape.length-1)+players.length,rawScore:players.reduce((t,x)=>t+x.rating,0),score:players.reduce((t,x)=>t+effectiveRating(x),0)}
  })
  const lead=g.bids.at(-1)?.seat
  const bid=g.bids.at(-1)?.price??0,passed=passedSeats(g)
@@ -426,7 +431,7 @@ function view(g,role,now=Date.now()){
  const turn=!g.duel||g.sold||g.settings?.mode==='reverse'?null:nextBidder(teams,passed,lead,bid,start)
  const forcedBuy=g.duel&&!g.sold&&(g.phase||'auction')==='auction'&&g.settings?.mode!=='reverse'&&!bid&&turn!==null&&teams.filter(t=>t.open&&t.max>=1).length===1
  const canForcedRedraw=!!forcedBuy&&g.bags[pos].length>1
- const settings={...normalizeOptions(g.settings),scaledHints:scaledHintsEnabled(g.budget,g.settings)},mystery=!g.sold&&g.mysteryLots?.includes(index)
+ const settings={...normalizeOptions(g.settings),wildcard:g.phase==='auction'&&!!g.settings?.wildcard,scaledHints:scaledHintsEnabled(g.budget,g.settings)},mystery=!g.sold&&g.mysteryLots?.includes(index)
  const hintLimit=g.sold?3:mystery?0:unlockedHints(bid,settings.mode,reversePrice(g,now),hintPrices(g.budget,settings))
  const shown=hintLimit
  const marketLocked=g.marketLocked||[]
@@ -508,7 +513,7 @@ function marketAction(g,role,m,now){
  let o;try{o=JSON.parse(m.name)}catch{return 'Invalid signing.'}
  if(!o)return 'Choose a player to replace.'
  const move=marketMoves(g,seat).find(x=>x.give.name===o.give&&x.want.name===o.want)
- if(!move)return 'Choose an affordable free agent with a higher position-adjusted rating in the same position.'
+ if(!move)return 'Choose an affordable free agent with a higher rating in the same position.'
  const {give,want,fee}=move,at=g.marketPlayers.indexOf(give)
  g.marketPlayers[at]={...want,seat,freeAgent:true}
  g.marketCash[seat]-=fee
@@ -627,7 +632,7 @@ function action(g,role,m,now=Date.now()){
     const shape=shuffled(eligibleFormations(g.teams.length,g.settings))[0]
     Object.assign(g,fresh(g.teams,true,g.budget,shape,true,g.settings,g.hintPlan,true,g),{linked:g.linked,revision:g.revision,kits:g.kits})
    }
-   g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
+   g.settings.wildcard=false;g.shootout=null;g.phase='auction';dealPowerCards(g);resetClock(g,now,true)
   }
   g.revision++;return
  }
@@ -777,22 +782,50 @@ function powerAction(g,role,m){
 // We deliberately do not imply players were teammates at the same time.
 const allMatchData=[...matchData,...modernMatchData]
 const matchCareer=new Map(allMatchData.map(([name,nation,clubs])=>[name,{nation,clubs:new Set(clubs.split('|'))}]))
+// Canonical aliases present in our two curated datasets. Do not merge clubs
+// on a generic fuzzy name (e.g. Al Ahli and Al-Ahli refer to different clubs here).
+const chemistryClubAliases={'Hamburg':'Hamburger SV','PSV':'PSV Eindhoven','Stuttgart':'VfB Stuttgart','West Ham':'West Ham United','Al-Gharafa':'Al Gharafa','Newell’s Old Boys':"Newell's Old Boys"}
+const chemistryClubName=club=>chemistryClubAliases[club]||club
+const chemistryCareer=new Map([...matchCareer].map(([name,p])=>[name,{nation:p.nation,clubs:new Set([...p.clubs].map(chemistryClubName))}]))
+for(const [name,,,clubPath] of journeys){
+ const record=chemistryCareer.get(name)
+ if(record&&typeof clubPath==='string')for(const club of clubPath.split('|'))if(club)record.clubs.add(chemistryClubName(club))
+}
+// A link is independent of the dates of the club spells or international
+// careers. A club link and a nationality link have equal value; both count
+// 1.5 rather than 2, and each player has a capped contribution.
+function chemistrySummary(players,size=players.length){
+ const strength=players.map(()=>0),target=size<=5?2:3
+ let clubLinks=0,nationLinks=0,doubleLinks=0,pairs=0
+ for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
+  pairs++
+  const a=chemistryCareer.get(players[i].name),b=chemistryCareer.get(players[j].name)
+  if(!a||!b)continue
+  const club=[...a.clubs].some(c=>b.clubs.has(c)),nation=!!a.nation&&a.nation===b.nation
+  if(club)clubLinks++;if(nation)nationLinks++;if(club&&nation)doubleLinks++
+  const weight=club&&nation?1.5:club||nation?1:0
+  strength[i]+=weight;strength[j]+=weight
+ }
+ const chemistry=size?Math.round(100*strength.reduce((n,v)=>n+Math.min(1,v/target),0)/size):0
+ return {chemistry,clubLinks,nationLinks,doubleLinks,pairs,connectedPlayers:strength.filter(x=>x>0).length}
+}
+
 const simClamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const simRound=(x,places=1)=>Number(x.toFixed(places))
 // Only signed players are exposed in the room view. Metadata is independently
 // derived from the fixed roster and does not expose unsold bags or clues.
 function signedPlayerInfo(p){
- const record=byName.get(p.name),career=matchCareer.get(p.name)
+ const record=byName.get(p.name),career=chemistryCareer.get(p.name)
  const natural=p.naturalPos||record?.[0]||p.pos
- return {name:p.name,naturalPos:natural,tier:record?.[7]||null,nation:career?.nation||null,clubs:career?[...career.clubs]:[],penalty:positionPenalty(natural,p.pos)}
+ return {name:p.name,naturalPos:natural,tier:record?.[7]||null,nation:career?.nation||null,clubs:career?[...career.clubs]:[],penalty:0}
 }
-function matchProfiles(g){
+function legacyMatchProfiles(g){
  const players=g.marketPlayers||g.log
  return g.teams.map((name,i)=>{
   const formation=g.formation||'4-3-3',shape=formations[formation]||formations['4-3-3']
   const xi=players.filter(p=>p.seat===i).map(p=>{
    const natural=p.naturalPos||byName.get(p.name)?.[0]||p.pos,penalty=positionPenalty(natural,p.pos)
-   return {...p,naturalPos:natural,penalty,effective:effectiveRating(p)}
+   return {...p,naturalPos:natural,penalty,effective:legacyEffectiveRating(p)}
   }),remaining=xi.slice(),rows=shape.map(row=>row.map(pos=>{
    const at=remaining.findIndex(p=>p.pos===pos);return at<0?null:remaining.splice(at,1)[0]
   })),mean=list=>list.reduce((n,p)=>n+(p?.effective||35),0)/Math.max(1,list.length)
@@ -812,6 +845,20 @@ function matchProfiles(g){
    roster:xi.map(({name,pos,naturalPos,rating,effective,penalty})=>({name,pos,naturalPos,rating,effective,penalty}))}
  })
 }
+// New results use raw ratings and distinct outfield-defence and keeper lines.
+// Legacy wildcard signings remain attached to their saved role, with no OVR deduction.
+function matchProfiles(g){
+ const players=g.marketPlayers||g.log
+ return g.teams.map((name,seat)=>{
+  const formation=g.formation||'4-3-3',shape=formations[formation]||formations['4-3-3']
+  const roster=players.filter(p=>p.seat===seat).map(p=>({name:p.name,pos:p.pos,rating:p.rating,effective:p.rating}))
+  const remaining=roster.slice(),rows=shape.map(row=>row.map(pos=>{
+   const at=remaining.findIndex(p=>p.pos===pos);return at<0?null:remaining.splice(at,1)[0]
+  })),mean=list=>simRound(list.reduce((n,p)=>n+(p?.rating??35),0)/Math.max(1,list.length))
+  const [attack,midfield,defense,keeper]=rows.map(mean)
+  return {seat,name,formation,attack,midfield,defense,keeper,...chemistrySummary(roster,shape.flat().length),overall:mean(roster),effectiveOverall:mean(roster),front:shape[0].length,mid:shape[1].length,back:shape[2].length,roster}
+ })
+}
 // Formation affects how each line's quality translates to chances, e.g.
 // extra midfield bodies or thin defence. No post-auction tactic modifiers.
 function matchFactors(a,b){
@@ -829,7 +876,7 @@ function matchFactors(a,b){
 }
 // Retained seed manifest for archived animated-match tests and future use.
 function prepareAnimatedMatchSimulation(g,rng=Math.random){
- const profiles=matchProfiles(g),fixtures=[];
+ const profiles=legacyMatchProfiles(g),fixtures=[];
  for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++){
   const seed=(Math.floor(rng()*4294967296)>>>0)||1;
   fixtures.push({a,b,seed,factors:[matchFactors(profiles[a],profiles[b]).components,matchFactors(profiles[b],profiles[a]).components]});
@@ -839,11 +886,12 @@ function prepareAnimatedMatchSimulation(g,rng=Math.random){
 // The authority resolves each seeded fixture once and persists the compact
 // report. Clients cannot submit outcomes or reroll on refresh.
 function prepareMatchSimulation(g,rng=Math.random){
- const {profiles,fixtures,format}=prepareAnimatedMatchSimulation(g,rng)
- return headlessLeague(profiles,fixtures,format)
+ const profiles=matchProfiles(g),fixtures=[]
+ for(let a=0;a<profiles.length;a++)for(let b=a+1;b<profiles.length;b++)fixtures.push({a,b,seed:(Math.floor(rng()*4294967296)>>>0)||1})
+ return headlessLeague(profiles,fixtures,g.formation===QUICK_FORMATION?'Quick Draft':'Classic XI')
 }
 function simulateMatches(g,rng=Math.random){
- const profiles=matchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]
+ const profiles=legacyMatchProfiles(g),table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0})),fixtures=[]
  const roll=(lo,hi)=>lo+Math.floor(rng()*(hi-lo+1))
  function play(a,b,f,poss){
   const expectedShots=simClamp(11+(poss-50)*.15+(f.lambda-1.4)*2,5,19)

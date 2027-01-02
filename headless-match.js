@@ -1,4 +1,4 @@
-// Blind XI results-only engine, v4. Original implementation: no code copied
+// Blind XI results-only engine, v4 / headless-2. Original implementation: no code copied
 // from Python/GPL/AGPL match engines. Source-derived constants are in
 // match-calibration.json; run offline calibration checks before changing them.
 const hmClamp=(n,min,max)=>Math.max(min,Math.min(max,n))
@@ -23,6 +23,17 @@ function hmStrength(team){
  return {attack:p.attack-loss,midfield:p.midfield-loss,defense:p.defense-loss,keeper:hmKeeper(team)?.pos==='GK'?p.keeper:Math.max(45,(hmKeeper(team)?.effective||50)-28),chemistry:p.chemistry,front:p.front,mid:p.mid,back:p.back}
 }
 function hmMinute(t,duration){return Math.min(duration,Math.floor(t/60)+1)}
+// Pre-match (and live, after dismissals) weighted positional battles.
+// Chemistry 0..100 is rescaled to rating-equivalent points (0..40), giving
+// its 20% weight meaningful influence without guaranteeing a result.
+// Weights sum to 100; these are model contributions, not win probabilities.
+const hmBattleWeights=[['attack','Attack vs defence',30],['midfield','Midfield vs midfield',25],['defense','Defence vs attack',15],['keeper','Goalkeeper vs goalkeeper',10],['chemistry','Historical chemistry',20]]
+function hmBattleEdges(a,b){return [a.attack-b.defense,a.midfield-b.midfield,a.defense-b.attack,a.keeper-b.keeper,(a.chemistry-b.chemistry)*.4]}
+function hmBattleScore(a,b){const e=hmBattleEdges(a,b);return e[0]*.30+e[1]*.25+e[2]*.15+e[3]*.10+e[4]*.20}
+function hmBattle(a,b){
+ const values=hmBattleEdges(a,b),score=hmBattleScore(a,b)
+ return {score:hmRound(score,2),components:hmBattleWeights.map(([key,label,weight],i)=>({key,label,weight,edge:hmRound(values[i],2),contribution:hmRound(values[i]*weight/100,2)}))}
+}
 function headlessFixture(A,B,seed,format='Classic XI'){
  const rng=hmRng(seed),quick=format==='Quick Draft',duration=quick?40:90,teams=[hmTeam(A),hmTeam(B)],events=[],score=[0,0]
  // OpenFootball training mean ~2.885 goals/game; StatsBomb event sample:
@@ -36,7 +47,7 @@ function headlessFixture(A,B,seed,format='Classic XI'){
   const strengths=teams.map(hmStrength),[a,b]=strengths,second=start>=duration*30
   // No permanent home advantage in a neutral auction. Rating, possession
   // control, shape, dismissals and match state determine opportunities.
-  const control=hmClamp(.5+(a.midfield-b.midfield)*(quick?.0055:.007)+(a.chemistry-b.chemistry)*.0013+(a.mid-b.mid)*.022+(score[0]<score[1]&&second?.012:score[1]<score[0]&&second?-.012:0)+(teams[1].stats.red-teams[0].stats.red)*.018,.24,.76)
+  const control=hmClamp(.5+(a.midfield-b.midfield)*(quick?.0055:.007)+(a.chemistry-b.chemistry)*(quick?.0021:.0024)+(a.mid-b.mid)*.022+(score[0]<score[1]&&second?.012:score[1]<score[0]&&second?-.012:0)+(teams[1].stats.red-teams[0].stats.red)*.018,.24,.76)
   const side=rng()<control?0:1,other=1-side,T=teams[side],D=teams[other],S=strengths[side],O=strengths[other],st=T.stats,ds=D.stats
   T.seconds+=len
   const out=hmOutfield(T),defenders=hmOutfield(D),late=start/(duration*60),fatigue=late*(quick?.017:.023)
@@ -44,7 +55,7 @@ function headlessFixture(A,B,seed,format='Classic XI'){
   const passer=()=>hmPick(rng,out,p=>(p.pos==='CM'?2.5:['CB','LB','RB'].includes(p.pos)?1.65:1.1)*Math.max(.25,1+(p.effective-85)*.04))
   let lastPasser=null,completed=0
   const attempts=Math.max(1,Math.round(cfg.passes*(.48+rng()*1.04)*(1+(S.midfield-O.midfield)*.006)))
-  const passP=hmClamp(cfg.pass+(S.midfield-O.midfield)*.003+(S.chemistry-O.chemistry)*.00065-fatigue+.011,.55,.95)
+  const passP=hmClamp(cfg.pass+(S.midfield-O.midfield)*.003+(S.chemistry-O.chemistry)*.0011-fatigue+.011,.55,.95)
   for(let i=0;i<attempts;i++){
    const p=passer();if(!p)break;p.passes++;st.passes++
    const q=hmClamp(passP+(p.effective-(T.profile.midfield||85))*.0028,.48,.97)
@@ -60,10 +71,10 @@ function headlessFixture(A,B,seed,format='Classic XI'){
     if(defender.yellow===2&&hmActive(D).length>(quick?3:7)){defender.red=1;ds.red++;add('red',time,other,defender,{reason:'Second yellow'})}
    }else if(rng()<.002&&hmActive(D).length>(quick?3:7)){defender.red=1;ds.red++;add('red',time,other,defender,{reason:'Direct red'})}
   }
-  const progress=completed/attempts,shape=(S.front-O.back+1)*(quick?.012:.010)+(S.mid-O.mid)*.009
+  const progress=completed/attempts,battle=hmClamp(hmBattleScore(S,O),-18,18),shape=(S.front-O.back+1)*(quick?.012:.010)+(S.mid-O.mid)*.009
   // Possession progression and territory change chance frequency. The
   // expected-threat idea is used conceptually, not a copied xT model.
-  const chance=hmClamp(cfg.shot*Math.exp((S.attack-O.defense)*(quick?.019:.025)+(S.midfield-O.midfield)*.008+shape+(S.chemistry-O.chemistry)*.002+(progress-cfg.pass)*.50+(score[side]<score[other]&&late>.7?.09:0)),.055,.46)
+  const chance=hmClamp(cfg.shot*Math.exp(battle*(quick?.028:.038)+shape+(progress-cfg.pass)*.50+(score[side]<score[other]&&late>.7?.09:0)),.055,.46)
   if(!penalty&&rng()>=chance){
    if(defenders.length&&rng()<.42){const p=hmPick(rng,defenders,p=>['CB','LB','RB'].includes(p.pos)?2:1);p.tackles++;ds.tackles++}
    if(rng()<cfg.corner*.45)st.corners++
@@ -74,7 +85,7 @@ function headlessFixture(A,B,seed,format='Classic XI'){
   const inBox=penalty||rng()<hmClamp(cfg.box+(S.attack-O.defense)*.006+(progress-cfg.pass)*.13,.34,.88)
   // Zone-average xG is derived from StatsBomb. Vary chance quality within
   // the zone; do not let finisher quality alter the reported pre-shot xG.
-  const xg=penalty?.76:hmClamp((inBox?cfg.boxXg:cfg.outXg)*(.38+rng()*1.24)*Math.exp((S.attack-O.defense)*.005+(S.chemistry-O.chemistry)*.00085),.012,.68)
+  const xg=penalty?.76:hmClamp((inBox?cfg.boxXg:cfg.outXg)*(.38+rng()*1.24)*Math.exp(battle*(quick?.010:.013)+(S.attack-O.defense)*.002),.012,.68)
   const finishing=hmClamp(1+(shooter.effective-90)*.011-(O.keeper-90)*.010-fatigue*.8,.55,1.55)
   const goalP=hmClamp(xg*finishing,.008,.88)
   const shotRoll=rng(),goal=shotRoll<goalP
@@ -103,7 +114,7 @@ function headlessFixture(A,B,seed,format='Classic XI'){
  const playerStats=teams.map((t,i)=>t.players.map(p=>({name:p.name,pos:p.pos,goals:p.goals,assists:p.assists,shots:p.shots,xg:hmRound(p.xg),passes:p.passes,completed:p.completed,saves:p.saves,tackles:p.tackles,yellow:p.yellow,red:p.red,
   matchRating:hmRound(hmClamp(6.05+p.goals*1.15+p.assists*.68+p.saves*.22+p.tackles*.09+(p.passes?p.completed/p.passes-.8:0)*1.2+(score[i]>score[1-i]?.22:0)-p.yellow*.2-p.red*1.4-(p.pos==='GK'?score[1-i]*.20:0),3,10),1)})))
  const best=playerStats.flatMap((ps,i)=>ps.map(p=>({...p,side:i}))).sort((p,q)=>q.matchRating-p.matchRating||q.goals-p.goals||q.assists-p.assists||q.saves-p.saves)[0]
- const reasons=[]
+ const reasons=[],battles=[hmBattle(A,B),hmBattle(B,A)]
  const x=score[0],y=score[1],w=x>y?0:y>x?1:-1
  if(w<0)reasons.push('Neither side found a winning goal. '+(sa.xg===sb.xg?'Chance quality was level.':(sa.xg>sb.xg?A.name:B.name)+' created more expected goals, but the score remained level.'))
  else{
@@ -112,10 +123,12 @@ function headlessFixture(A,B,seed,format='Classic XI'){
   if(ws.possession>=55)reasons.push(winner.profile.name+' controlled '+ws.possession+'% of possession, limiting the opponent’s time with the ball.')
   if(ws.saves>ls.saves)reasons.push(winner.profile.name+' made '+ws.saves+' saves against '+ls.saves+' by the opposition.')
   if(ls.red>ws.red)reasons.push(loser.profile.name+' played short-handed after '+ls.red+' dismissal'+(ls.red===1?'':'s')+'.')
-  if(winner.profile.positionFit>loser.profile.positionFit)reasons.push('Position suitability favoured '+winner.profile.name+' ('+winner.profile.positionFit+'% vs '+loser.profile.positionFit+'%).')
+  if(winner.profile.chemistry>loser.profile.chemistry)reasons.push(winner.profile.name+' had stronger historical chemistry ('+winner.profile.chemistry+'% vs '+loser.profile.chemistry+'%), improving possession and chance creation.')
+  const edge=battles[w].components.map((c,i)=>({...c,relative:c.contribution-battles[1-w].components[i].contribution})).filter(c=>c.key!=='chemistry'&&c.relative>.2).sort((a,b)=>b.relative-a.relative)[0]
+  if(edge)reasons.push('The strongest positional matchup advantage favoured '+winner.profile.name+': '+edge.label.toLowerCase()+'.')
  }
  if(reasons.length<3)reasons.push('Shots on target: '+sa.onTarget+'–'+sb.onTarget+'; pass completion: '+sa.passAccuracy+'%–'+sb.passAccuracy+'%.')
- return {seed,x,y,xa:sa.xg,xb:sb.xg,stats:[sa,sb],events,playerStats,bestPlayer:best,reasons,minutes:duration}
+ return {seed,x,y,xa:sa.xg,xb:sb.xg,stats:[sa,sb],events,playerStats,bestPlayer:best,reasons,battles,minutes:duration}
 }
 function headlessLeague(profiles,fixtures,format){
  const table=profiles.map(p=>({seat:p.seat,played:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}))
@@ -126,5 +139,5 @@ function headlessLeague(profiles,fixtures,format){
  })
  table.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)
  const top=table[0],winners=table.filter(t=>t.pts===top.pts&&t.gf-t.ga===top.gf-top.ga&&t.gf===top.gf).map(t=>t.seat)
- return {version:4,engine:'headless-1',format,profiles,fixtures:completed,table,winners}
+ return {version:4,engine:'headless-2',format,profiles,fixtures:completed,table,winners}
 }

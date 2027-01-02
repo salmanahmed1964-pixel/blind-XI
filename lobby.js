@@ -154,7 +154,7 @@ function homeScreen(){
 }
 function settingsSummary(o){
  o=normalizeOptions(o)
- return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' forced-buy passes / manager',o.mystery?'Mystery cards':'',o.wildcard?'Wildcard positions':'',o.timer?o.timer+'s timer':'',o.market?'Free Agent Market':'',o.power?'Power cards':'',o.scaledHints?'Budget-scaled hints':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
+ return [o.mode==='reverse'?'Reverse auction':'Classic auction',o.passLimit===null?'':o.passLimit+' forced-buy passes / manager',o.mystery?'Mystery cards':'',o.timer?o.timer+'s timer':'',o.market?'Free Agent Market':'',o.power?'Power cards':'',o.scaledHints?'Budget-scaled hints':'',o.era==='all'?'':o.era==='classic'?'Classic era':'Modern era',o.legends?'Legends only':'',o.league==='all'?'':leagueNames[o.league],o.randomFormation?'Random formation':''].filter(Boolean)
 }
 function modeScreen(solo=false){
  const art=[
@@ -190,7 +190,6 @@ function hostScreen(count=2,budget=100,message='',options={}){
 
  <button type="button" id="openAdvanced" class="advancedRules advancedTrigger" aria-haspopup="dialog"><span><strong>Advanced settings</strong><small>Optional rules and player filters</small></span><span id="advancedCount" class="advancedCount">Default</span><span aria-hidden="true">→</span></button></section></div><dialog id="advancedRules" class="advancedDialog" aria-labelledby="advancedTitle"><div class="advancedDialogHead"><h2 id="advancedTitle">Advanced settings</h2><button type="button" class="plain" id="closeAdvanced" aria-label="Close advanced settings">×</button></div><div class="advancedBody"><div class="advancedRulesColumns"><section><div class="fieldTitle"><label>Optional rules</label><span>Mix and match</span></div>
  <div class="ruleList"><label class="ruleSelect passRule"><span><strong>Forced-buy passes</strong><small>Per manager · skip a player only your team can sign. Normal bidding passes are free.</small></span><select id="passLimit" aria-label="Forced-buy passes per manager" ${o.mode==='reverse'?'disabled':''}>${[0,1,2,3].map(n=>`<option value="${n}" ${n===(o.passLimit??3)?'selected':''}>${n} pass${n===1?'':'es'}</option>`).join('')}</select></label><div class="hintRuleGroup">${toggle('scaledHints','Budget-scaled hints','Unlock clues at 5% and 10% of the starting budget. Automatically enabled from €200M.')}<p id="hintAutoStatus" class="hintAutoStatus" hidden>Automatically enabled for budgets of €200M or more.</p><div id="hintPreview" class="hintThresholds" role="status" aria-live="polite" aria-label="Hint unlock prices"><div><span>Hint 2</span><b id="hint2Price">—</b></div><div><span>Hint 3</span><b id="hint3Price">—</b></div></div></div>${toggle('mystery','Mystery cards','Around 20% of lots have no clues until signed.')}
- ${toggle('wildcard','Wildcard positions','One out-of-position signing per manager. Unsuitable positions reduce effective XI ratings.')}
  ${select('timer','Bidding timer',{0:'Off',15:'15 seconds',30:'30 seconds',45:'45 seconds',60:'60 seconds'})}
  ${toggle('market','Free agent market','Spend leftover cash on one same-position upgrade. Each manager has 30 seconds to sign or pass.')}
  ${toggle('power','Power cards','One private ability per manager: full scouting + 3%, 5% budget boost, or cashback up to 7%.')}
@@ -210,7 +209,7 @@ function hostScreen(count=2,budget=100,message='',options={}){
  const readRules=()=>normalizeOptions({
   format:document.querySelector('input[name="draftFormat"]:checked')?.value||o.format,
   mode:REVERSE_AUCTION_ENABLED?(document.querySelector('input[name="auctionMode"]:checked')?.value||o.mode):'classic',
-  ...Object.fromEntries(['mystery','wildcard','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
+  ...Object.fromEntries(['mystery','market','legends','randomFormation','power'].map(k=>[k,!!$('#rule-'+k)?.checked])),
   scaledHints:manualScaledHints,
   passLimit:$('#passLimit')?.value?.trim()?Number($('#passLimit').value):(o.passLimit??3),
   timer:Number($('#rule-timer')?.value||0),era:$('#rule-era')?.value,league:$('#rule-league')?.value
