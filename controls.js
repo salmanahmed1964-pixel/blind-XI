@@ -281,7 +281,7 @@ function render(s){
  if(s.phase==='lobby'){renderLobby();return}
  if(s.phase==='quiz'){if(s.quiz.phase==='finished'){if(priorScreen==='quiz')showKickoff('Full-time');renderGameResults();return}renderQuiz();return}
  if(s.phase==='journey'){if(s.journey.phase==='finished'){if(priorScreen==='journey')showKickoff('Full-time');renderGameResults();return}renderJourney();return}
- if(s.phase==='simulation'){if(priorScreen==='results'){if(!previousSimulation)showKickoff('Match simulation');else{renderGameResults();return}}renderSimulation();return}
+ if(s.phase==='simulation'){if(priorScreen==='results'&&previousSimulation){renderGameResults();return}renderSimulation();return}
  if(s.done&&s.phase!=='market'){if(priorScreen==='auction')showKickoff('Full-time');renderGameResults();return}
  screen='auction';document.body?.setAttribute?.('data-game-theme','auction');$('#entry').hidden=true;$('#auction').hidden=false
  $('#editBudget').hidden=!isHost()||s.started||s.settings?.mode==='reverse'

@@ -2181,3 +2181,19 @@ body:has(#entry:not([hidden]) .lobbyWrap) .roomPresence{display:none}
 
 /* Match centre is isolated from the auction and preserves the approved HD-2D layout. */
 #entry:has(.hdMatchShell){max-width:1460px;width:100%;padding:4px 0 20px;min-height:0}.hdMatchShell{width:100%;min-width:0}.hdMatchActions{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 8px}.hdMatchActions .flowSubmit{width:auto;margin:0}.hdMatchActions .wait{margin:0}
+
+/* Results-only match details, usable at mobile and desktop widths. */
+.matchEventList{list-style:none;margin:0;padding:1px 0 0;display:grid;gap:0}
+.matchEventList li{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 4px;border-bottom:1px solid #40564b}
+.matchEventList li:last-child{border-bottom:0}
+.matchEventList time{font-weight:800;color:#c7f36c;font-variant-numeric:tabular-nums}
+.matchEventList strong,.matchEventList small{display:block;overflow-wrap:anywhere}
+.matchEventList small,.matchBest>span,.matchPlayerLine small{color:#b4c4ba;font-size:.76rem}
+.matchBest{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;border:1px solid #486050;border-radius:10px;padding:10px 12px;background:#18281e}
+.matchBest strong{overflow-wrap:anywhere;text-align:right}
+.matchBest b{color:#c7f36c;margin-left:5px}
+.matchPlayerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0}
+.matchPlayerGrid h4{font-size:.88rem;overflow-wrap:anywhere;margin:0 0 8px}
+.matchPlayerLine{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #3c4b40;font-size:.8rem}
+.matchPlayerLine span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:400px){.matchPlayerGrid{grid-template-columns:1fr}.matchEventList li{grid-template-columns:2.3rem minmax(0,1fr) auto}}

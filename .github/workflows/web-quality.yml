@@ -26,12 +26,16 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Match results calibration and consistency
+        run: npm run test:match-results
       - name: Install Chromium
         run: |
           npx playwright install --with-deps chromium
           echo "CHROME_PATH=$(node --input-type=module -e 'import {chromium} from "playwright"; console.log(chromium.executablePath())')" >> "$GITHUB_ENV"
       - name: Build PartyServer
         run: npm run build:party
+      - name: Match report multiplayer and accessibility tests
+        run: node headless-ui-test.mjs
       - name: Axe accessibility and Web Vitals smoke tests
         run: node web-quality-test.mjs
       - name: Lighthouse mobile audits

@@ -1,0 +1,508 @@
+{
+  "openfootball": {
+    "training": {
+      "matches": 1752,
+      "goalsPerGame": 2.884703196347032,
+      "variance": 2.905656418756907,
+      "drawRate": 0.2642694063926941,
+      "cleanSheetRate": 0.2537100456621005,
+      "nilNilRate": 0.0639269406392694,
+      "homeGoals": 1.5918949771689497,
+      "awayGoals": 1.292808219178082,
+      "totalGoalHistogram": [
+        112,
+        266,
+        413,
+        378,
+        286,
+        161,
+        88,
+        35,
+        11,
+        2,
+        0,
+        0
+      ]
+    },
+    "holdout": {
+      "matches": 1742,
+      "goalsPerGame": 2.82548794489093,
+      "variance": 2.738776311852379,
+      "drawRate": 0.2508610792192882,
+      "cleanSheetRate": 0.2525832376578645,
+      "nilNilRate": 0.05797933409873708,
+      "homeGoals": 1.5011481056257177,
+      "awayGoals": 1.3243398392652124,
+      "totalGoalHistogram": [
+        101,
+        286,
+        424,
+        376,
+        284,
+        154,
+        78,
+        28,
+        9,
+        2,
+        0,
+        0
+      ]
+    },
+    "sources": [
+      {
+        "path": "2023-24/en.1.json",
+        "sha": "f62b11dfaf06cffd1236c2777caebb880a0cfea1",
+        "n": 380
+      },
+      {
+        "path": "2023-24/es.1.json",
+        "sha": "a9d391f61af872bb9f456951d2f71f10d9e10704",
+        "n": 380
+      },
+      {
+        "path": "2023-24/de.1.json",
+        "sha": "2c41078e751d914f24bfe7e55c5567cea70a4aee",
+        "n": 306
+      },
+      {
+        "path": "2023-24/it.1.json",
+        "sha": "674079696d1298ce45abab6a1f8953d0675b995f",
+        "n": 380
+      },
+      {
+        "path": "2023-24/fr.1.json",
+        "sha": "a5c5c479bd14c4581931219a41687d9938e4dc1e",
+        "n": 306
+      },
+      {
+        "path": "2024-25/en.1.json",
+        "sha": "504f2e732fbc3c9caeb98e4382b13b094453b840",
+        "n": 380
+      },
+      {
+        "path": "2024-25/es.1.json",
+        "sha": "775505b9e30785ecca8a9070345cecaf1bc03660",
+        "n": 380
+      },
+      {
+        "path": "2024-25/de.1.json",
+        "sha": "9921b1d8485429913ff6d161500beb519d8b0e51",
+        "n": 306
+      },
+      {
+        "path": "2024-25/it.1.json",
+        "sha": "5c1cb89a7b676eee1db06d79b65773220b599e96",
+        "n": 370
+      },
+      {
+        "path": "2024-25/fr.1.json",
+        "sha": "8bc6ec90c62fa423386ec60473cfa6236419a636",
+        "n": 306
+      }
+    ],
+    "dixonColesReference": {
+      "rho": -0.05,
+      "homeLambda": 1.5918949771689497,
+      "awayLambda": 1.292808219178082,
+      "method": "grid search maximizing low-score adjustment likelihood; shared league average, not club-specific"
+    }
+  },
+  "statsbomb": {
+    "sampleMatches": 32,
+    "teamMatches": 64,
+    "totals": {
+      "shots": 789,
+      "onTarget": 314,
+      "xg": 93.48571973279998,
+      "goals": 107,
+      "passes": 35142,
+      "completed": 29690,
+      "fouls": 823,
+      "yellow": 96,
+      "red": 7,
+      "penalties": 12,
+      "corner": 313,
+      "freeKick": 794
+    },
+    "zones": {
+      "box": [
+        495,
+        72.56693609999999,
+        80
+      ],
+      "outside": [
+        282,
+        11.516783632800001,
+        17
+      ]
+    },
+    "sources": [
+      {
+        "id": 3754180,
+        "sha": "0bf6a3b2badbb3331409d0a95b77cfae0a47ab5d",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          1,
+          1
+        ],
+        "date": "2015-08-22"
+      },
+      {
+        "id": 3754076,
+        "sha": "801cf5a9d705c2cf1a3a1ea45fa24751ccbeb01d",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          2,
+          2
+        ],
+        "date": "2015-10-03"
+      },
+      {
+        "id": 3754265,
+        "sha": "2a93d1517da6448786324e30263f48c27c095d42",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          1,
+          1
+        ],
+        "date": "2015-11-08"
+      },
+      {
+        "id": 3754219,
+        "sha": "d382fe0def5d62796943b4567d56aab15a461ce4",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          1,
+          2
+        ],
+        "date": "2015-12-19"
+      },
+      {
+        "id": 3754168,
+        "sha": "7a449aa46ab28b5cbcc69100b997d8658f32395d",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          3,
+          0
+        ],
+        "date": "2016-01-16"
+      },
+      {
+        "id": 3754049,
+        "sha": "19c8983579731ad6bae59be83b42d76ec4152a46",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          1,
+          0
+        ],
+        "date": "2016-02-27"
+      },
+      {
+        "id": 3754176,
+        "sha": "08a693888e0e19f79b9f4abda868c06e63fe754b",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          2,
+          2
+        ],
+        "date": "2016-04-02"
+      },
+      {
+        "id": 3754026,
+        "sha": "96c67cd828f75d6578c79a5fd289eb0cdb213ebc",
+        "competition": 2,
+        "season": 27,
+        "score": [
+          2,
+          1
+        ],
+        "date": "2016-05-07"
+      },
+      {
+        "id": 3895067,
+        "sha": "816c7055c549204d793a93820e080962dc75951d",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          5,
+          1
+        ],
+        "date": "2023-09-02"
+      },
+      {
+        "id": 3895107,
+        "sha": "079996d71deff1670462f76d0815926796054014",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          3,
+          0
+        ],
+        "date": "2023-10-08"
+      },
+      {
+        "id": 3895139,
+        "sha": "c1b14261843b7040eb4dd438c377fbc8301e40c5",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          4,
+          0
+        ],
+        "date": "2023-11-12"
+      },
+      {
+        "id": 3895180,
+        "sha": "0b8b5cbe0c80962ce8f2cbdcb6d983d34e747fd7",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          3,
+          0
+        ],
+        "date": "2023-12-17"
+      },
+      {
+        "id": 3895220,
+        "sha": "6bc049a7cde80bbc48af8cbd60266bed5bc23d36",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          0,
+          2
+        ],
+        "date": "2024-02-03"
+      },
+      {
+        "id": 3895258,
+        "sha": "f329e3f3a2a4628b9677e942641582e41ceabaa3",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          0,
+          2
+        ],
+        "date": "2024-03-03"
+      },
+      {
+        "id": 3895292,
+        "sha": "96b68ea2af5c7cbddd2cf57336b5d49db3aa0dfc",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          0,
+          1
+        ],
+        "date": "2024-04-06"
+      },
+      {
+        "id": 3895333,
+        "sha": "13e18f48315aeb91f502e9e668de2e41686595aa",
+        "competition": 9,
+        "season": 281,
+        "score": [
+          1,
+          5
+        ],
+        "date": "2024-05-05"
+      },
+      {
+        "id": 3837662,
+        "sha": "0b9efd7f79cb3c566e0a35bc87052ed04e59c0f4",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          1,
+          7
+        ],
+        "date": "2022-08-21"
+      },
+      {
+        "id": 3837706,
+        "sha": "20ca532cb0f3c4854fa28cb35c33e01f3fae004b",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          1,
+          0
+        ],
+        "date": "2022-09-10"
+      },
+      {
+        "id": 3837752,
+        "sha": "1b832988b08bdae7125831431b06ccb5688c023d",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          0,
+          3
+        ],
+        "date": "2022-10-21"
+      },
+      {
+        "id": 3837827,
+        "sha": "a73c07c55cb53c64109e8896fb10af19d8be2e56",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          1,
+          0
+        ],
+        "date": "2023-01-15"
+      },
+      {
+        "id": 3837876,
+        "sha": "7c08239c56fd8e2bada381be67d9bd46a9383bdd",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          4,
+          3
+        ],
+        "date": "2023-02-19"
+      },
+      {
+        "id": 3837918,
+        "sha": "3fd0e74444183a91fa1c423365227b0969f9c3a4",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          0,
+          2
+        ],
+        "date": "2023-03-19"
+      },
+      {
+        "id": 3837954,
+        "sha": "c3f295f6028f64f7af94fe563d922cff153ef1e4",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          1,
+          2
+        ],
+        "date": "2023-04-21"
+      },
+      {
+        "id": 3838004,
+        "sha": "e2e03a2854f8bf6b99f8d0495e51843005e0e9c3",
+        "competition": 7,
+        "season": 235,
+        "score": [
+          1,
+          1
+        ],
+        "date": "2023-05-27"
+      },
+      {
+        "id": 3773672,
+        "sha": "a8f3e488cc50fff0fd2492f4d3901f38b4b3977b",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          1,
+          1
+        ],
+        "date": "2020-10-04"
+      },
+      {
+        "id": 3773477,
+        "sha": "380ad5bb512e4f8498dd65f85c7b7a4cfc7b2cf2",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          5,
+          2
+        ],
+        "date": "2020-11-07"
+      },
+      {
+        "id": 3773660,
+        "sha": "f8cee638b2d1ce977df767cae09a1ff8db420cd0",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          1,
+          0
+        ],
+        "date": "2020-12-13"
+      },
+      {
+        "id": 3764661,
+        "sha": "f7460d806426b4541a73f4a0acf19a3bdbedcbfe",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          2,
+          3
+        ],
+        "date": "2021-01-06"
+      },
+      {
+        "id": 3773526,
+        "sha": "b3753e17b0440d175e8207e789d9ba5f922f0c61",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          5,
+          1
+        ],
+        "date": "2021-02-13"
+      },
+      {
+        "id": 3773369,
+        "sha": "a72a195a04bf376d5922ca3becdcba52baeab473",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          4,
+          1
+        ],
+        "date": "2021-03-15"
+      },
+      {
+        "id": 3773661,
+        "sha": "e2cb9860da1af6745d159e5fc3f04c7f237b3b56",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          5,
+          2
+        ],
+        "date": "2021-04-22"
+      },
+      {
+        "id": 3773372,
+        "sha": "b9d2d6c5b9ba4efc7d15ab998c224a3304326749",
+        "competition": 11,
+        "season": 90,
+        "score": [
+          0,
+          0
+        ],
+        "date": "2021-05-08"
+      }
+    ]
+  },
+  "futsal": {
+    "group": {
+      "n": 36,
+      "mean": 7.75,
+      "draw": 0.08333333333333333
+    },
+    "knockout": {
+      "n": 15,
+      "mean": 5.266666666666667,
+      "draw": 0
+    },
+    "source": "https://www.uefa.com/futsalworldcup/news/028e-1b2711b56f2a-d5140b97e7e3-1000--futsal-world-cup-results-and-fixtures-ukraine-france-into-s/",
+    "note": "36 group matches, 15 knockout matches without identified extra time; international futsal is only a rough comparator for Quick Draft."
+  }
+}

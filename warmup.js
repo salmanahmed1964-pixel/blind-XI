@@ -264,37 +264,55 @@ function matchScorers(list){
  const counts=new Map();for(const name of list)counts.set(name,(counts.get(name)||0)+1)
  return [...counts].map(([name,n])=>`<span>${esc(name)}${n>1?' ×'+n:''}</span>`).join('')
 }
+function matchEventReport(f){
+ if(!Array.isArray(f.events))return ''
+ const labels={goal:'Goal',yellow:'Yellow card',red:'Red card','penalty-miss':'Penalty missed'}
+ const events=f.events.filter(e=>labels[e.type]&&e.side>=0&&e.side<=1)
+ return '<details class="matchStats matchMoments"><summary>Match events ('+events.length+')</summary><ol class="matchEventList">'+(events.length?events.map(e=>'<li><time>'+e.minute+'′</time><div><strong>'+esc(labels[e.type])+(e.penalty?' (penalty)':'')+' · '+esc(e.player||'Unknown')+'</strong><small>'+esc(state.teams[e.side===0?f.a:f.b].name)+(e.assist?' · Assist: '+esc(e.assist):'')+'</small></div>'+(e.type==='goal'&&Array.isArray(e.score)?'<b>'+e.score.join('–')+'</b>':'')+'</li>').join(''):'<li>No goals or cards.</li>')+'</ol></details>'
+}
+function matchPlayerReport(f){
+ if(!f.bestPlayer||!Array.isArray(f.playerStats))return ''
+ const best=f.bestPlayer,columns=f.playerStats.map((ps,i)=>'<section><h4>'+esc(state.teams[i===0?f.a:f.b].name)+'</h4>'+ps.map(p=>'<div class="matchPlayerLine"><span>'+esc(p.name)+'<small> '+esc(p.pos)+'</small></span><b>'+p.matchRating.toFixed(1)+'</b></div>').join('')+'</section>').join('')
+ return '<div class="matchBest"><span>Player of the match</span><strong>'+esc(best.name)+' <b>'+best.matchRating.toFixed(1)+'</b></strong></div><details class="matchStats"><summary>Player ratings</summary><div class="matchPlayerGrid">'+columns+'</div></details>'
+}
 function matchScorecard(f,index,league){
  if(!f.stats)return `<div class="simXg"><span>Expected goals</span><b>${f.xa.toFixed(2)} – ${f.xb.toFixed(2)}</b></div>`
  const [a,b]=f.stats
- return `<div class="matchScorers"><div>${matchScorers(a.scorers)}</div><div>${matchScorers(b.scorers)}</div></div><details class="matchStats" ${!league||index===0?'open':''}><summary>Match scorecard</summary><div class="matchStatsBody">${matchStatRow('Possession',a.possession,b.possession,'%')}${matchStatRow('Shots',a.shots,b.shots)}${matchStatRow('Shots on target',a.onTarget,b.onTarget)}${matchStatRow('Expected goals (xG)',a.xg,b.xg,'',2)}${matchStatRow('Saves',a.saves,b.saves)}</div></details>`
+ return `<div class="matchScorers"><div>${matchScorers(a.scorers)}</div><div>${matchScorers(b.scorers)}</div></div><details class="matchStats" ${!league||index===0?'open':''}><summary>Match scorecard</summary><div class="matchStatsBody">${matchStatRow('Possession',a.possession,b.possession,'%')}${matchStatRow('Shots',a.shots,b.shots)}${matchStatRow('Shots on target',a.onTarget,b.onTarget)}${matchStatRow('Expected goals (xG)',a.xg,b.xg,'',2)}${matchStatRow('Saves',a.saves,b.saves)}${a.passAccuracy!==undefined?matchStatRow('Pass accuracy',a.passAccuracy,b.passAccuracy,'%'):''}${a.corners!==undefined?matchStatRow('Corners',a.corners,b.corners):''}${a.fouls!==undefined?matchStatRow('Fouls',a.fouls,b.fouls)+matchStatRow('Yellow cards',a.yellow,b.yellow)+matchStatRow('Red cards',a.red,b.red):''}</div></details>${matchPlayerReport(f)}${matchEventReport(f)}`
 }
-function renderHDMatch(m){
- const key=JSON.stringify([code,m.engine,m.fixtures.map(f=>[f.a,f.b,f.seed])]);
- const current=$('#hdMatchFrame');
- if(screen==='simulation'&&current?.dataset?.matchKey===key&&current.isConnected)return;
- showEntry('<div class="hdMatchShell"><iframe id="hdMatchFrame" title="Blind XI match centre" sandbox="allow-scripts" referrerpolicy="no-referrer" style="width:100%;height:1080px;border:0;display:block" scrolling="no"></iframe><div class="hdMatchActions"><button class="backAction" data-act="viewResults">← View auction results</button>'+(isHost()?'<button class="yellow flowSubmit" data-act="rematch">Rematch · same room →</button>':'<p class="wait">Waiting for the host to restart.</p>')+'</div></div>','simulation');
- const frame=$('#hdMatchFrame');
- if(!frame?.dataset)return;
- frame.dataset.matchKey=key;
- frame.onload=()=>frame.contentWindow?.postMessage({type:'blindxi-match-init',simulation:m},'*');
- frame.srcdoc=matchViewDocument;
+let legacyMatchJob=null
+function legacyResultKey(m){return JSON.stringify([code,m.engine,m.fixtures.map(f=>[f.a,f.b,f.seed]),m.profiles.map(p=>p.roster.map(r=>r.name))])}
+function renderLegacyMatch(m){
+ const key=legacyResultKey(m)
+ if(legacyMatchJob?.key===key&&legacyMatchJob.result){renderSimulation(legacyMatchJob.result);return}
+ if(legacyMatchJob?.key===key&&legacyMatchJob.worker){if(screen!=='simulation')showEntry('<div class="simWrap" aria-busy="true"><h1>Preparing match results</h1><p role="status">Resolving the original stored fixture seeds…</p></div>','simulation');return}
+ if(legacyMatchJob?.worker)legacyMatchJob.worker.terminate()
+ const job={key,worker:null,result:null};legacyMatchJob=job
+ const retry=message=>showEntry('<div class="simWrap"><h1>Match results</h1><p role="status">'+esc(message)+'</p><button class="backAction" data-act="viewResults">← View auction results</button><button class="plain" data-act="viewSimulation">Retry</button></div>','simulation')
+ showEntry('<div class="simWrap" aria-busy="true"><h1>Preparing match results</h1><p role="status">Resolving the original stored fixture seeds…</p><button class="backAction" data-act="viewResults">← View auction results</button></div>','simulation')
+ if(typeof Worker==='undefined'||typeof Blob==='undefined'){retry('This browser cannot resolve a legacy match. Start a new room to use the current results-only engine.');return}
+ try{
+  const url=URL.createObjectURL(new Blob([legacyMatchWorkerSource],{type:'text/javascript'}))
+  try{job.worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+  const finish=({data})=>{
+   job.worker?.terminate();job.worker=null
+   if(data?.result)job.result=data.result
+   if(legacyMatchJob!==job||screen!=='simulation'||!state?.simulation||legacyResultKey(state.simulation)!==key)return
+   if(job.result)renderSimulation(job.result)
+   else retry('The stored match could not be resolved. Try again or start a new round.')
+  }
+  job.worker.onmessage=finish;job.worker.onerror=()=>finish({data:{error:true}});job.worker.postMessage(m)
+ }catch{job.worker?.terminate();job.worker=null;retry('The legacy match could not be opened. Try again or start a new round.')}
 }
-if(typeof window!=='undefined')window.addEventListener?.('message',event=>{
- const frame=$('#hdMatchFrame');
- if(screen!=='simulation'||!frame?.contentWindow||event.source!==frame.contentWindow||event.data?.type!=='blindxi-match-height')return;
- const h=Number(event.data.height);
- if(Number.isFinite(h)&&h>0)frame.style.height=Math.max(500,Math.min(12000,Math.ceil(h)))+'px';
-});
-function renderSimulation(){
- if(state.simulation?.version===3){renderHDMatch(state.simulation);return}
-
- const m=state.simulation,teams=state.teams,host=isHost(),league=teams.length>2
+function renderSimulation(m=state.simulation){
+ if(m?.version===3&&!m.legacyResolved){renderLegacyMatch(m);return}
+ if(!m?.fixtures||!m.winners)return
+ const teams=state.teams,host=isHost(),league=teams.length>2
  const winners=m.winners.map(i=>teams[i].name)
  const title=winners.length===1?winners[0]+' wins '+(league?'the league':'the match')+'!':league?'Shared title · '+winners.join(' & '):'It’s a draw!'
  const profileCards=m.profiles.map(p=>`<article class="simProfile t${p.seat}"><div class="simTeam">${crest(p.seat)}<div><h3>${esc(p.name)}</h3><small>${esc(p.formation)} · XI ${p.overall} avg.</small></div></div>${[['Attack',p.attack],['Midfield',p.midfield],['Defence',p.defense],['Chemistry',p.chemistry],...(p.positionFit!==undefined?[['Position fit',p.positionFit]]:[])].map(([label,v])=>`<div class="simMetric"><span>${label}</span><div><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${v}${['Chemistry','Position fit'].includes(label)?'%':''}</b></div>`).join('')}${p.clubLinks!==undefined?`<p class="chemLinks">${p.clubLinks} club links · ${p.nationLinks} national links out of ${p.pairs} pairs</p>`:''}<details><summary>View starting squad</summary><div class="simRoster">${(p.roster||teams[p.seat].players).map(x=>`<div><small>${esc(x.pos)}</small><span>${esc(x.name)}${x.penalty?`<small class="fitPenalty"> Natural ${esc(x.naturalPos)} · −${x.penalty} OVR</small>`:''}</span><b>${x.effective??x.rating}</b></div>`).join('')}</div></details></article>`).join('')
  const fixtures=m.fixtures.map((f,i)=>`<article class="simFixture"><div class="matchFixtureMeta"><span>FULL TIME</span>${league?'<span>Match '+(i+1)+' / '+m.fixtures.length+'</span>':''}</div><div class="simScore"><div class="t${f.a}">${crest(f.a)}<strong>${esc(teams[f.a].name)}</strong></div><b>${f.x}<span>:</span>${f.y}</b><div class="t${f.b}">${crest(f.b)}<strong>${esc(teams[f.b].name)}</strong></div></div>${matchScorecard(f,i,league)}<div class="simReasons"><h3>What decided the match</h3><ul>${f.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul></div></article>`).join('')
- showEntry(`<div class="simWrap"><div class="simHero"><div class="eyebrow"><span></span> ${league?'Mini-league':'Full time'}</div><h1>${esc(title)}</h1><p>${league?'Every squad played every other squad once.':'Your assembled XIs faced each other in a simulated match.'}</p></div>${league?`<section class="lobbyPanel simTable"><div class="panelTitle"><h2>League table</h2><span class="statusPill">3 pts win · 1 pt draw</span></div><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${m.table.map(t=>`<tr class="t${t.seat}"><th>${esc(teams[t.seat].name)}</th><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><strong>${t.pts}</strong></td></tr>`).join('')}</tbody></table></section>`:''}<div class="simFixtures ${league?'leagueFixtures':'singleFixture'}">${fixtures}</div><h2 class="simSectionTitle">Squad analysis</h2><div class="simProfiles">${profileCards}</div><button class="backAction" data-act="viewResults">← View auction results</button><p class="simDisclaimer">${m.version===2?'Estimated peak ratings, position fit, line strength, formation and selected historical club/national-team links inform simulated chances. Sharing a club does not necessarily mean players were teammates; career lists are partial. Goals are sampled from shots, so upsets are possible.':'Ratings and shared league experience influence this earlier simulation.'} This is a game, not a real-match forecast. ${league?'League ties are decided by goal difference, then goals scored; exact ties share first place.':''}</p>${host?'<button class="yellow flowSubmit" data-act="rematch">Rematch · same room →</button>':'<p class="wait">Waiting for the host to restart.</p>'}</div>`,'simulation')
+ showEntry(`<div class="simWrap"><div class="simHero"><div class="eyebrow"><span></span> ${league?'Mini-league':'Full time'}</div><h1>${esc(title)}</h1><p>${league?'Every squad played every other squad once.':'Your drafted squads played a completed simulated match.'}</p></div>${league?`<section class="lobbyPanel simTable"><div class="panelTitle"><h2>League table</h2><span class="statusPill">3 pts win · 1 pt draw</span></div><table><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr></thead><tbody>${m.table.map(t=>`<tr class="t${t.seat}"><th>${esc(teams[t.seat].name)}</th><td>${t.played}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><strong>${t.pts}</strong></td></tr>`).join('')}</tbody></table></section>`:''}<div class="simFixtures ${league?'leagueFixtures':'singleFixture'}">${fixtures}</div><h2 class="simSectionTitle">Squad analysis</h2><div class="simProfiles">${profileCards}</div><button class="backAction" data-act="viewResults">← View auction results</button><p class="simDisclaimer">${m.version===4?'Results-only engine · Estimated peak ratings, role suitability, formation and historical club/national links influence chances. Match events generate the score and statistics; no post-match score adjustment. 11v11 is calibrated to OpenFootball and StatsBomb data; 5v5 uses separate approximate futsal targets.':'Results from an earlier simulation engine.'} This is a game, not a real-match forecast. ${league?'League ties are decided by goal difference, then goals scored; exact ties share first place.':''}</p>${host?'<button class="yellow flowSubmit" data-act="rematch">Rematch · same room →</button>':'<p class="wait">Waiting for the host to restart.</p>'}</div>`,'simulation')
 }
 
 // Final results are a separate shared-state view, never a blocking game-over dialog.
@@ -343,7 +361,7 @@ function renderGameResults(){
  const transfer=auction&&s.settings?.market?`<section class="lobbyPanel"><h2>Free-agent summary</h2>${marketSummaryMarkup(s)}</section>`:'' 
  showEntry(`<div class="resultsWrap"><div class="resultsHero"><div class="resultsTrophy">${icon('cup')}</div><div><div class="eyebrow"><span></span> Full-time · ${mode}</div><h1>${esc(title)}</h1><p>${winners.length>1?esc(winners.map(t=>t.name).join(' & '))+' · ':''}${auction?'Position-adjusted squad rating':'Final score'} · ${sorted[0].score} points${!auction&&q.tiebreak?(winners.length===1?' · Won in sudden death':' · Shared after sudden death'):''}</p></div></div>
  ${last}<div class="resultsGrid ${auction?'':'quizFinalGrid'}"><section class="lobbyPanel resultsStandings"><div class="panelTitle"><h2>${s.solo?'Your result':'Final standings'}</h2><span class="statusPill">${auction?s.formation:q.total+' rounds'}</span></div>${scoreRows}</section><div class="resultsSide">${auction&&recentSale&&!s.settings?.market?'<section class="lobbyPanel finalSalePanel"><h2>Final signing</h2>'+auctionSaleFeedback(recentSale)+saleCard(recentSale,true)+'</section>':''}${auction?`<section class="lobbyPanel awardsPanel"><h2>Post-match awards</h2><div class="awardsGrid">${awards.map(([ico,label,who,metric,desc])=>`<article class="awardCard"><span class="awardIcon">${icon(ico)}</span><h3>${label}</h3><strong>${esc(metric)}</strong><div class="awardNames">${who.map(name=>`<p>${esc(name)}</p>`).join('')}</div><small>${desc}</small></article>`).join('')}</div></section>`:''}${transfer}</div></div>
- <div class="resultsActions">${!auction&&!isSpectator()?'<button class="yellow flowSubmit quizShareButton" data-act="shareQuiz">Share my result ↗</button>':''}${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match simulation →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
+ <div class="resultsActions">${!auction&&!isSpectator()?'<button class="yellow flowSubmit quizShareButton" data-act="shareQuiz">Share my result ↗</button>':''}${auction?`<div><h2>${teams.length>2?'Who wins the league?':'Settle it on the pitch.'}</h2><p>Squad strength, chemistry, formation and position fit influence the match.</p></div>${s.simulation?'<button class="yellow flowSubmit" data-act="viewSimulation">View match results →</button>':host?`<button class="yellow flowSubmit" data-act="simulate">${teams.length>2?'Simulate mini-league':'Simulate match'} →</button>`:'<p class="wait">The host can launch the simulation.</p>'}`:''}${host?`<button class="backAction" data-act="rematch">${s.lobbyEnabled?'Rematch · same room':'Play again'} →</button>`:'<p class="wait">The host can start another game.</p>'}${auction&&!s.duel&&!s.simulation&&!s.settings?.market?'<button class="backAction" data-act="undo">Undo last sale</button>':''}</div>${review}</div>`,'results')
  if(quizMode)playQuizReaction(q,fresh,true)
 }
 

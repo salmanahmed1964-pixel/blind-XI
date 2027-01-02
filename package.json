@@ -8,6 +8,7 @@
     "deploy:party": "npm run build:party && wrangler deploy",
     "test:party-server": "npm run build:party && node party-server-test.mjs",
     "test:party-runtime": "npm run build:party && wrangler deploy --dry-run --outdir dist/party-bundle && node party-runtime-test.mjs",
+    "test:match-results": "node make.mjs && node headless-calibration-test.mjs",
     "build:match": "esbuild match-engine.mjs --bundle --platform=browser --format=iife --global-name=BlindXIEngine --minify --outfile=match-engine.bundle.js",
     "test:accessibility": "npm run build:party && node web-quality-test.mjs",
     "test:lighthouse": "npm run build:party && lhci autorun --config=lighthouserc.cjs"
