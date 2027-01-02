@@ -165,3 +165,48 @@ a custom domain. Never commit Cloudflare API tokens or account credentials.
 Cloudflare Workers Builds: connect the original GitHub repository, select production branch `main` and project root `/`, set build command `npm run build:party`, and keep deploy command `npx wrangler deploy`. The build emits the main HTML, private Worker and separately loaded Phaser static asset. Measure production capacity and costs before advertising the site widely.
 
 Room chat is docked alongside the desktop waiting lobby and remains available from the header during every multiplayer mode and results. The shared transcript keeps the latest 50 messages across rematches. Six original football stickers are shipped with the client; spectators can read chat but cannot post. Chat uses an independent sequence and a 900 ms per-manager send cooldown, so it does not invalidate bids or guesses.
+
+
+## Web quality checks
+
+The **Web quality** GitHub Actions workflow runs on pushes to main, pull
+requests, and manual runs. It builds the authoritative PartyServer edition
+locally; it does not deploy the Worker, access live rooms, or publish reports
+to a public Lighthouse service. The audit reports are downloadable Actions
+artifacts (14-day retention).
+
+To run the same checks locally with Node.js 24:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:accessibility
+npm run test:lighthouse
+```
+
+If Chromium is installed separately, set `CHROME_PATH` to its executable.
+Axe visits the home, join, host settings, advanced settings, solo quizzes,
+warm-up and actual multiplayer lobby and auction (desktop 11v11 and mobile
+5v5). Serious or critical WCAG 2.0/2.1 A/AA violations fail CI; the full JSON
+report includes other violations and items needing manual review.
+These automated checks do not establish full WCAG compliance.
+
+Lighthouse CI collects three mobile-profile audits of the built landing page
+and uses the median. Performance below 70, accessibility below 90 or CLS
+above 0.1 fails CI; LCP above 4 seconds and total blocking time above 600 ms
+produce warnings. These are lab regression checks, not live user measurements.
+Local reports are under `quality-reports/` and `.lighthouseci/`.
+
+The bundled Web Vitals collector records LCP, INP, CLS, FCP and TTFB in
+document memory only, across all editions. Use `?diagnostics=1` to log updated
+values in the browser console, or call `window.blindXIPerformance.report()`
+to see the latest measurements. `snapshot()` returns a plain object for
+local debugging. A null value means the metric has not been reported (for
+example, INP needs an interaction and browser support). Measurements are
+document-level, not separate metrics for each in-game screen. No requests,
+cookies, storage or third-party analytics are added by the collector.
+
+To reduce landing-page load, the home warm-up initializes Phaser on demand
+when a visitor selects Start warm-up or a training tab. Both challenges and
+lobby shootouts remain available. The PartyServer build serves the arena
+images as separate cacheable assets; the offline build remains self-contained.

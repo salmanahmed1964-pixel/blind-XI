@@ -1,0 +1,49 @@
+name: Web quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: |
+          npx playwright install --with-deps chromium
+          echo "CHROME_PATH=$(node --input-type=module -e 'import {chromium} from "playwright"; console.log(chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Build PartyServer
+        run: npm run build:party
+      - name: Axe accessibility and Web Vitals smoke tests
+        run: node web-quality-test.mjs
+      - name: Lighthouse mobile audits
+        if: ${{ !cancelled() }}
+        run: npx --no-install lhci autorun --config=lighthouserc.cjs
+      - name: Preserve local audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blindxi-web-quality
+          path: |
+            quality-reports/
+            .lighthouseci/
+          if-no-files-found: warn
+          retention-days: 14

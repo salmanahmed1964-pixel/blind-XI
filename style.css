@@ -1173,6 +1173,8 @@ body:is([data-game-theme="higher-lower"],[data-game-theme="career-journey"]) hea
 .homeActions .entryChoice.primary{background:var(--accent);border-color:var(--accent);color:#14200a}
 .homeActions .entryChoice:not(.primary):hover:not(:disabled){background:#25302d;border-color:#889a92}
 .homeActions .entryChoice:not(.primary) .chevron,.modeArrow{color:#aab8b3}
+/* Keep secondary home button descriptions legible against the dark cards. */
+.homeActions .entryChoice:not(.primary) small{color:#c6d4cc;opacity:1}
 .modeShell .modePicker.soloModePicker{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin-inline:auto}
 .modeCard[data-mode="higher-lower"]{background:#17212c;border-color:#42566c}
 .modeCard[data-mode="higher-lower"] .modeIllustration{background:radial-gradient(ellipse at 50% 100%,#344e6b,#1c283a 80%)}

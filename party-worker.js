@@ -132,10 +132,10 @@ export default {
   }
   if(request.method!=='GET'&&request.method!=='HEAD')return roomJson({error:'Invalid request.'},405)
   if(url.pathname==='/favicon.ico')return new Response(null,{status:204})
-  if(!['/','/index.html','/phaser.min.js'].includes(url.pathname))return new Response('Not found',{status:404})
+  if(!['/','/index.html','/phaser.min.js','/stadium.jpg','/auctioneer.webp'].includes(url.pathname))return new Response('Not found',{status:404})
   const res=await env.ASSETS.fetch(request)
   const headers=new Headers(res.headers)
-  headers.set('Cache-Control',url.pathname==='/phaser.min.js'?'public, max-age=86400':'no-cache')
+  headers.set('Cache-Control',['/phaser.min.js','/stadium.jpg','/auctioneer.webp'].includes(url.pathname)?'public, max-age=86400':'no-cache')
   headers.set('Referrer-Policy','no-referrer')
   headers.set('X-Content-Type-Options','nosniff')
   return new Response(res.body,{status:res.status,headers})

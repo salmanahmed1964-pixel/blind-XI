@@ -69,7 +69,7 @@ function theatreSeat(i){
  const active=activeManager(i),amount=theatreMemory?.bids[i],raise=lead&&!s.paused||sold
  const name=state.linked&&mySeat()===i?t.name+' (you)':t.name
  return `<div class="theatreSeat t${i} ${active?'is-active':''} ${status.dim?'is-dim':''} ${lead?'is-leading':''} ${sold?'is-winner':''} ${['bid','hint'].includes(theatreAnimation)&&lead?'just-raised':''} ${theatreAnimation==='sold'&&sold?'just-won':''}" style="${teamKitStyle(i)}" data-theatre-seat="${i}">
- <button type="button" class="seatInspect" data-act="theatreSquad" data-i="${i}" title="View ${esc(t.name)}’s squad" aria-label="View ${esc(t.name)}’s squad" aria-controls="theatreSquads">
+ <button type="button" class="seatInspect" data-act="theatreSquad" data-i="${i}" title="View ${esc(t.name)}’s squad" aria-controls="theatreSquads">
  <div class="managerArt"><div class="seatSpotlight"></div><div class="managerFigure"><canvas class="managerCanvas" width="480" height="328" data-manager-art="${i}" data-raised="${raise?'yes':'no'}" data-won="${sold?'yes':'no'}" aria-hidden="true"></canvas>${sold||passed&&!s.sold||amount?`<div class="theatrePaddle ${raise?'raised':''} ${passed&&!s.sold?'passed':''}">${sold?'WON':passed&&!s.sold?'PASS':'€'+amount+'M'}</div>`:''}</div><span class="seatReaction" data-reaction-seat="${i}" aria-live="polite">${reactionBubble(i)}</span></div>
  <div class="managerDesk"><div class="deskName">${crest(i)}<strong>${esc(name)}</strong></div><div class="deskStats"><b>€${t.money}M</b><span>${t.players.length}/${draftSize(s.formation)} signed</span></div><span class="deskStatus" data-theatre-status>${sold?'Signed player':esc(status.text)}</span></div></button></div>`
 }

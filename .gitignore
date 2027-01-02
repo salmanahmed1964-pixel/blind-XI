@@ -63,3 +63,7 @@ yarn-error.log*
 /components.json
 /*.config.*
 /.npmrc
+
+# Generated quality audit reports
+/.lighthouseci/
+/quality-reports/

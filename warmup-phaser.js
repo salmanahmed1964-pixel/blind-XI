@@ -243,7 +243,7 @@ function trainingMarkup(){
  <article class="trainingCard" id="trainingCard">
  <div class="trainingHead"><div><div class="trainingKicker"><i></i> Warm-up</div><h2 id="trainingTitle">Penalty challenge</h2></div><div class="trainingScore"><strong id="trainingScore">0<span>/5</span></strong><small id="trainingScoreLabel">Goals</small></div></div>
  <div class="trainingStage" id="trainingStage"><div id="trainingCanvas" class="trainingCanvas" aria-hidden="true"></div>
- <div id="trainingLoading" class="trainingLoading"><span class="trainingBootBall" aria-hidden="true">⚽</span><span>Preparing the pitch…</span></div>
+ <div id="trainingLoading" class="trainingLoading"><span class="trainingBootBall" aria-hidden="true">⚽</span><button type="button" class="yellow" id="trainingStart">Start warm-up</button><span id="trainingBootStatus" role="status"></span></div>
  <div class="trainingTargets" id="trainingTargets">${targets}</div>
  
  <div class="trainingOutcome" id="trainingOutcome" hidden aria-hidden="true"><b></b><span></span></div>
@@ -263,7 +263,7 @@ function bindTraining(){
  const pick=id=>document.getElementById(id),targets=[...root.querySelectorAll('[data-training-target]')],tabs=[...root.querySelectorAll('[data-training-mode]')]
  const stage=pick('trainingStage'),loading=pick('trainingLoading'),score=pick('trainingScore'),counter=pick('trainingCounter'),guide=pick('trainingGuideTitle'),guideDetail=pick('trainingGuideDetail'),status=pick('trainingStatus'),outcome=pick('trainingOutcome'),powerBox=pick('trainingPower'),shoot=pick('trainingShoot'),marker=pick('trainingMarker'),powerValue=pick('trainingPowerValue'),title=pick('trainingTitle'),label=pick('trainingScoreLabel'),attempts=[...pick('trainingAttempts').children]
  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- let active='penalty',game=null,scene=null,closed=false,ready=false,power=0,timer=0,generation=0
+ let active='penalty',game=null,scene=null,closed=false,ready=false,starting=false,power=0,timer=0,generation=0
  const scores={penalty:[],crossbar:[]};let busy=false,shotResolved=false
  const get=()=>scores[active]
  function prompt(){
@@ -313,7 +313,7 @@ function bindTraining(){
   timer=setTimeout(()=>{if(closed||turn!==generation)return;busy=false;if(shots.length<5){clearOutcome();scene.resetBall()}prompt();update()},reduced?120:1050)
  }
  targets.forEach(b=>b.addEventListener('click',()=>takeShot(Number(b.dataset.trainingTarget))))
- shoot.addEventListener('click',()=>takeShot(0));tabs.forEach(t=>t.addEventListener('click',()=>switchMode(t.dataset.trainingMode)))
+ shoot.addEventListener('click',()=>takeShot(0));tabs.forEach(t=>t.addEventListener('click',()=>{switchMode(t.dataset.trainingMode);startTraining()}))
  pick('trainingReset').addEventListener('click',()=>{cancel();scores[active]=[];clearOutcome();scene?.resetBall();setPower(0);status.textContent='New round.';prompt();update()})
  // Numeric keys operate when focus is within the warm-up. Native buttons already support Enter/Space.
  const key=e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||!root.contains(document.activeElement)||active!=='penalty')return;const i=Number(e.key)-1;if(Number.isInteger(i)&&i>=0&&i<5){e.preventDefault();takeShot(i)}}
@@ -322,8 +322,21 @@ function bindTraining(){
  liveTrainingDisposer=dispose
  root.dataset.mode=active
  update()
- loadWarmupPhaser().then(Phaser=>{
-  if(closed||!root.isConnected)return
-  game=createTrainingGame(Phaser,pick('trainingCanvas'),{mode:()=>active,reduced,complete:()=>get().length>=5,power:setPower,result,ready:s=>{if(closed)return;scene=s;ready=true;loading.hidden=true;update()}})
- }).catch(e=>{if(closed)return;loading.textContent='The pitch could not load. Reload to try again.';status.textContent='The warm-up could not load.';console.error(e)})
+ // Phaser is large and expensive to initialize on mobile. Keep the warm-up
+ // available, but only download and run the game when a visitor chooses it.
+ const start=pick('trainingStart'),bootStatus=pick('trainingBootStatus')
+ function startTraining(){
+  if(starting||ready||closed)return
+  starting=true;start.disabled=true;bootStatus.textContent='Preparing the pitch…'
+  loadWarmupPhaser().then(Phaser=>{
+   if(closed||!root.isConnected)return
+   game=createTrainingGame(Phaser,pick('trainingCanvas'),{mode:()=>active,reduced,complete:()=>get().length>=5,power:setPower,result,ready:s=>{
+    if(closed)return
+    const hadFocus=document.activeElement===start
+    scene=s;ready=true;loading.hidden=true;update()
+    if(hadFocus)(active==='penalty'?targets[0]:shoot)?.focus()
+   }})
+  }).catch(e=>{if(closed)return;starting=false;start.disabled=false;start.textContent='Retry warm-up';bootStatus.textContent='The pitch could not load. Try again.';status.textContent='The warm-up could not load.';console.error(e)})
+ }
+ start.addEventListener('click',startTraining)
 }

@@ -1,3 +1,4 @@
+import {performanceSource} from './performance-assets.mjs'
 import {buildHintIndex} from './hint-index-build.mjs'
 import {matchViewSource} from './match-assets.mjs'
 import {embedPhaser} from './phaser-assets.mjs'
@@ -10,7 +11,7 @@ const data=players+'\nconst pool=[...defenders,...midfield,...forwards,...extra,
 const engine=data+src('party.js')+'\n'+src('game.js')+'\n'+buildHintIndex(data,src('party.js'),src('game.js'))
 const soloEngine=src('game.js').split('// The original three clues')[0]+src('lib/journeys.ts').replaceAll('export const','const')+'\n'+src('party.js')+'\n'
 const quizAudio='const quizSoundAssets='+JSON.stringify(Object.fromEntries(['quiz','journey'].map(k=>[k,read('public/audio/'+k+'-correct.mp3').toString('base64')])))+';\n'
-const script=soloEngine+quizAudio+matchViewSource()+['draw.js','theatre.js','controls.js','quiz-sounds.js','warmup-phaser.js','warmup.js','lobby.js','online.js'].map(src).join('\n')
+const script=soloEngine+quizAudio+matchViewSource()+['draw.js','theatre.js','controls.js','quiz-sounds.js','warmup-phaser.js','warmup.js','lobby.js','online.js'].map(src).join('\n')+performanceSource()
 new Function(script)
 const page=embedPhaser(src('arena.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>script))
 const bundle='const page='+JSON.stringify(page)+';\n'+engine+'\n'+src('site-worker.js')
